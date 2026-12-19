@@ -41,6 +41,15 @@ def reset_domain_tables(*, mode: str = "demo", yes: bool = False) -> None:
         conn.execute(text("ALTER SEQUENCE invoice_number_seq RESTART WITH 1"))
 
     print(f"\nTruncated {len(tables)} tables. Re-seeding (mode={mode})...")
+    if mode == "showcase":
+        from app.core.database import SessionLocal
+
+        from scripts.seed_showcase import seed_showcase_db
+
+        with SessionLocal() as db:
+            summary = seed_showcase_db(db)
+        print(f"Showcase seed complete: {summary}")
+        return
     seed(mode)
 
 
@@ -49,7 +58,7 @@ def main() -> None:
         description="Reset domain tables (never alembic_version) and re-seed"
     )
     parser.add_argument("--yes", action="store_true", help="Confirm destructive truncation")
-    parser.add_argument("--mode", choices=["demo", "season"], default="demo")
+    parser.add_argument("--mode", choices=["demo", "season", "showcase"], default="demo")
     args = parser.parse_args()
     reset_domain_tables(mode=args.mode, yes=args.yes)
 
