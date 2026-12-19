@@ -6,19 +6,32 @@ Built with Python 3.12, FastAPI, SQLAlchemy 2.0 (sync, psycopg3), Alembic, Pydan
 
 ## Architecture
 
-Modular monolith under `app/modules/<name>/{models,schemas,service,router}.py`:
+Modular monolith under `app/modules/<name>/{models,schemas,service,router}.py` (plus isolated pure algorithms in `app/algorithms/`):
 
 - `auth` — JWT staff login, OTP login (farmers/operators via `DEV_FIXED_OTP`), `/auth/me`
 - `master` — villages, farmer groups & override rates, farmers (phone dedupe, fields/history/ledger), fields (acre/bigha conversion), services & requirements
-- `fleet` — machines, operators (leaves & payroll), tool items, fuel logs, breakdowns (auto-releases allocations), service logs, spare parts
+- `fleet` — machines (`current_village_id` tracking), operators (leaves & payroll), tool items, fuel logs, breakdowns (auto-releases allocations), service logs, spare parts
+- `geo` — static 7-village + depot road graph (`data/geo_static.json`), `ETag`/`304` cached matrices, travel-aware scheduling, `GET /geo/*`, owner-only `DEMO_TOOLS` helpers
+- `fairqueue` — transparent multi-factor priority queue, `IndexedMaxHeap`, starvation guard, reasoned overrides, `exclude_booking_ids` counterfactual ranking
+- `fieldproof` — append-only trigger-protected evidence/records, SHA-256 hash chains, boundary polygons, anomaly flags, daily Merkle anchors
+- `agripulse` — simulated/manual/Open-Meteo rainfall triggers, demand vs capacity planning, rule-based maintenance MTBF outlook
+- `activity` — bilingual EN/HI live activity feed (`GET /activity`, `GET /activity/farmer`, 2,000-row cap) via `ActivityEventPublisher`
 - `intake` — inbound requests inbox (missed calls, WhatsApp voice/text, walk-in) with convert & dismiss
-- `bookings` — booking lifecycle, bulk bookings, FIFO queue, availability check, transactional scheduling with Postgres `EXCLUDE USING gist` double-booking guarantee
+- `bookings` — booking lifecycle, bulk bookings, FIFO/FairQueue queue, availability check, `GET /bookings/{id}/impact`, transactional scheduling with Postgres `EXCLUDE USING gist` double-booking guarantee
 - `jobs` — start, downtime, photo upload, complete, confirm (accept/dispute), resolve dispute, auto-invoice, auto straw-reaper follow-up after combine verification
 - `tools` — small tool checkout (Rs 1,000 deposit) and return (late days × Rs 300 invoice, damage deduction, refund)
 - `billing` — sequential GST-free invoices (`DH-YYYY-NNNNNN`), payments (partial, oldest-first farmer allocation, reverse with audit), dues, reminders
 - `money` — expenses, loans & EMI payments, subsidies
 - `reports` — dashboard summary, machine metrics, dues by village, shareable public read-only report tokens, CSV exports
 - `notifications` — Hindi templates (mock sender), append-only `audit_log`, `POST /admin/run-daily-tasks`
+
+### Documentation Map
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — system & sequence Mermaid diagrams, DSA complexity table, extensibility seams, demo assumptions
+- [docs/COVERAGE_MATRIX.md](docs/COVERAGE_MATRIX.md) — end-to-end table of features, endpoints, tables, algorithms, and tests
+- [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) — live judge walkthrough & stable showcase credentials
+- [docs/QA_CHEATSHEET.md](docs/QA_CHEATSHEET.md) — architecture, concurrency, security, and honesty Q&A
+- [docs/GEOROUTE.md](docs/GEOROUTE.md) | [docs/FAIRQUEUE.md](docs/FAIRQUEUE.md) | [docs/FIELDPROOF.md](docs/FIELDPROOF.md) | [docs/AGRIPULSE.md](docs/AGRIPULSE.md)
 
 ### Extensibility Seams (`app/core/strategies.py`)
 
@@ -79,6 +92,10 @@ make lint
 
 ```bash
 make openapi     # writes openapi.json
+make showcase    # deterministic seed=7 IST-relative showcase DB (<60s)
+make demo-facts  # prints live showcase facts (ranks, nearest machines, crossing day)
+make preflight   # GREEN/RED readiness table across DB, Alembic, modules & secrets
+make perf-check  # p50/p95 latency check across 15 core endpoints
 make smoke       # runs scripts/smoke.sh against http://localhost:8000/api/v1
 make geo-seed         # python -m scripts.seed_geo (loads data/geo_static.json)
 make reset-demo       # python -m scripts.reset_demo_data --yes --mode demo

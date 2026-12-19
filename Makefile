@@ -1,4 +1,4 @@
-.PHONY: up down logs dev test lint seed seed-demo seed-season showcase seed-geo geo-seed reset-demo openapi smoke geo-demo georoute-demo georoute-bench fairqueue-demo fairqueue-bench fieldproof-demo agripulse-demo preflight e2e
+.PHONY: up down logs dev test lint seed seed-demo seed-season showcase demo-facts seed-geo geo-seed reset-demo openapi smoke geo-demo georoute-demo georoute-bench fairqueue-demo fairqueue-bench fieldproof-demo agripulse-demo preflight perf-check e2e
 
 up:
 	docker compose up --build -d
@@ -26,6 +26,15 @@ seed-demo:
 
 showcase:
 	python -m scripts.seed_showcase
+
+demo-facts:
+	python -m scripts.demo_facts
+
+preflight:
+	python -m scripts.preflight
+
+perf-check:
+	python -m scripts.perf_check
 
 seed-season:
 	python -m scripts.seed --season
