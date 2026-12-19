@@ -1,0 +1,26 @@
+{
+  "seed": 20261219,
+  "farmers": 1200,
+  "bookings": 600,
+  "days": 20,
+  "tractors": 8,
+  "daily_capacity": 24,
+  "fifo": {
+    "bookings_served": 600.0,
+    "mean_wait_hours": 169.07,
+    "p95_wait_hours": 286.03,
+    "deadline_miss_rate_pct": 62.17,
+    "jain_fairness_index": 0.8043,
+    "small_farmer_mean_wait_hours": 167.58,
+    "utilisation_pct": 100.0
+  },
+  "fairqueue": {
+    "bookings_served": 600.0,
+    "mean_wait_hours": 169.07,
+    "p95_wait_hours": 286.03,
+    "deadline_miss_rate_pct": 57.17,
+    "jain_fairness_index": 0.7949,
+    "small_farmer_mean_wait_hours": 167.31,
+    "utilisation_pct": 100.0
+  }
+}

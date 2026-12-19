@@ -80,8 +80,29 @@ make lint
 ```bash
 make openapi     # writes openapi.json
 make smoke       # runs scripts/smoke.sh against http://localhost:8000/api/v1
-make geo-demo    # runs scripts/geo_demo.sh (35 min needed vs 15 min available)
+make geo-demo         # runs scripts/geo_demo.sh (35 min needed vs 15 min available)
+make fairqueue-demo   # runs scripts/fairqueue_demo.py (20 bookings, dry run + real)
+make fairqueue-bench  # runs scripts/fairqueue_benchmark.py (FIFO vs FairQueue)
 ```
+
+## Database (Supabase)
+
+- **Connection pooler:** The backend connects directly as the `postgres` role over Supabase's **session pooler (port `5432`)** with `sslmode=require`, `pool_pre_ping=True`, `pool_size=5`, `max_overflow=5`, and `connect_args={"prepare_threshold": None}` (see [database.py](app/core/database.py)). Session mode preserves advisory locks (`pg_advisory_xact_lock`) and Alembic DDL compatibility.
+- **RLS hardening:** Migration `0003_enable_rls` enables Row Level Security with **no policies** on every table in `public` (and `0005_fairqueue` enables RLS on the 4 new FairQueue tables too). This blocks Supabase's auto-generated `anon`/`authenticated` REST API while the backend `postgres` role bypasses RLS.
+- **FK & query indexes:** Migration `0004_fk_indexes` adds the 8 missing foreign-key indexes and 4 composite query indexes (`bookings(status, requested_date)`, `jobs(operator_id, status)`, `invoices(farmer_id, status)`, `audit_log(entity, entity_id)`).
+- **Test isolation (`dharti_test` schema):** `TEST_DATABASE_URL` points at the `dharti_test` schema. [conftest.py](tests/conftest.py) runs `alembic upgrade head` inside `dharti_test`, sets `search_path TO dharti_test, public, extensions` via a `connect` event listener when the pooler URL omits `options`, and **refuses to run destructive tests** against Supabase's shared `public` schema.
+- **Rebuild from scratch:**
+  ```bash
+  alembic downgrade base
+  alembic upgrade head
+  python -m scripts.seed --demo   # or --season
+  ```
+
+## FairQueue (Transparent Booking Prioritisation)
+
+See [docs/FAIRQUEUE.md](docs/FAIRQUEUE.md) for the full formula, indexed max-heap rationale, complexity table, worked 5-booking example, and starvation/override policy, and [docs/fairqueue_benchmark.md](docs/fairqueue_benchmark.md) for real FIFO vs FairQueue simulation numbers.
+
+Switch strategy via `.env`: `QUEUE_STRATEGY=fairqueue` (default) or `QUEUE_STRATEGY=fifo`.
 
 ## GeoRoute (Geography & Travel-Aware Scheduling)
 

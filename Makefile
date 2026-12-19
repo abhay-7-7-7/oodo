@@ -1,4 +1,4 @@
-.PHONY: up down logs test lint seed seed-demo seed-season seed-geo openapi smoke geo-demo
+.PHONY: up down logs test lint seed seed-demo seed-season seed-geo openapi smoke geo-demo fairqueue-demo fairqueue-bench
 
 up:
 	docker compose up --build -d
@@ -35,3 +35,9 @@ smoke:
 
 geo-demo:
 	sh scripts/geo_demo.sh
+
+fairqueue-demo:
+	python -m scripts.fairqueue_demo
+
+fairqueue-bench:
+	python -m scripts.fairqueue_benchmark

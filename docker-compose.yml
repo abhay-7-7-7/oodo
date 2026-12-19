@@ -25,6 +25,7 @@ services:
       TEST_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-dharti}:${POSTGRES_PASSWORD:-dharti}@db:5432/dharti_test
       JWT_SECRET: ${JWT_SECRET:-change-me-in-production-use-a-long-random-secret}
       DEV_FIXED_OTP: ${DEV_FIXED_OTP:-123456}
+      QUEUE_STRATEGY: ${QUEUE_STRATEGY:-fairqueue}
       TRAVEL_PROVIDER: ${TRAVEL_PROVIDER:-graph}
       TRAVEL_BUFFER_MINUTES: ${TRAVEL_BUFFER_MINUTES:-30}
       BUSINESS_TIMEZONE: Asia/Kolkata

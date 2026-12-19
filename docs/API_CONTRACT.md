@@ -398,3 +398,87 @@ Response `200`:
 - `GET /geo/settings` -> `{ "rain_multiplier": 1.0, "road_type_factors": { "kachha": 1.5, "village_road": 1.2, "district_road": 1.0, "state_highway": 0.8 } }`
 - `PUT /geo/settings`: `{ "rain_multiplier": 1.5 }` -> `GeoSettingsOut` (rebuilds matrix)
 - `POST /geo/rebuild-matrix` -> `{ "version": 2, "nodes": 41, "pairs": 1681, "elapsed_ms": 1.85 }`
+
+---
+
+## FairQueue API Changes (Additive — Non-Breaking for Frontend)
+
+1. `GET /api/v1/bookings/queue` now respects `QUEUE_STRATEGY=fairqueue|fifo` (default `fairqueue`) and adds optional fields on each item (all existing fields unchanged):
+   - `score`: `number | null`
+   - `rank`: `integer | null`
+   - `factors`: `{ U, W, F, G, D }` (each `{ raw, normalised, weight, contribution }`) or `null`
+   - `flags`: `{ at_risk, starvation_guard, override }` or `null`
+   - `explanation`: `string | null` (English)
+   - `explanation_hi`: `string | null` (Hindi)
+2. `BookingCreate` / `BookingUpdate` / `BookingOut` add optional `deadline` (`timestamptz | null`, auto-set from `crop_windows` on create).
+3. New endpoints under `/api/v1/fairqueue/*` and `/api/v1/public/queue`:
+
+### `GET /fairqueue/queue?service_id&village_id&limit` (`owner`, `manager`)
+Response `200`:
+```json
+{
+  "config_version": 1, "queue_size": 20, "computed_at": "2026-12-19T09:00:00Z",
+  "items": [{
+    "booking_id": "uuid", "short_code": "BK-1A2B3C",
+    "farmer_id": "uuid", "farmer_name": "रमेश पटेल",
+    "village_id": "uuid", "village_name": "Sanwer",
+    "service_id": "uuid", "service_name": "Tractor + Rotavator",
+    "group_id": null, "requested_date": "2026-12-22", "deadline": "2026-12-28T14:30:00Z",
+    "rank": 1, "score": 0.7245, "wait_hours": 31.2, "laxity_hours": 46.5, "served_jobs": 0,
+    "factors": {
+      "U": { "raw": 46.5, "normalised": 0.7232, "weight": 0.3, "contribution": 0.2170 },
+      "W": { "raw": 31.2, "normalised": 0.4333, "weight": 0.25, "contribution": 0.1083 },
+      "F": { "raw": 0.0, "normalised": 1.0, "weight": 0.2, "contribution": 0.2 },
+      "G": { "raw": 0.0, "normalised": 0.0, "weight": 0.15, "contribution": 0.0 },
+      "D": { "raw": 0.0, "normalised": 1.0, "weight": 0.1, "contribution": 0.1 }
+    },
+    "flags": { "at_risk": false, "starvation_guard": false, "override": null },
+    "override": null,
+    "explanation": "Rank 1: window closes in 1.9 days (urgency 0.72), waiting 31 h, first job this season",
+    "explanation_hi": "रैंक 1: समय-सीमा 1.9 दिन में समाप्त (तातकालिकता 0.72), प्रतीक्षा 31 घंटे, इस सीजन का पहला काम"
+  }]
+}
+```
+
+### `GET /fairqueue/bookings/{id}/explain` (`owner`, `manager`)
+Response `200`: `{ "config_version": 1, "queue_size": 20, "entry": {...}, "why_not_higher": { "above_booking_id": "uuid", "above_rank": 1, "above_score": 0.7245, "score_gap": 0.0812, "factor_diffs": { "U": 0.05, "W": 0.02, "F": 0.0, "G": 0.0, "D": 0.0112 }, "summary": "..." } }`
+
+### `GET /fairqueue/compare?a={uuid}&b={uuid}` (`owner`, `manager`)
+Response `200`: `{ "config_version": 1, "a": {...}, "b": {...}, "score_diff_a_minus_b": 0.0812, "factor_diffs_a_minus_b": {...}, "winner_booking_id": "uuid", "winning_factors": ["U", "W"] }`
+
+### `POST /fairqueue/simulate` (`owner`, `manager`, NO writes)
+Request: `{ "weights": { "U": 0.5, "W": 0.2, "F": 0.1, "G": 0.1, "D": 0.1 }, "params": null, "service_id": null }`
+Response `200`: `{ "active_config_version": 1, "candidate_weights": {...}, "candidate_params": {...}, "items": [{ "booking_id": "uuid", "active_rank": 4, "simulated_rank": 1, "rank_delta": 3, "active_score": 0.55, "simulated_score": 0.74, "flags": {...} }] }`
+
+### `GET /fairqueue/config`, `GET /fairqueue/config/history`, `PUT /fairqueue/config` (`owner` for PUT)
+`PUT` Request: `{ "weights": { "U": 0.4, "W": 0.2, "F": 0.2, "G": 0.1, "D": 0.1 }, "params": { "starvation_hours": 96 }, "note": "Peak sowing" }`
+Response `200`: `{ "id": "uuid", "version": 2, "weights": {...}, "params": {...}, "is_active": true, "created_by": "uuid", "created_at": "...", "note": "Peak sowing" }` (`422` if weights don't sum to 1 or are negative).
+
+### `GET /fairqueue/overrides`, `POST /fairqueue/overrides`, `DELETE /fairqueue/overrides/{id}` (`owner`)
+- `POST`: `{ "booking_id": "uuid", "action": "pin_top", "reason": "Emergency irrigation need", "expires_at": null }` -> `201 OverrideOut` (`409 OVERRIDE_LIMIT_EXCEEDED` past daily cap)
+- `DELETE`: `{ "reason": "Resolved manually" }` -> `200 OverrideOut`
+
+### `POST /fairqueue/allocate-next` (`owner`, `manager`)
+Request: `{ "service_id": "uuid", "date": "2026-12-22", "max_bookings": 20, "dry_run": true }`
+Response `200`: `{ "config_version": 1, "dry_run": true, "scheduled_count": 12, "skipped_count": 8, "results": [{ "booking_id": "uuid", "rank": 1, "score": 0.72, "outcome": "scheduled", "skip_reason": null, "slot_start": "...", "slot_end": "...", "job_id": "uuid", "resource_ids": ["uuid"] }] }`
+
+### `GET /fairqueue/decisions?booking_id&limit&offset` (`owner`, `manager`)
+Response `200`: `{ "items": [FairQueueDecisionOut], "total": 20 }`
+
+### `GET /fairqueue/my-position` (`farmer`)
+Response `200`: `[{ "booking_id": "uuid", "short_code": "BK-1A2B3C", "service_name": "...", "requested_date": "2026-12-22", "rank": 3, "queue_size": 20, "explanation": "...", "explanation_hi": "...", "flags": {...} }]`
+
+### `GET /public/queue?service_id` (no auth, zero PII)
+Response `200`:
+```json
+{
+  "generated_at": "2026-12-19T09:00:00Z", "queue_size": 20,
+  "items": [{
+    "short_code": "BK-1A2B3C", "village_name": "Sanwer",
+    "service_name": "Tractor + Rotavator", "requested_date": "2026-12-22",
+    "rank": 1, "approx_wait_hours": 31,
+    "reason": "window closes in 1.9 days (urgency 0.72), waiting 31 h, first job this season",
+    "starvation_guard": false, "override": false
+  }]
+}
+```
