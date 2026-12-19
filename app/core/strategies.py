@@ -88,9 +88,19 @@ class TravelTimeProvider(Protocol):
         service_id: UUID | None = None,
     ) -> timedelta: ...
 
+    def travel_minutes(
+        self,
+        from_village_id: UUID | None,
+        to_village_id: UUID | None,
+        machine_type: str | None = None,
+        at: datetime | None = None,
+        *,
+        db: Session | None = None,
+    ) -> float: ...
 
-class FixedBufferTravelTimeProvider:
-    """Default travel buffer: fixed number of minutes from settings."""
+
+class FixedTravelTimeProvider:
+    """Fixed travel-buffer provider driven by TRAVEL_BUFFER_MINUTES."""
 
     def __init__(self, minutes: int | None = None) -> None:
         self._minutes = minutes if minutes is not None else get_settings().travel_buffer_minutes
@@ -101,6 +111,62 @@ class FixedBufferTravelTimeProvider:
         service_id: UUID | None = None,
     ) -> timedelta:
         return timedelta(minutes=self._minutes)
+
+    def travel_minutes(
+        self,
+        from_village_id: UUID | None,
+        to_village_id: UUID | None,
+        machine_type: str | None = None,
+        at: datetime | None = None,
+        *,
+        db: Session | None = None,
+    ) -> float:
+        if from_village_id is not None and from_village_id == to_village_id:
+            return 0.0
+        return float(self._minutes)
+
+
+FixedBufferTravelTimeProvider = FixedTravelTimeProvider
+
+
+class GraphTravelTimeProvider:
+    """Graph-based travel provider reading the in-memory all-pairs matrix."""
+
+    def __init__(self, fallback_minutes: int | None = None) -> None:
+        self._fallback_minutes = (
+            fallback_minutes
+            if fallback_minutes is not None
+            else get_settings().travel_buffer_minutes
+        )
+
+    def buffer_after(
+        self,
+        village_id: UUID | None = None,
+        service_id: UUID | None = None,
+    ) -> timedelta:
+        # Travel gaps between jobs are enforced explicitly via travel_minutes()
+        return timedelta(0)
+
+    def travel_minutes(
+        self,
+        from_village_id: UUID | None,
+        to_village_id: UUID | None,
+        machine_type: str | None = None,
+        at: datetime | None = None,
+        *,
+        db: Session | None = None,
+    ) -> float:
+        from app.modules.geo.graph import get_matrix_cache
+
+        if from_village_id is None or to_village_id is None:
+            return float(self._fallback_minutes)
+        if from_village_id == to_village_id:
+            return 0.0
+        snap = get_matrix_cache().get_snapshot(db)
+        mins = snap.minutes_between(from_village_id, to_village_id, machine_type)
+        if mins is None:
+            return float(self._fallback_minutes)
+        return round(mins, 2)
 
 
 class DurationEstimator(Protocol):
@@ -227,10 +293,16 @@ class Strategies:
 
 
 def build_default_strategies() -> Strategies:
+    provider_name = get_settings().travel_provider.strip().lower()
+    if provider_name == "fixed":
+        travel_provider: TravelTimeProvider = FixedTravelTimeProvider()
+    else:
+        travel_provider = GraphTravelTimeProvider()
+
     return Strategies(
         queue=FIFOQueueStrategy(),
         allocation=FirstAvailableAllocationStrategy(),
-        travel_time=FixedBufferTravelTimeProvider(),
+        travel_time=travel_provider,
         duration=ThroughputDurationEstimator(),
         events=LoggingEventPublisher(),
         storage=LocalDiskStorageBackend(),

@@ -15,6 +15,7 @@ from app.modules.fleet.models import (
     SparePart,
     ToolItem,
 )
+from app.modules.geo.models import Depot, GeoSetting, SpeedProfile, TravelTime, VillageRoad
 from app.modules.intake.models import InboundRequest
 from app.modules.jobs.models import Job, JobDowntime
 from app.modules.master.models import (
@@ -50,6 +51,11 @@ __all__ = [
     "ServiceLog",
     "SparePart",
     "ServiceLogPart",
+    "Depot",
+    "VillageRoad",
+    "SpeedProfile",
+    "GeoSetting",
+    "TravelTime",
     "InboundRequest",
     "Booking",
     "BookingAllocation",

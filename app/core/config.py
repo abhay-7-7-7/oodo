@@ -25,6 +25,7 @@ class Settings(BaseSettings):
 
     dev_fixed_otp: str = "123456"
 
+    travel_provider: str = "graph"
     travel_buffer_minutes: int = 30
     business_timezone: str = "Asia/Kolkata"
     business_day_start_hour: int = 6

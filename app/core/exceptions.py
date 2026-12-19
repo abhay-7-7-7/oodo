@@ -55,6 +55,15 @@ class ResourceConflictError(ConflictError):
         super().__init__(message=message, code="RESOURCE_CONFLICT", details=details)
 
 
+class TravelInfeasibleError(ConflictError):
+    def __init__(
+        self,
+        message: str = "Resource cannot physically travel to this village in time",
+        details: Any = None,
+    ) -> None:
+        super().__init__(message=message, code="TRAVEL_INFEASIBLE", details=details)
+
+
 class ValidationAppError(AppError):
     def __init__(self, message: str = "Validation error", details: Any = None) -> None:
         super().__init__(

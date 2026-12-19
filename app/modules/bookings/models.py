@@ -92,5 +92,11 @@ class BookingAllocation(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     )
     resource_type: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
     resource_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
+    village_id: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("villages.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
     during: Mapped[Range[datetime]] = mapped_column(TSTZRANGE, nullable=False)
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="active", index=True)

@@ -457,7 +457,11 @@ def seed(mode: str) -> None:
         _seed_operators(db)
         _seed_groups_and_farmers(db, villages, services, farmer_count)
         db.commit()
+        from scripts.seed_geo import seed_geo
+
+        geo_summary = seed_geo(db, source="haversine", rebuild=True)
     print(f"Seed complete (mode={mode}, target_farmers={farmer_count}).")
+    print(f"Geo seed: {geo_summary}")
     print(
         "Staff logins: owner@dharti.test / manager@dharti.test / mechanic@dharti.test (Passw0rd!)"
     )
