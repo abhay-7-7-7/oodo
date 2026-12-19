@@ -80,10 +80,22 @@ make lint
 ```bash
 make openapi     # writes openapi.json
 make smoke       # runs scripts/smoke.sh against http://localhost:8000/api/v1
-make geo-demo         # runs scripts/geo_demo.sh (35 min needed vs 15 min available)
+make geo-seed         # python -m scripts.seed_geo (loads data/geo_static.json)
+make reset-demo       # python -m scripts.reset_demo_data --yes --mode demo
+make georoute-demo    # python -m scripts.georoute_demo (scenarios a-d)
+make georoute-bench   # python -m scripts.georoute_benchmark (blind vs first vs nearest)
+make geo-demo         # runs scripts/geo_demo.sh
 make fairqueue-demo   # runs scripts/fairqueue_demo.py (20 bookings, dry run + real)
 make fairqueue-bench  # runs scripts/fairqueue_benchmark.py (FIFO vs FairQueue)
 ```
+
+## GeoRoute v2 (Static 7 Villages + Depot)
+
+Single source of truth: [data/geo_static.json](data/geo_static.json) (**7 approximate Indore villages + Dharti Yard depot, 11 undirected roads**). Full documentation, Mermaid diagram, complexity table, worked example, and benchmark summary live in [docs/GEOROUTE.md](docs/GEOROUTE.md).
+
+Switch allocation strategy via `.env`: `ALLOCATION_STRATEGY=nearest` (default) or `ALLOCATION_STRATEGY=first`.
+
+> Note: Village coordinates are **approximate** and `bigha_to_acre` values are **illustrative**. Existing database `bigha_to_acre` values are preserved when re-seeding.
 
 ## Database (Supabase)
 

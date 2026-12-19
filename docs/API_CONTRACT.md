@@ -482,3 +482,16 @@ Response `200`:
   }]
 }
 ```
+
+---
+
+## GeoRoute API Changes for the Frontend
+
+> **Mock data tip:** Use [`data/geo_static.json`](../data/geo_static.json) directly for local frontend mock data — it contains the exact 7 villages, Hindi names, approximate Indore coordinates, depot, and 11 roads.
+
+Additive endpoints & fields (zero breaking changes):
+1. `GET /api/v1/geo/meta` (`staff`): `{ depot, village_count: 7, graph_version, bounds: {south, west, north, east}, center: {lat, lng}, default_zoom: 10 }` for fitting the Leaflet/OSM map.
+2. `GET /api/v1/geo/matrix-table?machine_type=tractor` (`staff`): readable 8×8 village-by-village minutes table `{ version, machine_type, names: [...], rows: [{ from, is_depot, ... }] }`.
+3. `GET /api/v1/geo/villages`: each feature now includes `properties.is_depot` (`true` for Dharti Yard, `false` for the 7 farmer villages). `GET /api/v1/villages` excludes the depot.
+4. `GET /api/v1/geo/roads`: each feature now includes `condition_factor`, `note`, and `effective_minutes` (tractor).
+5. `GET /api/v1/geo/route` & `GET /api/v1/geo/day-plan`: now include `avoided_edges` listing any slower direct road skipped by Dijkstra (e.g. Betma→Mhow monsoon-damaged `kachha` track).
