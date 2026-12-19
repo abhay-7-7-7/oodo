@@ -772,6 +772,18 @@ export const handlers = [
     }
     return HttpResponse.json(fld);
   }),
+  http.delete(api('/fields/:id'), ({ params }) => {
+    const idx = db.fields.findIndex((x) => x.id === params.id);
+    if (idx === -1) return err(404, 'NOT_FOUND', 'Field not found');
+    const hasOpen = db.bookings.some(
+      (b) => b.field_id === params.id && ['requested', 'scheduled', 'in_progress'].includes(b.status),
+    );
+    if (hasOpen) {
+      return err(409, 'FIELD_HAS_OPEN_BOOKINGS', 'Field has active bookings and cannot be deleted');
+    }
+    db.fields.splice(idx, 1);
+    return new HttpResponse(null, { status: 204 });
+  }),
 
   // Services
   http.get(api('/services'), ({ request }) => {

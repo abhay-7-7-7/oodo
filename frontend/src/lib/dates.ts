@@ -119,3 +119,18 @@ export function formatMinutes(minutes: number): string {
   const m = rounded % 60;
   return m === 0 ? `${h} h` : `${h} h ${m} min`;
 }
+
+/** Human-friendly relative timestamp in EN or HI using Latin digits only. */
+export function formatRelativeTime(value: string | Date | null | undefined, lang: string = 'en', now: Date = new Date()): string {
+  const d = toDate(value);
+  if (!d) return '—';
+  const diffSec = Math.max(0, Math.floor((now.getTime() - d.getTime()) / 1000));
+  if (diffSec < 45) return lang === 'hi' ? 'अभी-अभी' : 'Just now';
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return lang === 'hi' ? `${diffMin} मिनट पहले` : `${diffMin}m ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return lang === 'hi' ? `${diffHr} घंटे पहले` : `${diffHr}h ago`;
+  const diffDays = Math.floor(diffHr / 24);
+  if (diffDays < 7) return lang === 'hi' ? `${diffDays} दिन पहले` : `${diffDays}d ago`;
+  return formatDateIST(d);
+}
