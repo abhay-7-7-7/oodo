@@ -1,6 +1,7 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
+  ArrowLeft,
   CalendarPlus,
   ClipboardList,
   Cog,
@@ -23,11 +24,21 @@ import { cn } from '@/lib/utils';
 
 function MobileTopBar({ title, showOfflineSlot }: { title: string; showOfflineSlot?: boolean }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { theme, toggleTheme, language, toggleLanguage } = useUiStore();
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-border/70 bg-background/95 px-4 backdrop-blur-sm">
       <div className="flex items-center gap-2 min-w-0">
+        <Button
+          variant="flat"
+          size="icon-sm"
+          aria-label="Go back"
+          onClick={() => navigate(-1)}
+          className="shrink-0"
+        >
+          <ArrowLeft className="h-4 w-4 text-primary" />
+        </Button>
         <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground shrink-0">
           <Tractor className="h-4 w-4" />
         </div>

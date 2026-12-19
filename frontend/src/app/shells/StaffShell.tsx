@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import {
   AlertTriangle,
+  ArrowLeft,
   BarChart3,
   Bell,
   Building2,
@@ -12,6 +13,8 @@ import {
   ChevronRight,
   ClipboardList,
   Cog,
+  Compass,
+  ExternalLink,
   FileText,
   Fuel,
   Globe2,
@@ -28,6 +31,8 @@ import {
   Search,
   Settings,
   ShieldAlert,
+  SlidersHorizontal,
+  Sparkles,
   Sun,
   Tractor,
   UserCog,
@@ -66,14 +71,16 @@ import { cn } from '@/lib/utils';
 
 interface NavItemDef {
   to: string;
-  labelKey: string;
+  labelKey?: string;
+  label?: string;
   icon: React.ReactNode;
   mechanicAllowed?: boolean;
   end?: boolean;
 }
 
 interface NavGroupDef {
-  labelKey: string;
+  labelKey?: string;
+  label?: string;
   items: NavItemDef[];
 }
 
@@ -82,7 +89,17 @@ const NAV_GROUPS: NavGroupDef[] = [
     labelKey: 'nav.groups.overview',
     items: [
       { to: '/', labelKey: 'nav.dashboard', icon: <LayoutDashboard className="h-4 w-4" />, end: true },
-      { to: '/map', labelKey: 'nav.map', icon: <MapIcon className="h-4 w-4" /> },
+      { to: '/features', label: 'All Features', icon: <Compass className="h-4 w-4" /> },
+      { to: '/map', label: 'GeoRoute Map', icon: <MapIcon className="h-4 w-4" /> },
+    ],
+  },
+  {
+    label: 'GeoRoute & FairQueue',
+    items: [
+      { to: '/bookings/queue', label: 'FairQueue', icon: <ClipboardList className="h-4 w-4" /> },
+      { to: '/fairqueue/config', label: 'FairQueue Config', icon: <SlidersHorizontal className="h-4 w-4" /> },
+      { to: '/queue', label: 'Public Queue', icon: <ExternalLink className="h-4 w-4" /> },
+      { to: '/geo-settings', label: 'GeoRoute Settings', icon: <Globe2 className="h-4 w-4" /> },
     ],
   },
   {
@@ -90,7 +107,6 @@ const NAV_GROUPS: NavGroupDef[] = [
     items: [
       { to: '/inbox', labelKey: 'nav.inbox', icon: <Inbox className="h-4 w-4" /> },
       { to: '/bookings', labelKey: 'nav.bookings', icon: <CalendarDays className="h-4 w-4" />, end: true },
-      { to: '/bookings/queue', labelKey: 'nav.queue', icon: <ClipboardList className="h-4 w-4" /> },
       { to: '/schedule', labelKey: 'nav.scheduler', icon: <CalendarClock className="h-4 w-4" /> },
       { to: '/jobs', labelKey: 'nav.jobs', icon: <Wrench className="h-4 w-4" /> },
     ],
@@ -131,7 +147,6 @@ const NAV_GROUPS: NavGroupDef[] = [
     items: [
       { to: '/notifications', labelKey: 'nav.notifications', icon: <Bell className="h-4 w-4" /> },
       { to: '/audit-log', labelKey: 'nav.auditLog', icon: <History className="h-4 w-4" /> },
-      { to: '/geo-settings', labelKey: 'nav.geoSettings', icon: <Globe2 className="h-4 w-4" /> },
       { to: '/services', labelKey: 'nav.services', icon: <Settings className="h-4 w-4" /> },
       { to: '/settings', labelKey: 'nav.settings', icon: <ShieldAlert className="h-4 w-4" /> },
     ],
@@ -151,34 +166,37 @@ function SidebarNavContent({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <SidebarContent className="space-y-4 py-3 px-2 overflow-y-auto">
-      {groups.map((group) => (
-        <SidebarGroup key={group.labelKey} className="space-y-1 p-0">
-          <SidebarGroupLabel className="px-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-            {t(group.labelKey)}
-          </SidebarGroupLabel>
-          <nav className="space-y-0.5" aria-label={t(group.labelKey)}>
-            {group.items.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                onClick={onNavigate}
-                className={({ isActive }) =>
-                  cn(
-                    'flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-all focus-visible:ring-2 focus-visible:ring-ring',
-                    isActive
-                      ? 'bg-card text-primary font-semibold shadow-neu-pressed-sm border border-border/80'
-                      : 'text-foreground/85 hover:bg-muted/70 hover:text-foreground',
-                  )
-                }
-              >
-                <span className="shrink-0">{item.icon}</span>
-                <span className="truncate">{t(item.labelKey)}</span>
-              </NavLink>
-            ))}
-          </nav>
-        </SidebarGroup>
-      ))}
+      {groups.map((group) => {
+        const groupLabel = group.label ?? (group.labelKey ? t(group.labelKey) : '');
+        return (
+          <SidebarGroup key={groupLabel} className="space-y-1 p-0">
+            <SidebarGroupLabel className="px-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              {groupLabel}
+            </SidebarGroupLabel>
+            <nav className="space-y-0.5" aria-label={groupLabel}>
+              {group.items.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  onClick={onNavigate}
+                  className={({ isActive }) =>
+                    cn(
+                      'flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-all focus-visible:ring-2 focus-visible:ring-ring',
+                      isActive
+                        ? 'bg-card text-primary font-semibold shadow-neu-pressed-sm border border-border/80'
+                        : 'text-foreground/85 hover:bg-muted/70 hover:text-foreground',
+                    )
+                  }
+                >
+                  <span className="shrink-0">{item.icon}</span>
+                  <span className="truncate">{item.label ?? (item.labelKey ? t(item.labelKey) : '')}</span>
+                </NavLink>
+              ))}
+            </nav>
+          </SidebarGroup>
+        );
+      })}
     </SidebarContent>
   );
 }
@@ -186,11 +204,21 @@ function SidebarNavContent({ onNavigate }: { onNavigate?: () => void }) {
 export function StaffShell() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
   const user = useAuthStore((s) => s.user);
   const clearSession = useAuthStore((s) => s.clearSession);
   const { theme, toggleTheme, language, toggleLanguage, setCommandOpen, setDevDrawerOpen } =
     useUiStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const isHome = location.pathname === '/';
+
+  const handleBack = () => {
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate('/');
+    }
+  };
 
   const notifQ = useQuery({
     queryKey: ['notifications-badge'],
@@ -274,6 +302,19 @@ export function StaffShell() {
               <Menu className="h-5 w-5" />
             </Button>
 
+            {!isHome && (
+              <Button
+                variant="flat"
+                size="sm"
+                className="shrink-0 gap-1.5 px-2.5"
+                aria-label="Go back"
+                onClick={handleBack}
+              >
+                <ArrowLeft className="h-4 w-4 text-primary" />
+                <span className="hidden sm:inline text-xs font-semibold">Back</span>
+              </Button>
+            )}
+
             {user?.role !== 'mechanic' && (
               <button
                 type="button"
@@ -292,6 +333,17 @@ export function StaffShell() {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            {import.meta.env.DEV && user?.role !== 'mechanic' && (
+              <Button
+                variant="flat"
+                size="sm"
+                className="hidden md:inline-flex gap-1.5 px-2.5 text-xs"
+                onClick={() => setDevDrawerOpen(true)}
+              >
+                <Sparkles className="h-3.5 w-3.5 text-primary" />
+                <span>Demo</span>
+              </Button>
+            )}
             {user?.role !== 'mechanic' && (
               <Button
                 variant="flat"

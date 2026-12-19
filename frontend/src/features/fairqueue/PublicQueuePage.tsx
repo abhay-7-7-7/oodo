@@ -1,5 +1,7 @@
+import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Badge, Card, EmptyState, Skeleton } from '@/components/ui';
+import { ArrowLeft } from 'lucide-react';
+import { Badge, Button, Card, EmptyState, Skeleton } from '@/components/ui';
 import { request } from '@/lib/api/client';
 import type { PublicQueueItem } from '@/lib/api/types';
 
@@ -7,6 +9,7 @@ import type { PublicQueueItem } from '@/lib/api/types';
  * Public anonymised FairQueue board — NO auth required, NO PII (names/phones/amounts).
  */
 export function PublicQueuePage() {
+  const navigate = useNavigate();
   const q = useQuery({
     queryKey: ['public-queue'],
     queryFn: () => request<{ items: PublicQueueItem[]; total: number }>('/public/queue', { skipAuth: true }),
@@ -16,6 +19,17 @@ export function PublicQueuePage() {
   return (
     <div className="min-h-screen bg-background px-4 py-8">
       <div className="mx-auto max-w-3xl space-y-6">
+        <div className="flex items-center gap-3">
+          <Button
+            variant="flat"
+            size="sm"
+            className="gap-1.5"
+            onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
+          >
+            <ArrowLeft className="h-4 w-4 text-primary" />
+            Back
+          </Button>
+        </div>
         <div className="space-y-1">
           <h1 className="text-2xl font-extrabold text-foreground">Dharti Agri Rentals — Public Queue</h1>
           <p className="text-sm text-muted-foreground">
