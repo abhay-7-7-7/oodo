@@ -10,6 +10,13 @@ from app.modules.fairqueue.models import (
     FairQueueDecision,
     QueueOverride,
 )
+from app.modules.fieldproof.models import (
+    EvidenceFile,
+    FieldProofAnchor,
+    FieldProofSetting,
+    JobEvent,
+    JobRecord,
+)
 from app.modules.fleet.models import (
     Breakdown,
     FuelLog,
@@ -66,6 +73,11 @@ __all__ = [
     "FairQueueConfig",
     "QueueOverride",
     "FairQueueDecision",
+    "EvidenceFile",
+    "JobRecord",
+    "JobEvent",
+    "FieldProofAnchor",
+    "FieldProofSetting",
     "InboundRequest",
     "Booking",
     "BookingAllocation",

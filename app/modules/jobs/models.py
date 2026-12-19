@@ -45,6 +45,14 @@ class Job(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     farmer_note: Mapped[str | None] = mapped_column(Text, nullable=True)
     verified_area_acres: Mapped[Decimal | None] = mapped_column(Numeric(10, 4), nullable=True)
     billable_hours: Mapped[Decimal | None] = mapped_column(Numeric(10, 2), nullable=True)
+    current_record_id: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey(
+            "job_records.id", ondelete="SET NULL", use_alter=True, name="fk_jobs_current_record"
+        ),
+        nullable=True,
+        index=True,
+    )
 
 
 class JobDowntime(Base, UUIDPrimaryKeyMixin, TimestampMixin):

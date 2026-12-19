@@ -13,6 +13,8 @@ from app.modules.auth.router import router as auth_router
 from app.modules.billing.router import router as billing_router
 from app.modules.bookings.router import router as bookings_router
 from app.modules.fairqueue.router import router as fairqueue_router
+from app.modules.fieldproof.router import router as fieldproof_router
+from app.modules.fieldproof.router import tamper_router as fieldproof_tamper_router
 from app.modules.fleet.router import router as fleet_router
 from app.modules.geo.router import demo_router as demo_router
 from app.modules.geo.router import router as geo_router
@@ -64,6 +66,8 @@ def create_app() -> FastAPI:
     app.include_router(bookings_router, prefix=prefix)
     app.include_router(fairqueue_router, prefix=prefix)
     app.include_router(jobs_router, prefix=prefix)
+    app.include_router(fieldproof_router, prefix=prefix)
+    app.include_router(fieldproof_tamper_router, prefix=prefix)
     app.include_router(tools_router, prefix=prefix)
     app.include_router(billing_router, prefix=prefix)
     app.include_router(money_router, prefix=prefix)

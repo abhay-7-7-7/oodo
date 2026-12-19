@@ -162,6 +162,22 @@ def start_job(db: Session, job_id: UUID, payload: JobStartRequest, actor: User) 
         reason=f"Job {job.id} started",
     )
     transition_booking_status(db, booking, "in_progress", actor.id, reason="Job started")
+    from app.modules.fieldproof.service import append_job_event
+
+    append_job_event(
+        db,
+        job_id=job.id,
+        event_type="job_started",
+        actor_id=actor.id,
+        actor_role=actor.role,
+        client_at=payload.client_at,
+        payload={
+            "start_meter": str(job.start_meter),
+            "gps": payload.gps,
+            "client_event_id": payload.client_event_id,
+        },
+        at=job.started_at,
+    )
     write_audit(
         db,
         actor_id=actor.id,
@@ -216,21 +232,28 @@ def add_job_photo(
     actor: User,
     strategies: Strategies,
 ) -> Job:
+    from app.modules.fieldproof.service import upload_evidence
+
+    upload_evidence(
+        db,
+        job_id=job_id,
+        category="field_after",
+        filename=filename,
+        mime="image/jpeg",
+        content=content,
+        actor=actor,
+        strategies=strategies,
+        commit=False,
+    )
     job = db.get(Job, job_id)
-    if job is None:
-        raise NotFoundError("Job not found")
-    _ensure_job_operator_or_admin(db, actor, job)
-    if not content:
-        raise ValidationAppError("Uploaded file is empty")
-    url = strategies.storage.save(filename, content, subdir="jobs")
-    job.photo_urls = [*(job.photo_urls or []), url]
+    assert job is not None
     write_audit(
         db,
         actor_id=actor.id,
         entity="job",
         entity_id=job.id,
         action="photo_uploaded",
-        after={"url": url},
+        after={"url": job.photo_urls[-1] if job.photo_urls else None},
     )
     db.commit()
     db.refresh(job)
@@ -255,17 +278,57 @@ def _compute_billable_hours(db: Session, job: Job) -> Decimal:
     return net.quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
 
 
+def _job_to_out_with_fieldproof(
+    db: Session,
+    *,
+    job: Job,
+    booking: Booking,
+    record: object | None,
+) -> JobOut:
+    from app.modules.fieldproof.service import _calc_preview_out, compute_billing_for_record
+
+    out = JobOut.model_validate(job)
+    if record is not None:
+        out.current_record_id = getattr(record, "id", None)
+        out.record_hash = getattr(record, "hash", None)
+        out.flags = list(getattr(record, "flags", []) or [])
+        calc = compute_billing_for_record(db, job=job, booking=booking, record=record)  # type: ignore[arg-type]
+        cp = _calc_preview_out(calc, is_preview=True)
+        out.calc = cp.model_dump(mode="json") if cp is not None else None
+    return out
+
+
 def complete_job(
     db: Session,
     job_id: UUID,
     payload: JobCompleteRequest,
     actor: User,
     strategies: Strategies,
-) -> Job:
+) -> JobOut:
+    from app.modules.fieldproof.models import EvidenceFile, JobEvent, JobRecord
+    from app.modules.fieldproof.service import append_job_event, create_job_record, lock_job
+
     job = db.get(Job, job_id)
     if job is None:
         raise NotFoundError("Job not found")
     _ensure_job_operator_or_admin(db, actor, job)
+    booking = db.get(Booking, job.booking_id)
+    if booking is None:
+        raise NotFoundError("Booking not found")
+
+    lock_job(db, job.id)
+
+    # Idempotency on client_record_id
+    if payload.client_record_id:
+        existing_rec = db.scalar(
+            select(JobRecord).where(
+                JobRecord.job_id == job.id,
+                JobRecord.client_record_id == payload.client_record_id,
+            )
+        )
+        if existing_rec is not None:
+            return _job_to_out_with_fieldproof(db, job=job, booking=booking, record=existing_rec)
+
     if job.status != "started":
         raise ConflictError(
             f"Cannot complete job in status '{job.status}'",
@@ -275,23 +338,77 @@ def complete_job(
         raise ValidationAppError("start_meter must be recorded before completing a job")
     if payload.end_meter < job.start_meter:
         raise ValidationAppError("end_meter must be greater than or equal to start_meter")
-    if not (job.photo_urls and len(job.photo_urls) >= 1):
-        raise ValidationAppError("At least one job photo is required before completing a job")
 
-    booking = db.get(Booking, job.booking_id)
-    if booking is None:
-        raise NotFoundError("Booking not found")
+    if payload.evidence_ids is not None:
+        ev_ids = list(payload.evidence_ids)
+    else:
+        ev_ids = list(
+            db.scalars(
+                select(EvidenceFile.id)
+                .where(EvidenceFile.job_id == job.id)
+                .order_by(EvidenceFile.id.asc())
+            ).all()
+        )
 
-    job.ended_at = now_utc()
-    job.end_meter = payload.end_meter.quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
-    job.area_done_acres = payload.area_done_acres.quantize(
-        Decimal("0.0001"), rounding=ROUND_HALF_UP
+    if not ev_ids and not (job.photo_urls and len(job.photo_urls) >= 1):
+        raise ValidationAppError(
+            "At least one job photo is required before completing a job",
+            code="MISSING_REQUIRED_PHOTO",
+        )
+
+    start_ev = db.scalar(
+        select(JobEvent)
+        .where(JobEvent.job_id == job.id, JobEvent.event_type == "job_started")
+        .order_by(JobEvent.seq.desc())
+        .limit(1)
     )
-    job.billable_hours = _compute_billable_hours(db, job)
+    gps_start = (start_ev.payload or {}).get("gps") if start_ev else None
+
+    end_meter_q = payload.end_meter.quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
+    area_q = payload.area_done_acres.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+    job.ended_at = now_utc()
     job.status = "completed"
 
+    rec = create_job_record(
+        db,
+        job=job,
+        booking=booking,
+        kind="completion",
+        actor=actor,
+        start_meter=job.start_meter,
+        end_meter=end_meter_q,
+        area_acres=area_q,
+        boundary_points=payload.boundary_points,
+        gps_start=gps_start,
+        gps_end=payload.gps_end,
+        evidence_ids=ev_ids,
+        notes=payload.notes,
+        reason=None,
+        client_record_id=payload.client_record_id,
+        client_recorded_at=payload.client_at,
+        require_photos=True,
+    )
+
+    append_job_event(
+        db,
+        job_id=job.id,
+        event_type="record_submitted",
+        actor_id=actor.id,
+        actor_role=actor.role,
+        record_id=rec.id,
+        client_at=payload.client_at,
+        payload={
+            "record_id": str(rec.id),
+            "version": rec.version,
+            "end_meter": str(end_meter_q),
+            "area_acres": str(area_q),
+            "record_hash": rec.hash,
+        },
+        at=job.ended_at,
+    )
+
     # Add engine hours to primary machine
-    meter_delta = job.end_meter - job.start_meter
+    meter_delta = end_meter_q - job.start_meter
     if job.primary_machine_id is not None and meter_delta > 0:
         machine = db.get(Machine, job.primary_machine_id)
         if machine is not None:
@@ -342,6 +459,7 @@ def complete_job(
             "end_meter": str(job.end_meter),
             "area_done_acres": str(job.area_done_acres),
             "billable_hours": str(job.billable_hours),
+            "record_id": str(rec.id),
         },
     )
     db.commit()
@@ -356,7 +474,7 @@ def complete_job(
             "area_done_acres": str(job.area_done_acres),
         },
     )
-    return job
+    return _job_to_out_with_fieldproof(db, job=job, booking=booking, record=rec)
 
 
 def _finalize_verification(
@@ -370,8 +488,15 @@ def _finalize_verification(
     billable_hours: Decimal,
     confirm_method: str,
     reason: str | None = None,
+    verified_record: object | None = None,
 ) -> JobVerificationResponse:
     from app.modules.billing.service import issue_job_invoice
+    from app.modules.fieldproof.models import JobRecord
+    from app.modules.fieldproof.service import append_job_event
+
+    rec = verified_record
+    if rec is None and job.current_record_id is not None:
+        rec = db.get(JobRecord, job.current_record_id)
 
     now = now_utc()
     before_status = job.status
@@ -391,6 +516,38 @@ def _finalize_verification(
         booking=booking,
         actor=actor,
         strategies=strategies,
+        verified_record=rec,
+    )
+
+    rec_id = getattr(rec, "id", None) if rec is not None else None
+    append_job_event(
+        db,
+        job_id=job.id,
+        event_type="verified",
+        actor_id=actor.id,
+        actor_role=actor.role,
+        record_id=rec_id,
+        payload={
+            "verified_area_acres": str(job.verified_area_acres),
+            "billable_hours": str(job.billable_hours),
+            "confirm_method": confirm_method,
+            "reason": reason,
+        },
+        at=now,
+    )
+    append_job_event(
+        db,
+        job_id=job.id,
+        event_type="invoice_generated",
+        actor_id=actor.id,
+        actor_role=actor.role,
+        record_id=rec_id,
+        payload={
+            "invoice_id": str(invoice.id),
+            "invoice_number": invoice.number,
+            "total": f"{invoice.total:.2f}",
+        },
+        at=now,
     )
 
     # Stubble-burning rule: auto-create pending Straw Reaper booking after combine verification
@@ -484,6 +641,9 @@ def confirm_job(
     actor: User,
     strategies: Strategies,
 ) -> JobVerificationResponse:
+    from app.modules.fieldproof.models import JobRecord
+    from app.modules.fieldproof.service import append_job_event, lock_job
+
     job = db.get(Job, job_id)
     if job is None:
         raise NotFoundError("Job not found")
@@ -501,17 +661,49 @@ def confirm_job(
     else:
         raise ForbiddenError("Only farmers or admin staff can confirm jobs")
 
+    lock_job(db, job.id)
     if job.status != "completed":
         raise ConflictError(
             f"Cannot confirm job in status '{job.status}'",
             code="INVALID_STATE_TRANSITION",
         )
 
+    head_rec = db.scalar(
+        select(JobRecord)
+        .where(JobRecord.job_id == job.id)
+        .order_by(JobRecord.version.desc())
+        .limit(1)
+    )
+    if (
+        payload.record_hash is not None
+        and head_rec is not None
+        and payload.record_hash != head_rec.hash
+    ):
+        raise ConflictError(
+            "Confirmation references a stale record hash; review latest version",
+            code="STALE_RECORD",
+        )
+
+    now = now_utc()
     job.farmer_note = payload.farmer_note
     if not payload.accept:
         job.status = "disputed"
-        job.farmer_confirmed_at = now_utc()
+        job.farmer_confirmed_at = now
         job.confirm_method = confirm_method
+        append_job_event(
+            db,
+            job_id=job.id,
+            event_type="farmer_disputed",
+            actor_id=actor.id,
+            actor_role=actor.role,
+            record_id=head_rec.id if head_rec else None,
+            payload={
+                "accept": False,
+                "farmer_note": payload.farmer_note,
+                "record_hash": head_rec.hash if head_rec else None,
+            },
+            at=now,
+        )
         write_audit(
             db,
             actor_id=actor.id,
@@ -525,8 +717,50 @@ def confirm_job(
         db.refresh(job)
         return JobVerificationResponse(job=JobOut.model_validate(job))
 
-    billable_hours = _compute_billable_hours(db, job)
-    verified_area = job.area_done_acres if job.area_done_acres is not None else booking.area_acres
+    append_job_event(
+        db,
+        job_id=job.id,
+        event_type="farmer_confirmed",
+        actor_id=actor.id,
+        actor_role=actor.role,
+        record_id=head_rec.id if head_rec else None,
+        payload={
+            "accept": True,
+            "farmer_note": payload.farmer_note,
+            "record_hash": head_rec.hash if head_rec else None,
+        },
+        at=now,
+    )
+
+    has_critical = any(
+        fl.get("severity") == "critical" for fl in (head_rec.flags if head_rec else [])
+    )
+    if has_critical:
+        job.status = "needs_review"
+        job.farmer_confirmed_at = now
+        job.confirm_method = confirm_method
+        write_audit(
+            db,
+            actor_id=actor.id,
+            entity="job",
+            entity_id=job.id,
+            action="needs_review",
+            before={"status": "completed"},
+            after={"status": "needs_review", "record_id": str(head_rec.id) if head_rec else None},
+        )
+        db.commit()
+        db.refresh(job)
+        return JobVerificationResponse(job=JobOut.model_validate(job))
+
+    if head_rec is not None:
+        billable_hours = Decimal(str((head_rec.derived or {}).get("billable_hours", "0.00")))
+        verified_area = head_rec.area_acres
+    else:
+        billable_hours = _compute_billable_hours(db, job)
+        verified_area = (
+            job.area_done_acres if job.area_done_acres is not None else booking.area_acres
+        )
+
     return _finalize_verification(
         db,
         job=job,
@@ -537,6 +771,7 @@ def confirm_job(
         billable_hours=billable_hours,
         confirm_method=confirm_method,
         reason=payload.farmer_note or "Confirmed accepted",
+        verified_record=head_rec,
     )
 
 
@@ -547,10 +782,13 @@ def resolve_job_dispute(
     actor: User,
     strategies: Strategies,
 ) -> JobVerificationResponse:
+    from app.modules.fieldproof.models import JobRecord
+    from app.modules.fieldproof.service import append_job_event, create_job_record, lock_job
+
     job = db.get(Job, job_id)
     if job is None:
         raise NotFoundError("Job not found")
-    if job.status not in {"disputed", "completed"}:
+    if job.status not in {"disputed", "completed", "needs_review"}:
         raise ConflictError(
             f"Cannot resolve job in status '{job.status}'",
             code="INVALID_STATE_TRANSITION",
@@ -558,6 +796,44 @@ def resolve_job_dispute(
     booking = db.get(Booking, job.booking_id)
     if booking is None:
         raise NotFoundError("Booking not found")
+
+    lock_job(db, job.id)
+    head = db.scalar(
+        select(JobRecord)
+        .where(JobRecord.job_id == job.id)
+        .order_by(JobRecord.version.desc())
+        .limit(1)
+    )
+    resolved_rec = None
+    if head is not None:
+        resolved_rec = create_job_record(
+            db,
+            job=job,
+            booking=booking,
+            kind="staff_review",
+            actor=actor,
+            start_meter=head.start_meter,
+            end_meter=head.end_meter,
+            area_acres=payload.verified_area_acres,
+            boundary_points=head.boundary_points,
+            gps_start=head.gps_start,
+            gps_end=head.gps_end,
+            evidence_ids=list(head.evidence_ids or []),
+            notes=head.notes,
+            reason=payload.reason,
+            client_record_id=None,
+            client_recorded_at=None,
+            require_photos=False,
+        )
+        append_job_event(
+            db,
+            job_id=job.id,
+            event_type="staff_reviewed",
+            actor_id=actor.id,
+            actor_role=actor.role,
+            record_id=resolved_rec.id,
+            payload={"decision": "resolve", "reason": payload.reason},
+        )
 
     return _finalize_verification(
         db,
@@ -569,6 +845,7 @@ def resolve_job_dispute(
         billable_hours=payload.billable_hours,
         confirm_method="staff_on_behalf",
         reason=payload.reason,
+        verified_record=resolved_rec,
     )
 
 

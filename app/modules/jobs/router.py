@@ -106,7 +106,7 @@ def complete_job(
     strategies: Strategies = Depends(get_strategies),
     db: Session = Depends(get_db),
 ) -> JobOut:
-    return JobOut.model_validate(service.complete_job(db, job_id, payload, actor, strategies))
+    return service.complete_job(db, job_id, payload, actor, strategies)
 
 
 @router.post("/{job_id}/confirm", response_model=JobVerificationResponse)

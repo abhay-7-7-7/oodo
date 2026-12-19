@@ -1,6 +1,6 @@
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Literal
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -33,6 +33,9 @@ class InvoiceOut(ORMModel):
     due_date: date
     promised_date: date | None
     note: str | None
+    fieldproof_record_id: UUID | None = None
+    calc_breakdown: dict[str, Any] | None = None
+    replaced_by_invoice_id: UUID | None = None
     lines: list[InvoiceLineOut] = []
     created_at: datetime
     updated_at: datetime

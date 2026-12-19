@@ -13,6 +13,7 @@ from sqlalchemy import (
     Text,
     Uuid,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base, TimestampMixin, UUIDPrimaryKeyMixin
@@ -42,6 +43,22 @@ class Invoice(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     due_date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
     promised_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    fieldproof_record_id: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey(
+            "job_records.id", ondelete="SET NULL", use_alter=True, name="fk_invoices_fp_record"
+        ),
+        nullable=True,
+        index=True,
+    )
+    calc_breakdown: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    replaced_by_invoice_id: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey(
+            "invoices.id", ondelete="SET NULL", use_alter=True, name="fk_invoices_replaced_by"
+        ),
+        nullable=True,
+    )
 
     lines: Mapped[list["InvoiceLine"]] = relationship(
         back_populates="invoice",

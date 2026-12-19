@@ -1,6 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
-from typing import Literal
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -10,6 +10,9 @@ from app.core.types import ORMModel
 
 class JobStartRequest(BaseModel):
     start_meter: Decimal = Field(ge=0)
+    gps: dict[str, Any] | None = None
+    client_at: datetime | None = None
+    client_event_id: str | None = None
 
 
 class JobDowntimeCreate(BaseModel):
@@ -33,11 +36,18 @@ class JobDowntimeOut(ORMModel):
 class JobCompleteRequest(BaseModel):
     end_meter: Decimal = Field(ge=0)
     area_done_acres: Decimal = Field(gt=0)
+    gps_end: dict[str, Any] | None = None
+    boundary_points: list[dict[str, Any]] | None = None
+    evidence_ids: list[int] | None = None
+    notes: str | None = None
+    client_record_id: str | None = None
+    client_at: datetime | None = None
 
 
 class JobConfirmRequest(BaseModel):
     accept: bool
     farmer_note: str | None = None
+    record_hash: str | None = None
 
 
 class JobResolveRequest(BaseModel):
@@ -63,6 +73,10 @@ class JobOut(ORMModel):
     farmer_note: str | None
     verified_area_acres: Decimal | None
     billable_hours: Decimal | None
+    current_record_id: UUID | None = None
+    record_hash: str | None = None
+    flags: list[dict[str, Any]] | None = None
+    calc: dict[str, Any] | None = None
     created_at: datetime
     updated_at: datetime
 

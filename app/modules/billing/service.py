@@ -121,7 +121,10 @@ def issue_job_invoice(
     booking: Booking,
     actor: User,
     strategies: Strategies,
+    verified_record: object | None = None,
 ) -> Invoice:
+    from app.algorithms.billing_rules import compute_billing
+
     existing = db.scalar(
         select(Invoice).where(
             Invoice.source_type == "job",
@@ -137,28 +140,51 @@ def issue_job_invoice(
         raise NotFoundError("Service not found for booking")
 
     rate, is_group_override = get_effective_rate(db, service, booking.group_id)
-    if service.billing_basis == "hour":
-        qty = job.billable_hours if job.billable_hours is not None else Decimal("0.00")
-        unit = "hour"
-    elif service.billing_basis == "acre":
-        qty = job.verified_area_acres if job.verified_area_acres is not None else booking.area_acres
-        unit = "acre"
-    else:
-        qty = Decimal("1.00")
-        unit = "day"
+    group_rate = rate if is_group_override else None
 
-    amount = quantize_money(qty * rate)
-    desc = service.name + (" (group rate)" if is_group_override else "")
-    return create_invoice_record(
+    if verified_record is not None:
+        rec_start = getattr(verified_record, "start_meter", job.start_meter)
+        rec_end = getattr(verified_record, "end_meter", job.end_meter)
+        rec_acres = getattr(verified_record, "area_acres", booking.area_acres)
+        rec_derived = getattr(verified_record, "derived", {}) or {}
+        downtime_h = Decimal(str(rec_derived.get("unbillable_downtime_hours", "0.00")))
+        billable_h = Decimal(str(rec_derived.get("billable_hours", job.billable_hours or "0.00")))
+        rec_id = getattr(verified_record, "id", None)
+    else:
+        rec_start = job.start_meter
+        rec_end = job.end_meter
+        rec_acres = (
+            job.verified_area_acres if job.verified_area_acres is not None else booking.area_acres
+        )
+        downtime_h = Decimal("0.00")
+        billable_h = job.billable_hours if job.billable_hours is not None else Decimal("0.00")
+        rec_id = getattr(job, "current_record_id", None)
+
+    calc = compute_billing(
+        service_code=service.code,
+        service_name=service.name,
+        billing_basis=service.billing_basis,
+        verified_hours=billable_h,
+        verified_acres=rec_acres,
+        rate=service.rate,
+        group_rate=group_rate,
+        unbillable_downtime_hours=downtime_h,
+        start_meter=rec_start if verified_record is not None else None,
+        end_meter=rec_end if verified_record is not None else None,
+    )
+    inv = create_invoice_record(
         db,
         farmer_id=booking.farmer_id,
         source_type="job",
         source_id=job.id,
-        lines=[(desc, qty, unit, rate, amount)],
+        lines=[(ln.description, ln.qty, ln.unit, ln.rate, ln.amount) for ln in calc.lines],
         note=NO_GST_NOTE,
         actor_id=actor.id,
         strategies=strategies,
     )
+    inv.fieldproof_record_id = rec_id
+    inv.calc_breakdown = calc.calc_breakdown
+    return inv
 
 
 def list_invoices(
