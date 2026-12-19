@@ -510,23 +510,49 @@ def get_booking_queue(
     offset: int = 0,
 ) -> tuple[list[BookingOut], int]:
     if getattr(strategies.queue, "name", "fifo") == "fairqueue":
-        from app.modules.fairqueue.service import rank_pending_bookings
+        from app.algorithms.fairqueue_scoring import (
+            FairQueueParams,
+            FairQueueWeights,
+            rank_queue,
+        )
+        from app.core.strategies import FixedTravelTimeProvider
+        from app.core.time_utils import now_utc
+        from app.modules.fairqueue.service import (
+            _build_entries_and_meta,
+            _load_active_overrides,
+            get_active_config,
+        )
 
-        ranked, _cfg = rank_pending_bookings(db, strategies=strategies)
+        ref_now = now_utc()
+        cfg = get_active_config(db)
+        fixed_provider = isinstance(strategies.travel_time, FixedTravelTimeProvider)
+        weights = FairQueueWeights.from_dict(cfg.weights)
+        params = FairQueueParams.from_dict(cfg.params, fixed_provider=fixed_provider)
+        inputs, meta = _build_entries_and_meta(
+            db, strategies=strategies, params=params, now=ref_now
+        )
+        overrides = _load_active_overrides(db, ref_now)
+        ranked = rank_queue(inputs, params, weights, ref_now, overrides=overrides)
         total = len(ranked)
         page = ranked[offset : offset + limit]
         items: list[BookingOut] = []
         for entry in page:
-            booking = db.get(Booking, UUID(entry.booking_id))
+            m = meta.get(entry.booking_id, {})
+            booking = m.get("booking") or db.get(Booking, UUID(entry.booking_id))
             if booking is None:
                 continue
             out = BookingOut.model_validate(booking)
+            u_src = m.get("urgency_source", "crop_window")
             out.score = entry.score
             out.rank = entry.rank
-            out.factors = {k: v.as_dict() for k, v in entry.factors.items()}
+            out.factors = {
+                k: ({**v.as_dict(), "source": u_src} if k == "U" else v.as_dict())
+                for k, v in entry.factors.items()
+            }
             out.flags = entry.flags
             out.explanation = entry.explanation
             out.explanation_hi = entry.explanation_hi
+            out.urgency_source = u_src
             items.append(out)
         return items, total
 

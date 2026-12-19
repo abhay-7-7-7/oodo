@@ -242,13 +242,24 @@ def _build_entries_and_meta(
                         best = t
                 nearest_mins = best
 
+        eff_deadline = ensure_utc(b.deadline) if b.deadline else None
+        urgency_source = "crop_window"
+        if hasattr(strategies.urgency, "effective_deadline_for_booking"):
+            eff_deadline, urgency_source = strategies.urgency.effective_deadline_for_booking(
+                db,
+                village_id=f.village_id,
+                crop=f.crop,
+                service_id=b.service_id,
+                base_deadline=eff_deadline,
+            )
+
         g_count = group_counts.get((b.group_id, b.service_id), 0) if b.group_id else 0
         inputs.append(
             BookingInputs(
                 booking_id=str(b.id),
                 created_at=ensure_utc(b.created_at),
                 est_duration_minutes=b.est_duration_minutes,
-                deadline=ensure_utc(b.deadline) if b.deadline else None,
+                deadline=eff_deadline,
                 served_jobs_this_season=int(served_map.get(b.farmer_id, 0)),
                 has_group=b.group_id is not None,
                 pending_group_count=g_count,
@@ -262,6 +273,7 @@ def _build_entries_and_meta(
             "farmer": farmer,
             "farmer_user": fuser,
             "service": svc,
+            "urgency_source": urgency_source,
         }
     return inputs, meta
 
@@ -299,11 +311,18 @@ def _to_entry_out(entry: RankedEntry, meta: dict[str, Any]) -> FairQueueEntryOut
         wait_hours=entry.wait_hours,
         laxity_hours=entry.laxity_hours,
         served_jobs=entry.served_jobs,
-        factors={k: FactorDetailOut(**v.as_dict()) for k, v in entry.factors.items()},
+        factors={
+            k: FactorDetailOut(
+                **v.as_dict(),
+                source=meta.get("urgency_source", "crop_window") if k == "U" else None,
+            )
+            for k, v in entry.factors.items()
+        },
         flags=FairQueueFlagsOut(**entry.flags),
         override=ov_out,
         explanation=entry.explanation,
         explanation_hi=entry.explanation_hi,
+        urgency_source=meta.get("urgency_source", "crop_window"),
     )
 
 
@@ -524,6 +543,7 @@ def simulate_queue(
                 active_score=ar.score,
                 simulated_score=sr.score,
                 flags=FairQueueFlagsOut(**sr.flags),
+                urgency_source=m.get("urgency_source", "crop_window"),
             )
         )
     return FairQueueSimulateResponse(

@@ -162,10 +162,18 @@ def run_daily_tasks(db: Session, strategies: Strategies) -> DailyTasksResult:
             )
         service_due_alerts += 1
 
+    from app.modules.agripulse.service import evaluate_agripulse, get_settings_map, sync_open_meteo
+
+    smap = get_settings_map(db)
+    if str(smap["provider"][0]) == "open_meteo":
+        sync_open_meteo(db)
+    ag_eval = evaluate_agripulse(db, actor=None, strategies=strategies, commit=False)
+
     db.commit()
     return DailyTasksResult(
         day_before_job_reminders=job_reminders,
         overdue_payment_reminders=overdue_pay_reminders,
         overdue_tool_alerts=overdue_tool_alerts,
         service_due_alerts=service_due_alerts,
+        agripulse_triggers_created=ag_eval.new_triggers_count,
     )

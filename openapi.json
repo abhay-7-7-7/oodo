@@ -6070,6 +6070,1631 @@
         }
       }
     },
+    "/api/v1/agripulse/overview": {
+      "get": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Get Overview",
+        "operationId": "get_overview_api_v1_agripulse_overview_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgriPulseOverviewResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/agripulse/rainfall": {
+      "get": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Get Rainfall",
+        "operationId": "get_rainfall_api_v1_agripulse_rainfall_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "village_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Village Id"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RainfallSeriesResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Log Manual Rainfall",
+        "operationId": "log_manual_rainfall_api_v1_agripulse_rainfall_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManualRainfallCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RainfallObsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agripulse/rainfall/sync": {
+      "post": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Sync Rainfall",
+        "operationId": "sync_rainfall_api_v1_agripulse_rainfall_sync_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RainfallSyncResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/agripulse/scenarios": {
+      "get": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "List Scenarios",
+        "operationId": "list_scenarios_api_v1_agripulse_scenarios_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ScenarioOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Scenarios Api V1 Agripulse Scenarios Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/agripulse/simulation": {
+      "get": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Get Simulation",
+        "operationId": "get_simulation_api_v1_agripulse_simulation_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationStatusOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/agripulse/simulation/start": {
+      "post": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Start Simulation",
+        "operationId": "start_simulation_api_v1_agripulse_simulation_start_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulationStartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/agripulse/simulation/advance": {
+      "post": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Advance Simulation",
+        "operationId": "advance_simulation_api_v1_agripulse_simulation_advance_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulationAdvanceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationAdvanceResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/agripulse/simulation/reset": {
+      "post": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Reset Simulation",
+        "operationId": "reset_simulation_api_v1_agripulse_simulation_reset_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationStatusOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/agripulse/simulation/generate-demand": {
+      "post": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Generate Simulation Demand",
+        "operationId": "generate_simulation_demand_api_v1_agripulse_simulation_generate_demand_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulationGenerateDemandRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationGenerateDemandResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/agripulse/evaluate": {
+      "post": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Evaluate Rules",
+        "operationId": "evaluate_rules_api_v1_agripulse_evaluate_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluateResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/agripulse/triggers": {
+      "get": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "List Triggers",
+        "operationId": "list_triggers_api_v1_agripulse_triggers_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedResponse_TriggerOut_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agripulse/triggers/{trigger_id}": {
+      "get": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Get Trigger",
+        "operationId": "get_trigger_api_v1_agripulse_triggers__trigger_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trigger_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Trigger Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Trigger Api V1 Agripulse Triggers  Trigger Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agripulse/demand": {
+      "get": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Get Demand Estimate",
+        "operationId": "get_demand_estimate_api_v1_agripulse_demand_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trigger_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Trigger Id"
+            }
+          },
+          {
+            "name": "rule_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Rule Id"
+            }
+          },
+          {
+            "name": "village_ids",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Village Ids"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemandEstimateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agripulse/capacity": {
+      "get": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Get Capacity",
+        "operationId": "get_capacity_api_v1_agripulse_capacity_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "service_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Service Id"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapacityResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agripulse/plans/preview": {
+      "post": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Preview Plan",
+        "operationId": "preview_plan_api_v1_agripulse_plans_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanPreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanPreviewResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/agripulse/plans": {
+      "post": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Create Plan",
+        "operationId": "create_plan_api_v1_agripulse_plans_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanPreviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "List Plans",
+        "operationId": "list_plans_api_v1_agripulse_plans_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedResponse_PlanOut_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agripulse/plans/{plan_id}": {
+      "get": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Get Plan",
+        "operationId": "get_plan_api_v1_agripulse_plans__plan_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agripulse/plans/{plan_id}/approve": {
+      "post": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Approve Plan",
+        "operationId": "approve_plan_api_v1_agripulse_plans__plan_id__approve_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agripulse/plans/{plan_id}/discard": {
+      "post": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Discard Plan",
+        "operationId": "discard_plan_api_v1_agripulse_plans__plan_id__discard_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agripulse/plans/{plan_id}/recommendations/{rec_id}/apply": {
+      "post": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Apply Recommendation",
+        "operationId": "apply_recommendation_api_v1_agripulse_plans__plan_id__recommendations__rec_id__apply_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Plan Id"
+            }
+          },
+          {
+            "name": "rec_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rec Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agripulse/plans/{plan_id}/recommendations/{rec_id}/dismiss": {
+      "post": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Dismiss Recommendation",
+        "operationId": "dismiss_recommendation_api_v1_agripulse_plans__plan_id__recommendations__rec_id__dismiss_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Plan Id"
+            }
+          },
+          {
+            "name": "rec_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rec Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecommendationDismissRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agripulse/plans/{plan_id}/apply-allocations": {
+      "post": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Apply Allocations",
+        "operationId": "apply_allocations_api_v1_agripulse_plans__plan_id__apply_allocations_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ApplyAllocationsRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplyAllocationsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agripulse/triggers/{trigger_id}/notify-farmers": {
+      "post": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Notify Farmers",
+        "operationId": "notify_farmers_api_v1_agripulse_triggers__trigger_id__notify_farmers_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trigger_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Trigger Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotifyFarmersRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotifyFarmersResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agripulse/maintenance/outlook": {
+      "get": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Maintenance Outlook",
+        "operationId": "maintenance_outlook_api_v1_agripulse_maintenance_outlook_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "window_start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Window Start"
+            }
+          },
+          {
+            "name": "window_end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Window End"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceOutlookResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agripulse/maintenance/machines/{machine_id}": {
+      "get": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Machine Maintenance Outlook",
+        "operationId": "machine_maintenance_outlook_api_v1_agripulse_maintenance_machines__machine_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "machine_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Machine Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceMachineOutlookOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agripulse/my-alerts": {
+      "get": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Farmer My Alerts",
+        "operationId": "farmer_my_alerts_api_v1_agripulse_my_alerts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FarmerAlertItem"
+                  },
+                  "type": "array",
+                  "title": "Response Farmer My Alerts Api V1 Agripulse My Alerts Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/agripulse/rules": {
+      "get": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "List Rules",
+        "operationId": "list_rules_api_v1_agripulse_rules_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RuleOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Rules Api V1 Agripulse Rules Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Create Rule",
+        "operationId": "create_rule_api_v1_agripulse_rules_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/agripulse/rules/{rule_id}": {
+      "put": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Update Rule",
+        "operationId": "update_rule_api_v1_agripulse_rules__rule_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "rule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Rule Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agripulse/settings": {
+      "get": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "List Settings",
+        "operationId": "list_settings_api_v1_agripulse_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AgriPulseSettingItem"
+                  },
+                  "type": "array",
+                  "title": "Response List Settings Api V1 Agripulse Settings Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "AgriPulse"
+        ],
+        "summary": "Update Settings",
+        "operationId": "update_settings_api_v1_agripulse_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgriPulseSettingsUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AgriPulseSettingItem"
+                  },
+                  "type": "array",
+                  "title": "Response Update Settings Api V1 Agripulse Settings Put"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/jobs": {
       "get": {
         "tags": [
@@ -9292,6 +10917,128 @@
         ],
         "title": "AdjustBillingRequest"
       },
+      "AgriPulseOverviewResponse": {
+        "properties": {
+          "data_source": {
+            "type": "string",
+            "title": "Data Source"
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          },
+          "simulation": {
+            "$ref": "#/components/schemas/SimulationStatusOut"
+          },
+          "season_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Season Start"
+          },
+          "villages": {
+            "items": {
+              "$ref": "#/components/schemas/OverviewVillageItem"
+            },
+            "type": "array",
+            "title": "Villages"
+          },
+          "open_triggers": {
+            "type": "integer",
+            "title": "Open Triggers"
+          },
+          "last_evaluated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Evaluated At"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "data_source",
+          "provider",
+          "simulation",
+          "season_start",
+          "villages",
+          "open_triggers"
+        ],
+        "title": "AgriPulseOverviewResponse"
+      },
+      "AgriPulseSettingItem": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "value": {
+            "title": "Value"
+          },
+          "is_assumption": {
+            "type": "boolean",
+            "title": "Is Assumption"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "value",
+          "is_assumption",
+          "updated_at"
+        ],
+        "title": "AgriPulseSettingItem"
+      },
+      "AgriPulseSettingsUpdate": {
+        "properties": {
+          "values": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Values"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "values"
+        ],
+        "title": "AgriPulseSettingsUpdate"
+      },
       "AllocateNextItemResult": {
         "properties": {
           "booking_id": {
@@ -9740,6 +11487,67 @@
           "leaf_count"
         ],
         "title": "AnchorVerifyResponse"
+      },
+      "ApplyAllocationsRequest": {
+        "properties": {
+          "max": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 200.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max"
+          }
+        },
+        "type": "object",
+        "title": "ApplyAllocationsRequest"
+      },
+      "ApplyAllocationsResponse": {
+        "properties": {
+          "plan_id": {
+            "type": "integer",
+            "title": "Plan Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "scheduled_count": {
+            "type": "integer",
+            "title": "Scheduled Count"
+          },
+          "skipped_count": {
+            "type": "integer",
+            "title": "Skipped Count"
+          },
+          "already_scheduled_count": {
+            "type": "integer",
+            "title": "Already Scheduled Count"
+          },
+          "outcomes": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Outcomes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan_id",
+          "status",
+          "scheduled_count",
+          "skipped_count",
+          "already_scheduled_count",
+          "outcomes"
+        ],
+        "title": "ApplyAllocationsResponse"
       },
       "AuditLogOut": {
         "properties": {
@@ -10460,6 +12268,17 @@
               }
             ],
             "title": "Explanation Hi"
+          },
+          "urgency_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Urgency Source"
           }
         },
         "type": "object",
@@ -10938,6 +12757,40 @@
         ],
         "title": "CalcPreview"
       },
+      "CapacityResponse": {
+        "properties": {
+          "service_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Service Id"
+          },
+          "from_date": {
+            "type": "string",
+            "format": "date",
+            "title": "From Date"
+          },
+          "to_date": {
+            "type": "string",
+            "format": "date",
+            "title": "To Date"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/DailyCapacityOut"
+            },
+            "type": "array",
+            "title": "Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "service_id",
+          "from_date",
+          "to_date",
+          "days"
+        ],
+        "title": "CapacityResponse"
+      },
       "ChainVerifyOut": {
         "properties": {
           "valid": {
@@ -11135,6 +12988,124 @@
         ],
         "title": "ConfirmationSummary"
       },
+      "DailyCapacityOut": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "service_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Service Id"
+          },
+          "service_name": {
+            "type": "string",
+            "title": "Service Name"
+          },
+          "units": {
+            "type": "integer",
+            "title": "Units"
+          },
+          "bottleneck_pool": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bottleneck Pool"
+          },
+          "pool_sizes": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Pool Sizes"
+          },
+          "effective_minutes": {
+            "type": "number",
+            "title": "Effective Minutes"
+          },
+          "avg_job_minutes": {
+            "type": "number",
+            "title": "Avg Job Minutes"
+          },
+          "travel_overhead_minutes": {
+            "type": "number",
+            "title": "Travel Overhead Minutes"
+          },
+          "efficiency": {
+            "type": "number",
+            "title": "Efficiency"
+          },
+          "capacity_acres_day": {
+            "type": "number",
+            "title": "Capacity Acres Day"
+          },
+          "committed_acres": {
+            "type": "number",
+            "title": "Committed Acres"
+          },
+          "remaining_capacity_acres": {
+            "type": "number",
+            "title": "Remaining Capacity Acres"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "service_id",
+          "service_name",
+          "units",
+          "pool_sizes",
+          "effective_minutes",
+          "avg_job_minutes",
+          "travel_overhead_minutes",
+          "efficiency",
+          "capacity_acres_day",
+          "committed_acres",
+          "remaining_capacity_acres"
+        ],
+        "title": "DailyCapacityOut"
+      },
+      "DailyDemandOut": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "day_offset": {
+            "type": "integer",
+            "title": "Day Offset"
+          },
+          "known_acres": {
+            "type": "number",
+            "title": "Known Acres"
+          },
+          "expected_additional_acres": {
+            "type": "number",
+            "title": "Expected Additional Acres"
+          },
+          "total_demand_acres": {
+            "type": "number",
+            "title": "Total Demand Acres"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "day_offset",
+          "known_acres",
+          "expected_additional_acres",
+          "total_demand_acres"
+        ],
+        "title": "DailyDemandOut"
+      },
       "DailyTasksResult": {
         "properties": {
           "day_before_job_reminders": {
@@ -11152,6 +13123,11 @@
           "service_due_alerts": {
             "type": "integer",
             "title": "Service Due Alerts"
+          },
+          "agripulse_triggers_created": {
+            "type": "integer",
+            "title": "Agripulse Triggers Created",
+            "default": 0
           }
         },
         "type": "object",
@@ -11469,6 +13445,67 @@
         ],
         "title": "DayPlanStop"
       },
+      "DemandEstimateResponse": {
+        "properties": {
+          "trigger_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trigger Id"
+          },
+          "rule_id": {
+            "type": "integer",
+            "title": "Rule Id"
+          },
+          "service_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Service Id"
+          },
+          "window_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Window Start"
+          },
+          "window_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Window End"
+          },
+          "assumptions": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Assumptions"
+          },
+          "total_expected_acres": {
+            "type": "number",
+            "title": "Total Expected Acres"
+          },
+          "villages": {
+            "items": {
+              "$ref": "#/components/schemas/VillageDemandOut"
+            },
+            "type": "array",
+            "title": "Villages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule_id",
+          "service_id",
+          "window_start",
+          "window_end",
+          "assumptions",
+          "total_expected_acres",
+          "villages"
+        ],
+        "title": "DemandEstimateResponse"
+      },
       "DueGroupItem": {
         "properties": {
           "key_id": {
@@ -11497,6 +13534,59 @@
           "total_balance"
         ],
         "title": "DueGroupItem"
+      },
+      "EvaluateResponse": {
+        "properties": {
+          "evaluated_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Evaluated On"
+          },
+          "data_source": {
+            "type": "string",
+            "title": "Data Source"
+          },
+          "sim_run_id": {
+            "type": "integer",
+            "title": "Sim Run Id"
+          },
+          "new_triggers_count": {
+            "type": "integer",
+            "title": "New Triggers Count"
+          },
+          "triggers": {
+            "items": {
+              "$ref": "#/components/schemas/TriggerOut"
+            },
+            "type": "array",
+            "title": "Triggers"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale",
+            "default": false
+          },
+          "travel_multiplier_updated": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Travel Multiplier Updated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "evaluated_on",
+          "data_source",
+          "sim_run_id",
+          "new_triggers_count",
+          "triggers"
+        ],
+        "title": "EvaluateResponse"
       },
       "EvidenceUploadOut": {
         "properties": {
@@ -11845,6 +13935,17 @@
           "contribution": {
             "type": "number",
             "title": "Contribution"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
           }
         },
         "type": "object",
@@ -12201,6 +14302,11 @@
           "explanation_hi": {
             "type": "string",
             "title": "Explanation Hi"
+          },
+          "urgency_source": {
+            "type": "string",
+            "title": "Urgency Source",
+            "default": "crop_window"
           }
         },
         "type": "object",
@@ -12443,6 +14549,88 @@
           "items"
         ],
         "title": "FairQueueSimulateResponse"
+      },
+      "FarmerAlertItem": {
+        "properties": {
+          "trigger_id": {
+            "type": "integer",
+            "title": "Trigger Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "village_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Village Id"
+          },
+          "village_name": {
+            "type": "string",
+            "title": "Village Name"
+          },
+          "crop": {
+            "type": "string",
+            "title": "Crop"
+          },
+          "service_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Service Id"
+          },
+          "service_name": {
+            "type": "string",
+            "title": "Service Name"
+          },
+          "window_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Window Start"
+          },
+          "window_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Window End"
+          },
+          "cumulative_mm": {
+            "type": "string",
+            "title": "Cumulative Mm"
+          },
+          "threshold_mm": {
+            "type": "string",
+            "title": "Threshold Mm"
+          },
+          "data_source": {
+            "type": "string",
+            "title": "Data Source"
+          },
+          "message_hi": {
+            "type": "string",
+            "title": "Message Hi"
+          },
+          "cta": {
+            "type": "string",
+            "title": "Cta",
+            "default": "book_now"
+          }
+        },
+        "type": "object",
+        "required": [
+          "trigger_id",
+          "kind",
+          "village_id",
+          "village_name",
+          "crop",
+          "service_id",
+          "service_name",
+          "window_start",
+          "window_end",
+          "cumulative_mm",
+          "threshold_mm",
+          "data_source",
+          "message_hi"
+        ],
+        "title": "FarmerAlertItem"
       },
       "FarmerCreate": {
         "properties": {
@@ -13041,6 +15229,11 @@
           "explanation_hi": {
             "type": "string",
             "title": "Explanation Hi"
+          },
+          "urgency_source": {
+            "type": "string",
+            "title": "Urgency Source",
+            "default": "crop_window"
           },
           "flags": {
             "$ref": "#/components/schemas/FairQueueFlagsOut"
@@ -16657,6 +18850,175 @@
         "type": "object",
         "title": "MachineUpdate"
       },
+      "MaintenanceMachineOutlookOut": {
+        "properties": {
+          "machine_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Machine Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "engine_hours": {
+            "type": "string",
+            "title": "Engine Hours"
+          },
+          "last_service_at_hours": {
+            "type": "string",
+            "title": "Last Service At Hours"
+          },
+          "service_interval_hours": {
+            "type": "string",
+            "title": "Service Interval Hours"
+          },
+          "hours_remaining": {
+            "type": "number",
+            "title": "Hours Remaining"
+          },
+          "projected_daily_hours": {
+            "type": "number",
+            "title": "Projected Daily Hours"
+          },
+          "projected_crossing_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Projected Crossing Date"
+          },
+          "breakdowns_90d": {
+            "type": "integer",
+            "title": "Breakdowns 90D"
+          },
+          "mtbf_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mtbf Hours"
+          },
+          "insufficient_data": {
+            "type": "boolean",
+            "title": "Insufficient Data"
+          },
+          "risk_level": {
+            "type": "string",
+            "title": "Risk Level"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          },
+          "confidence": {
+            "type": "string",
+            "title": "Confidence",
+            "default": "rule_based"
+          }
+        },
+        "type": "object",
+        "required": [
+          "machine_id",
+          "code",
+          "type",
+          "status",
+          "engine_hours",
+          "last_service_at_hours",
+          "service_interval_hours",
+          "hours_remaining",
+          "projected_daily_hours",
+          "breakdowns_90d",
+          "insufficient_data",
+          "risk_level",
+          "rationale"
+        ],
+        "title": "MaintenanceMachineOutlookOut"
+      },
+      "MaintenanceOutlookResponse": {
+        "properties": {
+          "window_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Window Start"
+          },
+          "window_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Window End"
+          },
+          "confidence": {
+            "type": "string",
+            "title": "Confidence",
+            "default": "rule_based"
+          },
+          "machines": {
+            "items": {
+              "$ref": "#/components/schemas/MaintenanceMachineOutlookOut"
+            },
+            "type": "array",
+            "title": "Machines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "window_start",
+          "window_end",
+          "machines"
+        ],
+        "title": "MaintenanceOutlookResponse"
+      },
+      "ManualRainfallCreate": {
+        "properties": {
+          "village_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Village Id"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 500.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Mm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "village_id",
+          "date",
+          "mm"
+        ],
+        "title": "ManualRainfallCreate"
+      },
       "MatrixTableResponse": {
         "properties": {
           "version": {
@@ -16946,6 +19308,89 @@
           "updated_at"
         ],
         "title": "NotificationOut"
+      },
+      "NotifyFarmersRequest": {
+        "properties": {
+          "dry_run": {
+            "type": "boolean",
+            "title": "Dry Run",
+            "default": true
+          },
+          "village_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Village Ids"
+          },
+          "max_per_village": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 500.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Per Village"
+          }
+        },
+        "type": "object",
+        "title": "NotifyFarmersRequest"
+      },
+      "NotifyFarmersResponse": {
+        "properties": {
+          "trigger_id": {
+            "type": "integer",
+            "title": "Trigger Id"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "title": "Dry Run"
+          },
+          "total_recipients": {
+            "type": "integer",
+            "title": "Total Recipients"
+          },
+          "skipped_cooldown": {
+            "type": "integer",
+            "title": "Skipped Cooldown"
+          },
+          "by_village": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "By Village"
+          },
+          "sample_messages": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sample Messages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "trigger_id",
+          "dry_run",
+          "total_recipients",
+          "skipped_cooldown",
+          "by_village",
+          "sample_messages"
+        ],
+        "title": "NotifyFarmersResponse"
       },
       "OTPRequest": {
         "properties": {
@@ -17669,6 +20114,85 @@
         ],
         "title": "OverrideRevokeRequest"
       },
+      "OverviewVillageItem": {
+        "properties": {
+          "village_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Village Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "today_mm": {
+            "type": "string",
+            "title": "Today Mm"
+          },
+          "cumulative_mm": {
+            "type": "string",
+            "title": "Cumulative Mm"
+          },
+          "threshold_mm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold Mm"
+          },
+          "pct": {
+            "type": "number",
+            "title": "Pct"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "dry",
+              "building",
+              "warning",
+              "crossed"
+            ],
+            "title": "Status"
+          },
+          "expected_cross_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Cross Date"
+          },
+          "trigger_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trigger Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "village_id",
+          "name",
+          "today_mm",
+          "cumulative_mm",
+          "pct",
+          "status"
+        ],
+        "title": "OverviewVillageItem"
+      },
       "PaginatedResponse_AuditLogOut_": {
         "properties": {
           "items": {
@@ -17984,6 +20508,27 @@
         ],
         "title": "PaginatedResponse[OperatorOut]"
       },
+      "PaginatedResponse_PlanOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlanOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "PaginatedResponse[PlanOut]"
+      },
       "PaginatedResponse_ReviewQueueItem_": {
         "properties": {
           "items": {
@@ -18130,6 +20675,27 @@
           "total"
         ],
         "title": "PaginatedResponse[ToolRentalOut]"
+      },
+      "PaginatedResponse_TriggerOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TriggerOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "PaginatedResponse[TriggerOut]"
       },
       "PaginatedResponse_VillageOut_": {
         "properties": {
@@ -18311,6 +20877,399 @@
         ],
         "title": "PaymentReverseRequest"
       },
+      "PlanOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "trigger_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Trigger Ids"
+          },
+          "window_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Window Start"
+          },
+          "window_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Window End"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "inputs": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Inputs"
+          },
+          "demand": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Demand"
+          },
+          "capacity": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Capacity"
+          },
+          "shortages": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Shortages"
+          },
+          "bottlenecks": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Bottlenecks"
+          },
+          "recommendations": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Recommendations"
+          },
+          "proposed_allocations": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Proposed Allocations"
+          },
+          "applied_summary": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applied Summary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "trigger_ids",
+          "window_start",
+          "window_end",
+          "status",
+          "created_at",
+          "inputs",
+          "demand",
+          "capacity",
+          "shortages",
+          "bottlenecks",
+          "recommendations",
+          "proposed_allocations"
+        ],
+        "title": "PlanOut"
+      },
+      "PlanOverrides": {
+        "properties": {
+          "adoption_rate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adoption Rate"
+          },
+          "daily_profile": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Profile"
+          },
+          "utilisation_factor": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utilisation Factor"
+          },
+          "shift_hours": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 20.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shift Hours"
+          }
+        },
+        "type": "object",
+        "title": "PlanOverrides"
+      },
+      "PlanPreviewRequest": {
+        "properties": {
+          "trigger_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trigger Ids"
+          },
+          "window_start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window Start"
+          },
+          "window_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window End"
+          },
+          "overrides": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanOverrides"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "PlanPreviewRequest"
+      },
+      "PlanPreviewResponse": {
+        "properties": {
+          "trigger_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Trigger Ids"
+          },
+          "window_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Window Start"
+          },
+          "window_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Window End"
+          },
+          "data_source": {
+            "type": "string",
+            "title": "Data Source"
+          },
+          "inputs": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Inputs"
+          },
+          "demand": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Demand"
+          },
+          "capacity": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Capacity"
+          },
+          "shortages": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Shortages"
+          },
+          "bottlenecks": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Bottlenecks"
+          },
+          "recommendations": {
+            "items": {
+              "$ref": "#/components/schemas/PlanRecommendationOut"
+            },
+            "type": "array",
+            "title": "Recommendations"
+          },
+          "proposed_allocations": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Proposed Allocations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "trigger_ids",
+          "window_start",
+          "window_end",
+          "data_source",
+          "inputs",
+          "demand",
+          "capacity",
+          "shortages",
+          "bottlenecks",
+          "recommendations",
+          "proposed_allocations"
+        ],
+        "title": "PlanPreviewResponse"
+      },
+      "PlanRecommendationOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          },
+          "impact": {
+            "type": "string",
+            "title": "Impact"
+          },
+          "params": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Params"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "proposed"
+          },
+          "acted_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acted By"
+          },
+          "acted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acted At"
+          },
+          "dismiss_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dismiss Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "title",
+          "rationale",
+          "impact"
+        ],
+        "title": "PlanRecommendationOut"
+      },
       "PublicQueueItem": {
         "properties": {
           "short_code": {
@@ -18415,6 +21374,177 @@
         ],
         "title": "PublicReportResponse"
       },
+      "RainfallForecastOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "village_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Village Id"
+          },
+          "forecast_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Forecast Date"
+          },
+          "mm": {
+            "type": "string",
+            "title": "Mm"
+          },
+          "issued_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Issued At"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "sim_run_id": {
+            "type": "integer",
+            "title": "Sim Run Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "village_id",
+          "forecast_date",
+          "mm",
+          "issued_at",
+          "source",
+          "sim_run_id"
+        ],
+        "title": "RainfallForecastOut"
+      },
+      "RainfallObsOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "village_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Village Id"
+          },
+          "obs_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Obs Date"
+          },
+          "mm": {
+            "type": "string",
+            "title": "Mm"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "sim_run_id": {
+            "type": "integer",
+            "title": "Sim Run Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "village_id",
+          "obs_date",
+          "mm",
+          "source",
+          "sim_run_id",
+          "created_at"
+        ],
+        "title": "RainfallObsOut"
+      },
+      "RainfallSeriesResponse": {
+        "properties": {
+          "data_source": {
+            "type": "string",
+            "title": "Data Source"
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale",
+            "default": false
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/components/schemas/RainfallObsOut"
+            },
+            "type": "array",
+            "title": "Observations"
+          },
+          "forecasts": {
+            "items": {
+              "$ref": "#/components/schemas/RainfallForecastOut"
+            },
+            "type": "array",
+            "title": "Forecasts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data_source",
+          "observations",
+          "forecasts"
+        ],
+        "title": "RainfallSeriesResponse"
+      },
+      "RainfallSyncResponse": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "synced_villages": {
+            "type": "integer",
+            "title": "Synced Villages"
+          },
+          "stale_villages": {
+            "type": "integer",
+            "title": "Stale Villages"
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "synced_villages",
+          "stale_villages"
+        ],
+        "title": "RainfallSyncResponse"
+      },
       "RebuildMatrixResponse": {
         "properties": {
           "version": {
@@ -18442,6 +21572,21 @@
           "elapsed_ms"
         ],
         "title": "RebuildMatrixResponse"
+      },
+      "RecommendationDismissRequest": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "RecommendationDismissRequest"
       },
       "RecordDiffResponse": {
         "properties": {
@@ -19152,6 +22297,477 @@
         ],
         "title": "RouteResponse"
       },
+      "RuleCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 3,
+            "title": "Name"
+          },
+          "rule_type": {
+            "type": "string",
+            "enum": [
+              "rainfall_cumulative",
+              "rainfall_rolling",
+              "calendar_window"
+            ],
+            "title": "Rule Type"
+          },
+          "crop": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 2,
+            "title": "Crop"
+          },
+          "service_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Service Id"
+          },
+          "threshold_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold Mm"
+          },
+          "rolling_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 30.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rolling Days"
+          },
+          "calendar_start_md": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{2}-\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calendar Start Md"
+          },
+          "calendar_length_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 90.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calendar Length Days"
+          },
+          "demand_window_days": {
+            "type": "integer",
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Demand Window Days",
+            "default": 5
+          },
+          "adoption_rate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Adoption Rate",
+            "default": "0.60"
+          },
+          "daily_profile": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Daily Profile"
+          },
+          "follow_up_service_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Up Service Id"
+          },
+          "follow_up_area_pct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 2.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Up Area Pct"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "rule_type",
+          "crop",
+          "service_id",
+          "daily_profile"
+        ],
+        "title": "RuleCreate"
+      },
+      "RuleOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "rule_type": {
+            "type": "string",
+            "title": "Rule Type"
+          },
+          "crop": {
+            "type": "string",
+            "title": "Crop"
+          },
+          "service_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Service Id"
+          },
+          "threshold_mm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold Mm"
+          },
+          "rolling_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rolling Days"
+          },
+          "calendar_start_md": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calendar Start Md"
+          },
+          "calendar_length_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calendar Length Days"
+          },
+          "demand_window_days": {
+            "type": "integer",
+            "title": "Demand Window Days"
+          },
+          "adoption_rate": {
+            "type": "string",
+            "title": "Adoption Rate"
+          },
+          "daily_profile": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Daily Profile"
+          },
+          "follow_up_service_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Up Service Id"
+          },
+          "follow_up_area_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Up Area Pct"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "rule_type",
+          "crop",
+          "service_id",
+          "demand_window_days",
+          "adoption_rate",
+          "daily_profile",
+          "active",
+          "created_at"
+        ],
+        "title": "RuleOut"
+      },
+      "RuleUpdate": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 160,
+                "minLength": 3
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "threshold_mm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold Mm"
+          },
+          "rolling_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 30.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rolling Days"
+          },
+          "calendar_start_md": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{2}-\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calendar Start Md"
+          },
+          "calendar_length_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 90.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calendar Length Days"
+          },
+          "demand_window_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 60.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Demand Window Days"
+          },
+          "adoption_rate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adoption Rate"
+          },
+          "daily_profile": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Profile"
+          },
+          "follow_up_service_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Up Service Id"
+          },
+          "follow_up_area_pct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 2.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Up Area Pct"
+          },
+          "active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active"
+          }
+        },
+        "type": "object",
+        "title": "RuleUpdate"
+      },
+      "ScenarioOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "definition": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Definition"
+          },
+          "built_in": {
+            "type": "boolean",
+            "title": "Built In"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "definition",
+          "built_in"
+        ],
+        "title": "ScenarioOut"
+      },
       "ScheduleBoardItem": {
         "properties": {
           "allocation_id": {
@@ -19710,6 +23326,11 @@
           },
           "flags": {
             "$ref": "#/components/schemas/FairQueueFlagsOut"
+          },
+          "urgency_source": {
+            "type": "string",
+            "title": "Urgency Source",
+            "default": "crop_window"
           }
         },
         "type": "object",
@@ -19725,6 +23346,208 @@
           "flags"
         ],
         "title": "SimulateEntryOut"
+      },
+      "SimulationAdvanceRequest": {
+        "properties": {
+          "days": {
+            "type": "integer",
+            "maximum": 7.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "default": 1
+          }
+        },
+        "type": "object",
+        "title": "SimulationAdvanceRequest"
+      },
+      "SimulationAdvanceResponse": {
+        "properties": {
+          "simulation": {
+            "$ref": "#/components/schemas/SimulationStatusOut"
+          },
+          "new_triggers": {
+            "items": {
+              "$ref": "#/components/schemas/TriggerOut"
+            },
+            "type": "array",
+            "title": "New Triggers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "simulation",
+          "new_triggers"
+        ],
+        "title": "SimulationAdvanceResponse"
+      },
+      "SimulationGenerateDemandRequest": {
+        "properties": {
+          "trigger_id": {
+            "type": "integer",
+            "title": "Trigger Id"
+          },
+          "pct_of_expected": {
+            "type": "number",
+            "maximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Pct Of Expected",
+            "default": 0.5
+          }
+        },
+        "type": "object",
+        "required": [
+          "trigger_id"
+        ],
+        "title": "SimulationGenerateDemandRequest"
+      },
+      "SimulationGenerateDemandResponse": {
+        "properties": {
+          "trigger_id": {
+            "type": "integer",
+            "title": "Trigger Id"
+          },
+          "created_bookings": {
+            "type": "integer",
+            "title": "Created Bookings"
+          },
+          "booking_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Booking Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "trigger_id",
+          "created_bookings",
+          "booking_ids"
+        ],
+        "title": "SimulationGenerateDemandResponse"
+      },
+      "SimulationStartRequest": {
+        "properties": {
+          "scenario_id": {
+            "type": "integer",
+            "title": "Scenario Id"
+          },
+          "sim_start_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sim Start Date"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scenario_id"
+        ],
+        "title": "SimulationStartRequest"
+      },
+      "SimulationStatusOut": {
+        "properties": {
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
+          "run_id": {
+            "type": "integer",
+            "title": "Run Id",
+            "default": 0
+          },
+          "sim_today": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sim Today"
+          },
+          "sim_start_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sim Start Date"
+          },
+          "scenario_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Id"
+          },
+          "scenario_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Name"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "active"
+        ],
+        "title": "SimulationStatusOut"
       },
       "SparePartAdjustRequest": {
         "properties": {
@@ -20683,6 +24506,168 @@
         ],
         "title": "TravelMatrixResponse"
       },
+      "TriggerOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "rule_id": {
+            "type": "integer",
+            "title": "Rule Id"
+          },
+          "rule_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule Name"
+          },
+          "rule_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule Type"
+          },
+          "crop": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crop"
+          },
+          "service_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Id"
+          },
+          "service_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Name"
+          },
+          "village_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Village Id"
+          },
+          "village_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Village Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "detected_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Detected On"
+          },
+          "cumulative_mm": {
+            "type": "string",
+            "title": "Cumulative Mm"
+          },
+          "threshold_mm": {
+            "type": "string",
+            "title": "Threshold Mm"
+          },
+          "expected_cross_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Cross Date"
+          },
+          "window_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Window Start"
+          },
+          "window_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Window End"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "sim_run_id": {
+            "type": "integer",
+            "title": "Sim Run Id"
+          },
+          "season_key": {
+            "type": "string",
+            "title": "Season Key"
+          },
+          "data_source": {
+            "type": "string",
+            "title": "Data Source"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "rule_id",
+          "village_id",
+          "kind",
+          "detected_on",
+          "cumulative_mm",
+          "threshold_mm",
+          "window_start",
+          "window_end",
+          "status",
+          "sim_run_id",
+          "season_key",
+          "data_source",
+          "created_at"
+        ],
+        "title": "TriggerOut"
+      },
       "UserOut": {
         "properties": {
           "id": {
@@ -20938,6 +24923,69 @@
           "bigha_to_acre"
         ],
         "title": "VillageCreate"
+      },
+      "VillageDemandOut": {
+        "properties": {
+          "village_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Village Id"
+          },
+          "village_name": {
+            "type": "string",
+            "title": "Village Name"
+          },
+          "service_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Service Id"
+          },
+          "registered_acres": {
+            "type": "number",
+            "title": "Registered Acres"
+          },
+          "served_acres": {
+            "type": "number",
+            "title": "Served Acres"
+          },
+          "booked_acres": {
+            "type": "number",
+            "title": "Booked Acres"
+          },
+          "potential_acres": {
+            "type": "number",
+            "title": "Potential Acres"
+          },
+          "adoption_rate": {
+            "type": "number",
+            "title": "Adoption Rate"
+          },
+          "expected_total_acres": {
+            "type": "number",
+            "title": "Expected Total Acres"
+          },
+          "daily": {
+            "items": {
+              "$ref": "#/components/schemas/DailyDemandOut"
+            },
+            "type": "array",
+            "title": "Daily"
+          }
+        },
+        "type": "object",
+        "required": [
+          "village_id",
+          "village_name",
+          "service_id",
+          "registered_acres",
+          "served_acres",
+          "booked_acres",
+          "potential_acres",
+          "adoption_rate",
+          "expected_total_acres",
+          "daily"
+        ],
+        "title": "VillageDemandOut"
       },
       "VillageDueDashboardItem": {
         "properties": {

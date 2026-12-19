@@ -39,3 +39,4 @@ class DailyTasksResult(BaseModel):
     overdue_payment_reminders: int
     overdue_tool_alerts: int
     service_due_alerts: int
+    agripulse_triggers_created: int = 0

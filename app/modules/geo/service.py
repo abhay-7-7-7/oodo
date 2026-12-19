@@ -111,6 +111,10 @@ def get_villages_geojson(db: Session) -> GeoFeatureCollection:
         if m.current_village_id is not None:
             machines_here_map.setdefault(m.current_village_id, []).append(m.code)
 
+    from app.modules.agripulse.service import get_village_rain_summary_map
+
+    rain_map = get_village_rain_summary_map(db)
+
     features = [
         GeoFeature(
             geometry=GeoPoint(coordinates=[float(v.lng), float(v.lat)]),
@@ -126,6 +130,17 @@ def get_villages_geojson(db: Session) -> GeoFeatureCollection:
                 "is_depot": bool(getattr(v, "is_depot", False)),
                 "tools_out": int(tools_out_counts.get(v.id, 0)),
                 "machines_here": machines_here_map.get(v.id, []),
+                "rain": (
+                    {
+                        "today_mm": rain_map[v.id]["today_mm"],
+                        "cumulative_mm": rain_map[v.id]["cumulative_mm"],
+                        "pct_of_threshold": rain_map[v.id]["pct_of_threshold"],
+                        "status": rain_map[v.id]["status"],
+                        "data_source": rain_map[v.id]["data_source"],
+                    }
+                    if v.id in rain_map
+                    else None
+                ),
             },
         )
         for v in villages

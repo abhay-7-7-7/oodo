@@ -13,6 +13,7 @@ class FactorDetailOut(BaseModel):
     normalised: float
     weight: float
     contribution: float
+    source: str | None = None
 
 
 class FairQueueFlagsOut(BaseModel):
@@ -52,6 +53,7 @@ class FairQueueEntryOut(BaseModel):
     override: FairQueueOverrideBrief | None = None
     explanation: str
     explanation_hi: str
+    urgency_source: str = "crop_window"
 
 
 class FairQueueListResponse(BaseModel):
@@ -103,6 +105,7 @@ class SimulateEntryOut(BaseModel):
     active_score: float
     simulated_score: float
     flags: FairQueueFlagsOut
+    urgency_source: str = "crop_window"
 
 
 class FairQueueSimulateResponse(BaseModel):
@@ -202,6 +205,7 @@ class FarmerPositionItem(BaseModel):
     queue_size: int
     explanation: str
     explanation_hi: str
+    urgency_source: str = "crop_window"
     flags: FairQueueFlagsOut
 
 

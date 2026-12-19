@@ -9,6 +9,7 @@ from sqlalchemy import text
 from app.core.config import get_settings
 from app.core.database import engine
 from app.core.exceptions import register_exception_handlers
+from app.modules.agripulse.router import router as agripulse_router
 from app.modules.auth.router import router as auth_router
 from app.modules.billing.router import router as billing_router
 from app.modules.bookings.router import router as bookings_router
@@ -65,6 +66,7 @@ def create_app() -> FastAPI:
     app.include_router(intake_router, prefix=prefix)
     app.include_router(bookings_router, prefix=prefix)
     app.include_router(fairqueue_router, prefix=prefix)
+    app.include_router(agripulse_router, prefix=prefix)
     app.include_router(jobs_router, prefix=prefix)
     app.include_router(fieldproof_router, prefix=prefix)
     app.include_router(fieldproof_tamper_router, prefix=prefix)

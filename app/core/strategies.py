@@ -104,6 +104,75 @@ class CropWindowUrgency:
         return local_dt.astimezone(UTC)
 
 
+class RainfallUrgency(CropWindowUrgency):
+    """Urgency provider factoring open AgriPulse crossed triggers into effective deadline."""
+
+    def effective_deadline_for_booking(
+        self,
+        db: Session,
+        *,
+        village_id: UUID,
+        crop: str,
+        service_id: UUID,
+        base_deadline: datetime | None,
+    ) -> tuple[datetime | None, str]:
+        from datetime import UTC, time
+
+        from sqlalchemy import select
+
+        from app.core.time_utils import ensure_utc, get_business_tz
+        from app.modules.agripulse.models import (
+            AgriPulseRule,
+            AgriPulseSetting,
+            DemandTrigger,
+            SimulationRun,
+        )
+
+        provider_row = db.get(AgriPulseSetting, "provider")
+        provider_name = (
+            str(provider_row.value) if provider_row else get_settings().agripulse_provider
+        )
+        sim_id = 0
+        if provider_name == "simulated":
+            active_run = db.scalar(
+                select(SimulationRun)
+                .where(SimulationRun.status == "active")
+                .order_by(SimulationRun.id.desc())
+            )
+            if active_run is not None:
+                sim_id = active_run.id
+
+        tr = db.scalar(
+            select(DemandTrigger)
+            .join(AgriPulseRule, DemandTrigger.rule_id == AgriPulseRule.id)
+            .where(
+                DemandTrigger.sim_run_id == sim_id,
+                DemandTrigger.village_id == village_id,
+                DemandTrigger.kind == "crossed",
+                DemandTrigger.status.in_(["open", "planned"]),
+                AgriPulseRule.crop == crop,
+                AgriPulseRule.service_id == service_id,
+                AgriPulseRule.active.is_(True),
+            )
+            .order_by(DemandTrigger.window_end.asc())
+        )
+        if tr is None:
+            return base_deadline, "crop_window"
+
+        end_hour = get_settings().business_day_end_hour
+        trigger_dt = datetime.combine(
+            tr.window_end,
+            time(end_hour, 0),
+            tzinfo=get_business_tz(),
+        ).astimezone(UTC)
+        if base_deadline is None:
+            return trigger_dt, "rainfall_trigger"
+        base_utc = ensure_utc(base_deadline)
+        if trigger_dt <= base_utc:
+            return trigger_dt, "rainfall_trigger"
+        return base_utc, "crop_window"
+
+
 class AllocationStrategy(Protocol):
     name: str
 
@@ -390,7 +459,7 @@ def build_default_strategies() -> Strategies:
 
     return Strategies(
         queue=queue_strategy,
-        urgency=CropWindowUrgency(),
+        urgency=RainfallUrgency(),
         allocation=alloc_strategy,
         travel_time=travel_provider,
         duration=ThroughputDurationEstimator(),

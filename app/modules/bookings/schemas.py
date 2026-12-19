@@ -79,6 +79,7 @@ class BookingOut(ORMModel):
     flags: dict[str, Any] | None = None
     explanation: str | None = None
     explanation_hi: str | None = None
+    urgency_source: str | None = None
 
 
 class AllocationOut(BaseModel):

@@ -47,6 +47,14 @@ HINDI_TEMPLATES: dict[str, str] = {
         "स्मरण: नमस्ते {farmer_name}, आपका किराये का उपकरण {tool_code} वापसी तिथि {due_date} से लंबित है।"
     ),
     "service_due_alert": ("रखरखाव सूचना: मशीन {machine_code} की सर्विस {remaining_hours} घंटे में देय है।"),
+    "agripulse_trigger_alert": (
+        "AgriPulse सूचना ({kind}): ग्राम {village_name} में नियम '{rule_name}' सक्रिय हुआ "
+        "(वर्षा {cumulative_mm}/{threshold_mm} मिमी, अवधि प्रारंभ {window_start})।"
+    ),
+    "agripulse_farmer_outreach": (
+        "नमस्ते {farmer_name}, आपके ग्राम {village_name} में मौसम के अनुसार {service_name} की उपयुक्त अवधि "
+        "{window_start} से {window_end} तक है। समय पर स्लॉट हेतु ऐप या फ़ोन से बुकिंग करें।"
+    ),
 }
 
 
