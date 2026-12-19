@@ -1,0 +1,33 @@
+{
+  "seed": 20261219,
+  "days": 5,
+  "tractors": 8,
+  "bookings": 200,
+  "travel_blind": {
+    "jobs_scheduled": 200.0,
+    "jobs_per_day": 40.0,
+    "late_arrivals": 175.0,
+    "total_delay_minutes": 61737.0,
+    "total_travel_minutes": 23479.8,
+    "total_idle_minutes": 4530.4,
+    "promise_keeping_rate_pct": 12.5
+  },
+  "georoute_first": {
+    "jobs_scheduled": 183.0,
+    "jobs_per_day": 36.6,
+    "late_arrivals": 0.0,
+    "total_delay_minutes": 0.0,
+    "total_travel_minutes": 12764.6,
+    "total_idle_minutes": 2655.4,
+    "promise_keeping_rate_pct": 100.0
+  },
+  "georoute_nearest": {
+    "jobs_scheduled": 184.0,
+    "jobs_per_day": 36.8,
+    "late_arrivals": 0.0,
+    "total_delay_minutes": 0.0,
+    "total_travel_minutes": 6395.3,
+    "total_idle_minutes": 9929.7,
+    "promise_keeping_rate_pct": 100.0
+  }
+}

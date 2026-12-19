@@ -18,9 +18,9 @@
     "bookings_served": 600.0,
     "mean_wait_hours": 169.07,
     "p95_wait_hours": 286.03,
-    "deadline_miss_rate_pct": 57.17,
-    "jain_fairness_index": 0.7949,
-    "small_farmer_mean_wait_hours": 167.31,
+    "deadline_miss_rate_pct": 57.33,
+    "jain_fairness_index": 0.7931,
+    "small_farmer_mean_wait_hours": 167.47,
     "utilisation_pct": 100.0
   }
 }

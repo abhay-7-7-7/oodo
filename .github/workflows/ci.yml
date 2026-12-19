@@ -31,6 +31,7 @@ jobs:
       JWT_SECRET: ci-test-secret-key-not-for-production
       DEV_FIXED_OTP: "123456"
       QUEUE_STRATEGY: fairqueue
+      ALLOCATION_STRATEGY: nearest
       TRAVEL_PROVIDER: graph
       TRAVEL_BUFFER_MINUTES: "30"
       BUSINESS_TIMEZONE: Asia/Kolkata
@@ -58,8 +59,8 @@ jobs:
       - name: Run migrations
         run: alembic upgrade head
 
-      - name: Run FairQueue algorithm tests & coverage gate (>=95%)
-        run: pytest tests/test_fairqueue_algorithms.py --noconftest --cov=app/algorithms --cov-report=term-missing --cov-fail-under=95
+      - name: Run pure algorithm tests & coverage gate (>=95%)
+        run: pytest tests/test_fairqueue_algorithms.py tests/test_georoute_algorithms.py tests/test_geo_graph.py --noconftest --cov=app/algorithms --cov-report=term-missing --cov-fail-under=95
 
       - name: Run full test suite
         run: pytest

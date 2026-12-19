@@ -1,4 +1,4 @@
-.PHONY: up down logs test lint seed seed-demo seed-season seed-geo openapi smoke geo-demo fairqueue-demo fairqueue-bench
+.PHONY: up down logs test lint seed seed-demo seed-season seed-geo geo-seed reset-demo openapi smoke geo-demo georoute-demo georoute-bench fairqueue-demo fairqueue-bench
 
 up:
 	docker compose up --build -d
@@ -24,8 +24,13 @@ seed-demo:
 seed-season:
 	python -m scripts.seed --season
 
-seed-geo:
+seed-geo: geo-seed
+
+geo-seed:
 	python -m scripts.seed_geo
+
+reset-demo:
+	python -m scripts.reset_demo_data --yes --mode demo
 
 openapi:
 	python -m scripts.export_openapi
@@ -35,6 +40,12 @@ smoke:
 
 geo-demo:
 	sh scripts/geo_demo.sh
+
+georoute-demo:
+	python -m scripts.georoute_demo
+
+georoute-bench:
+	python -m scripts.georoute_benchmark
 
 fairqueue-demo:
 	python -m scripts.fairqueue_demo
