@@ -20,7 +20,7 @@ from app.modules.master.models import (
     Village,
 )
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.orm import sessionmaker
 
 TEST_DATABASE_URL = os.environ.get(
@@ -28,23 +28,49 @@ TEST_DATABASE_URL = os.environ.get(
     get_settings().test_database_url,
 )
 
-test_engine = create_engine(TEST_DATABASE_URL, pool_pre_ping=True, pool_size=20, max_overflow=40)
+test_engine = create_engine(
+    TEST_DATABASE_URL,
+    pool_pre_ping=True,
+    pool_size=5,
+    max_overflow=5,
+    connect_args={"prepare_threshold": None},
+)
+
+if "dharti_test" in TEST_DATABASE_URL and "search_path" not in TEST_DATABASE_URL:
+
+    @event.listens_for(test_engine, "connect")
+    def _set_test_search_path(dbapi_connection, _connection_record) -> None:
+        with dbapi_connection.cursor() as cur:
+            cur.execute("SET search_path TO dharti_test, public, extensions")
+
+
 TestingSessionLocal = sessionmaker(
     bind=test_engine, autocommit=False, autoflush=False, expire_on_commit=False
 )
 
 
+def _assert_safe_test_schema(conn) -> None:
+    db_name, schema_name = conn.execute(text("SELECT current_database(), current_schema()")).one()
+    if db_name == "postgres" and schema_name == "public":
+        raise RuntimeError(
+            "Refusing to run destructive tests against Supabase's shared 'public' schema. "
+            "Configure TEST_DATABASE_URL to use the 'dharti_test' schema."
+        )
+
+
 @pytest.fixture(scope="session", autouse=True)
 def setup_test_db():
-    """Ensure btree_gist, sequence, and clean schema exist on real PostgreSQL."""
+    """Run Alembic migrations inside the isolated test schema on real PostgreSQL."""
+    from alembic import command
+    from alembic.config import Config
+
     with test_engine.begin() as conn:
+        _assert_safe_test_schema(conn)
         conn.execute(text("CREATE EXTENSION IF NOT EXISTS btree_gist"))
-        Base.metadata.drop_all(bind=conn)
-        Base.metadata.create_all(bind=conn)
+        alembic_cfg = Config("alembic.ini")
+        alembic_cfg.attributes["connection"] = conn
+        command.upgrade(alembic_cfg, "head")
     yield
-    with test_engine.begin() as conn:
-        Base.metadata.drop_all(bind=conn)
-        conn.execute(text("DROP SEQUENCE IF EXISTS invoice_number_seq"))
 
 
 @pytest.fixture(autouse=True)
@@ -52,6 +78,7 @@ def clean_tables():
     """Truncate all tables before each test for isolation."""
     table_names = [t.name for t in reversed(Base.metadata.sorted_tables)]
     with test_engine.begin() as conn:
+        _assert_safe_test_schema(conn)
         if table_names:
             conn.execute(text(f"TRUNCATE TABLE {', '.join(table_names)} RESTART IDENTITY CASCADE"))
         conn.execute(text("ALTER SEQUENCE invoice_number_seq RESTART WITH 1"))

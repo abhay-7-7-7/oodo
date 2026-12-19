@@ -1,11 +1,10 @@
 from logging.config import fileConfig
 
-from alembic import context
-from sqlalchemy import engine_from_config, pool
-
 import app.models  # noqa: F401
+from alembic import context
 from app.core.config import get_settings
 from app.core.database import Base
+from sqlalchemy import engine_from_config, pool
 
 config = context.config
 
@@ -31,10 +30,18 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
+    existing_conn = config.attributes.get("connection")
+    if existing_conn is not None:
+        context.configure(connection=existing_conn, target_metadata=target_metadata)
+        with context.begin_transaction():
+            context.run_migrations()
+        return
+
     connectable = engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
+        connect_args={"prepare_threshold": None},
     )
     with connectable.connect() as connection:
         context.configure(connection=connection, target_metadata=target_metadata)
