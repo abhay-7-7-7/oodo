@@ -24,12 +24,21 @@ import { createSeedDb, DEPOT_COORDS, DEPOT_ID, DEPOT_NAME, type MockDb } from '.
 import { createAgriPulseHandlers } from './agripulseHandlers';
 import { createFieldProofHandlers } from './fieldproofHandlers';
 import { snapshotHandlers } from './snapshotHandlers';
+import {
+  createActivityAndImpactHandlers,
+  createInitialActivityStore,
+  pushMockActivity,
+} from './activityImpactHandlers';
 
 const db: MockDb = createSeedDb();
+const activityStore = createInitialActivityStore(db);
 
 export function resetMockDb(): void {
   const fresh = createSeedDb();
   Object.assign(db, fresh);
+  const freshAct = createInitialActivityStore(db);
+  activityStore.seq = freshAct.seq;
+  activityStore.events.splice(0, activityStore.events.length, ...freshAct.events);
 }
 
 const api = (path: string) => `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
@@ -461,11 +470,10 @@ function buildDuesByVillage(): VillageDuesRow[] {
 }
 
 export const handlers = [
+  ...createActivityAndImpactHandlers(db, activityStore, resetMockDb),
   ...createFieldProofHandlers(db),
   ...createAgriPulseHandlers(db),
   ...snapshotHandlers,
-  // Health
-  http.get(api('/health'), () => HttpResponse.json({ status: 'ok', database: 'ok' })),
 
   // Auth
   http.post(api('/auth/staff/login'), async ({ request }) => {
@@ -1379,6 +1387,19 @@ export const handlers = [
       created_at: new Date().toISOString(),
     };
     db.bookings.unshift(b);
+    pushMockActivity(activityStore, {
+      module: 'bookings',
+      actor_id: farmer.id,
+      actor_name: farmer.name,
+      title_en: `New booking: ${farmer.name}`,
+      title_hi: `नई बुकिंग: ${farmer.name}`,
+      detail_en: `${svc.name} at ${v.name} (${fld.area_acres} ac)`,
+      detail_hi: `${v.name} में ${svc.name} (${fld.area_acres} एकड़)`,
+      entity_type: 'booking',
+      entity_id: b.id,
+      farmer_id: farmer.id,
+      severity: 'info',
+    });
     return HttpResponse.json(b, { status: 201 });
   }),
   http.post(api('/bookings/bulk'), async ({ request }) => {

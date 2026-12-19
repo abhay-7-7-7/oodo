@@ -78,6 +78,7 @@ import { downloadBlob } from '@/lib/format';
 import { GeoMap } from '@/features/map/components/GeoMap';
 import { PageHeader } from '@/components/shared/LayoutHelpers';
 import { EvidenceIntegrityWidget } from '@/features/fieldproof/FieldProofWidgets';
+import { LiveActivityFeed } from '@/features/activity/LiveActivityFeed';
 
 const EXPORT_DATASETS = [
   'villages',
@@ -512,8 +513,11 @@ export function DashboardPage() {
         </Card>
       )}
 
-      {/* Evidence Integrity Widget (FieldProof) */}
-      <EvidenceIntegrityWidget />
+      {/* Evidence Integrity Widget (FieldProof) & Live Activity */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+        <EvidenceIntegrityWidget />
+        <LiveActivityFeed compact />
+      </div>
 
       {/* Today's Schedule Strip */}
       <Card variant="flat" className="rounded-[24px] border border-border/60 p-5 space-y-3">

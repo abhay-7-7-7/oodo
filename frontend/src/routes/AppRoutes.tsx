@@ -5,6 +5,7 @@ import { FarmerShell, OperatorShell } from '@/app/shells/MobileShells';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { UiKitPage } from '@/features/kit/UiKitPage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
+import { ActivityPage } from '@/features/activity/ActivityPage';
 import { MapPage } from '@/features/map/pages/MapPage';
 import { InboxPage } from '@/features/inbox/InboxPage';
 import { BookingsPage } from '@/features/bookings/pages/BookingsPage';
@@ -80,6 +81,7 @@ export function AppRoutes() {
           {/* Admin-only pages */}
           <Route element={<RequireRole allowed={['owner', 'manager']} />}>
             <Route path="/" element={<DashboardPage />} />
+            <Route path="/activity" element={<ActivityPage />} />
             <Route path="/features" element={<FeatureDirectoryPage />} />
             <Route path="/agripulse" element={<AgriPulseCommandPage />} />
             <Route path="/agripulse/plans" element={<AgriPulsePlanPage />} />

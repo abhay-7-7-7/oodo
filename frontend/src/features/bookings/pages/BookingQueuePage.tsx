@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
+  ArrowDown,
+  ArrowUp,
   CalendarClock,
   ChevronDown,
   ChevronUp,
@@ -12,6 +14,7 @@ import {
   HelpCircle,
   PlayCircle,
   SlidersHorizontal,
+  Sparkles,
 } from 'lucide-react';
 import { Badge, Button, Card, EmptyState, Progress } from '@/components/ui';
 import { mutate, request, type Paginated } from '@/lib/api/client';
@@ -19,7 +22,9 @@ import type { Booking, FairQueueExplainResponse } from '@/lib/api/types';
 import { formatAcres } from '@/lib/money';
 import { formatDateTimeIST } from '@/lib/dates';
 import { useAuthStore } from '@/lib/stores/authStore';
+import { useUiStore } from '@/lib/stores/uiStore';
 import { PageHeader, TableSkeleton } from '@/components/shared/LayoutHelpers';
+import { FlipList } from '@/components/shared/MotionHelpers';
 import { ScheduleDialog } from '../components/ScheduleDialog';
 
 const FACTOR_LABELS: Record<string, string> = {
@@ -100,8 +105,11 @@ export function BookingQueuePage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const role = useAuthStore((s) => s.user?.role);
+  const setImpactBookingId = useUiStore((s) => s.setImpactBookingId);
   const [scheduling, setScheduling] = useState<Booking | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [rankDeltas, setRankDeltas] = useState<Record<string, number>>({});
+  const prevRanksRef = useRef<Record<string, number> | null>(null);
   const [dryRunResult, setDryRunResult] = useState<Array<{
     booking_id: string;
     rank?: number;
@@ -113,6 +121,31 @@ export function BookingQueuePage() {
     queryKey: ['bookings-queue'],
     queryFn: () => request<Paginated<Booking>>('/bookings/queue?limit=50'),
   });
+
+  useEffect(() => {
+    const items = queueQ.data?.items;
+    if (!items) return;
+    const nextRanks: Record<string, number> = {};
+    items.forEach((b, i) => {
+      nextRanks[b.id] = b.rank ?? i + 1;
+    });
+    if (prevRanksRef.current) {
+      const deltas: Record<string, number> = {};
+      for (const [id, r] of Object.entries(nextRanks)) {
+        const oldR = prevRanksRef.current[id];
+        if (oldR !== undefined && oldR !== r) {
+          deltas[id] = oldR - r; // positive means moved UP
+        }
+      }
+      if (Object.keys(deltas).length > 0) {
+        setRankDeltas(deltas);
+        const timer = window.setTimeout(() => setRankDeltas({}), 3000);
+        prevRanksRef.current = nextRanks;
+        return () => window.clearTimeout(timer);
+      }
+    }
+    prevRanksRef.current = nextRanks;
+  }, [queueQ.data?.items]);
 
   const allocateMut = useMutation({
     mutationFn: (dryRun: boolean) =>
@@ -221,11 +254,20 @@ export function BookingQueuePage() {
       {(queueQ.data?.items.length ?? 0) === 0 ? (
         <EmptyState title="Queue is empty" description="All booking requests have been scheduled." />
       ) : (
-        <div className="space-y-3">
-          {queueQ.data!.items.map((b, idx) => {
+        <FlipList
+          items={queueQ.data!.items}
+          getKey={(b) => b.id}
+          className="space-y-3"
+          renderItem={(b, idx) => {
             const expanded = expandedId === b.id;
+            const delta = rankDeltas[b.id] ?? 0;
             return (
-              <Card key={b.id} variant="flat" className="rounded-[22px] p-4 sm:p-5 border border-border/60 space-y-3">
+              <Card
+                variant="flat"
+                className={`rounded-[22px] p-4 sm:p-5 border space-y-3 transition-colors ${
+                  delta !== 0 ? 'border-primary/60 bg-primary/5 ring-1 ring-primary/30' : 'border-border/60'
+                }`}
+              >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary font-bold text-sm tabular-nums">
@@ -236,6 +278,12 @@ export function BookingQueuePage() {
                         <p className="font-bold text-foreground truncate">
                           {b.service_name} — {b.farmer_name}
                         </p>
+                        {delta !== 0 && (
+                          <Badge variant={delta > 0 ? 'success' : 'warning'} className="gap-0.5 text-[10px] tabular-nums">
+                            {delta > 0 ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />}
+                            {Math.abs(delta)}
+                          </Badge>
+                        )}
                         {typeof b.score === 'number' && (
                           <Badge variant="primary">P={b.score.toFixed(2)}</Badge>
                         )}
@@ -257,9 +305,14 @@ export function BookingQueuePage() {
                       </p>
                     </div>
                   </div>
-                  <Button variant="primary" size="sm" className="gap-1.5" onClick={() => setScheduling(b)}>
-                    <CalendarClock className="h-4 w-4" /> {t('bookings.schedule')}
-                  </Button>
+                  <div className="flex items-center gap-2">
+                    <Button variant="flat" size="sm" className="gap-1" onClick={() => setImpactBookingId(b.id)}>
+                      <Sparkles className="h-3.5 w-3.5 text-primary" /> Impact
+                    </Button>
+                    <Button variant="primary" size="sm" className="gap-1.5" onClick={() => setScheduling(b)}>
+                      <CalendarClock className="h-4 w-4" /> {t('bookings.schedule')}
+                    </Button>
+                  </div>
                 </div>
 
                 <button
@@ -275,8 +328,8 @@ export function BookingQueuePage() {
                 {expanded && <ExplainPanel bookingId={b.id} />}
               </Card>
             );
-          })}
-        </div>
+          }}
+        />
       )}
 
       <ScheduleDialog

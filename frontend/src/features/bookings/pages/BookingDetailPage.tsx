@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ArrowLeft, CalendarClock, FileText, Undo2, Wrench } from 'lucide-react';
+import { ArrowLeft, CalendarClock, FileText, Sparkles, Undo2, Wrench } from 'lucide-react';
 import {
   Button,
   Card,
@@ -12,6 +12,10 @@ import {
   ConfirmDialog,
   EmptyState,
   StatusBadge,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
   Textarea,
   Timeline,
 } from '@/components/ui';
@@ -22,6 +26,7 @@ import { formatDateIST, formatDateTimeIST } from '@/lib/dates';
 import { formatPhone } from '@/lib/format';
 import { PageHeader, TableSkeleton } from '@/components/shared/LayoutHelpers';
 import { ScheduleDialog } from '../components/ScheduleDialog';
+import { BookingImpactView } from '../components/BookingImpactView';
 
 const ORDER: Array<Booking['status']> = ['requested', 'scheduled', 'in_progress', 'completed', 'verified'];
 
@@ -118,7 +123,16 @@ export function BookingDetailPage() {
         }
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <Tabs defaultValue="overview" className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="impact" className="gap-1.5">
+            <Sparkles className="h-3.5 w-3.5 text-primary" /> Impact
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="overview">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card variant="flat" className="lg:col-span-2 rounded-[24px] p-6 border border-border/60 space-y-5">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">
             <div>
@@ -177,7 +191,13 @@ export function BookingDetailPage() {
             )}
           </CardContent>
         </Card>
-      </div>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="impact">
+          <BookingImpactView bookingId={b.id} />
+        </TabsContent>
+      </Tabs>
 
       <ScheduleDialog
         open={schedOpen}

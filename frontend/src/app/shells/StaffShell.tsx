@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import {
+  Activity,
   AlertTriangle,
   ArrowLeft,
   BarChart3,
@@ -68,6 +69,7 @@ import type { AgriPulseOverviewResponse, NotificationItem } from '@/lib/api/type
 import { initials } from '@/lib/format';
 import { CommandPalette } from '@/components/shared/CommandPalette';
 import { DevDemoDrawer } from '@/components/shared/DevDemoDrawer';
+import { BookingImpactDrawer } from '@/features/bookings/components/BookingImpactDrawer';
 import { cn } from '@/lib/utils';
 
 interface NavItemDef {
@@ -91,6 +93,7 @@ const NAV_GROUPS: NavGroupDef[] = [
     labelKey: 'nav.groups.overview',
     items: [
       { to: '/', labelKey: 'nav.dashboard', icon: <LayoutDashboard className="h-4 w-4" />, end: true },
+      { to: '/activity', label: 'Live Activity', icon: <Activity className="h-4 w-4" /> },
       { to: '/features', label: 'All Features', icon: <Compass className="h-4 w-4" /> },
       { to: '/map', label: 'GeoRoute Map', icon: <MapIcon className="h-4 w-4" /> },
     ],
@@ -468,6 +471,7 @@ export function StaffShell() {
 
       <CommandPalette />
       <DevDemoDrawer />
+      <BookingImpactDrawer />
     </div>
   );
 }
