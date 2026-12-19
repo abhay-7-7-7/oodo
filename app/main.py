@@ -12,6 +12,7 @@ from app.core.exceptions import register_exception_handlers
 from app.modules.auth.router import router as auth_router
 from app.modules.billing.router import router as billing_router
 from app.modules.bookings.router import router as bookings_router
+from app.modules.fairqueue.router import router as fairqueue_router
 from app.modules.fleet.router import router as fleet_router
 from app.modules.geo.router import router as geo_router
 from app.modules.intake.router import router as intake_router
@@ -59,6 +60,7 @@ def create_app() -> FastAPI:
     app.include_router(geo_router, prefix=prefix)
     app.include_router(intake_router, prefix=prefix)
     app.include_router(bookings_router, prefix=prefix)
+    app.include_router(fairqueue_router, prefix=prefix)
     app.include_router(jobs_router, prefix=prefix)
     app.include_router(tools_router, prefix=prefix)
     app.include_router(billing_router, prefix=prefix)
