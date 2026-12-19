@@ -8,6 +8,7 @@ fs.mkdirSync(screensDir, { recursive: true });
 
 execSync('npx playwright test --config=playwright.record.config.ts', {
   stdio: 'inherit',
+  env: { ...process.env, RECORD_SCREENS: 'true' },
 });
 
 const resultsRoot = path.resolve('test-results-record');

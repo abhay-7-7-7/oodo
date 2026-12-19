@@ -105,4 +105,23 @@ test.describe('Real backend E2E integration flows', () => {
     expect(text ?? '').not.toContain('₹');
     await page.screenshot({ path: `${SCREENS_DIR}/public-queue.png` });
   });
+
+  test('7. Golden Path: Live Activity, Impact Drawer, Demo Split Screen & AgriPulse', async ({
+    page,
+  }) => {
+    await loginStaff(page);
+    await expect(page.getByText(/Live Activity Feed/i)).toBeVisible();
+
+    await page.goto('/bookings/queue');
+    const impactBtn = page.getByRole('button', { name: /Impact/i }).first();
+    await expect(impactBtn).toBeVisible();
+    await impactBtn.click();
+    await expect(page.getByText(/Booking Ripple Impact/i)).toBeVisible();
+    await page.screenshot({ path: `${SCREENS_DIR}/real-impact.png` });
+    await page.keyboard.press('Escape');
+
+    await page.goto('/demo');
+    await expect(page.getByText(/Dharti Judge Demo Split Screen/i)).toBeVisible();
+    await page.screenshot({ path: `${SCREENS_DIR}/real-demo-split.png` });
+  });
 });

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import subprocess
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
@@ -163,12 +164,16 @@ def test_secrets_scan_env_untracked_and_no_db_password_in_repo() -> None:
     tracked = subprocess.run(
         ["git", "ls-files"], capture_output=True, text=True, check=True
     ).stdout.splitlines()
+    # Ensure no tracked file contains a non-placeholder Supabase pooler URL or real DB credential
+    pooler_cred_re = re.compile(
+        r"postgresql\+psycopg://[^:\s]+:(?!<|password\b|postgres\b|dharti\b)[^@\s]{8,}@[^\s]*supabase\.com"
+    )
     for path_str in tracked:
         p = Path(path_str)
-        if not p.is_file() or p.suffix in {".png", ".jpg", ".jpeg", ".pyc"}:
+        if not p.is_file() or p.suffix in {".png", ".jpg", ".jpeg", ".pyc", ".webm"}:
             continue
         text = p.read_text(encoding="utf-8", errors="ignore")
-        assert "psYzEZ5F" not in text, f"Secret leaked in {path_str}"
+        assert not pooler_cred_re.search(text), f"Database credential leaked in {path_str}"
 
 
 def test_request_id_header_and_demo_tools_gating_without_db(monkeypatch) -> None:
