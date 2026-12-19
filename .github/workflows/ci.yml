@@ -30,6 +30,7 @@ jobs:
       TEST_DATABASE_URL: postgresql+psycopg://dharti:dharti@localhost:5432/dharti_test
       JWT_SECRET: ci-test-secret-key-not-for-production
       DEV_FIXED_OTP: "123456"
+      TRAVEL_PROVIDER: graph
       TRAVEL_BUFFER_MINUTES: "30"
       BUSINESS_TIMEZONE: Asia/Kolkata
       CORS_ORIGINS: http://localhost:3000

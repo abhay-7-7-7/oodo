@@ -171,8 +171,51 @@ Response `200`: `UserOut`.
 - `GET /bookings/{id}` -> `BookingOut`
 - `PATCH /bookings/{id}` (admin) -> `BookingOut`
 - `POST /bookings/{id}/cancel` (admin): `{ "reason": "Rain" }` -> `BookingOut`
-- `GET /availability?service_id&start&end` -> `{ "free_machines": {...}, "free_operators": [...], "can_schedule": true, "buffered_end": "..." }`
-- `POST /bookings/{id}/schedule` (admin): `{ "start": "2026-12-22T08:00:00+05:30", "machine_ids": null, "operator_id": null }` -> `{ "booking": BookingOut, "job_id": "uuid", "allocations": [...] }` (`409 RESOURCE_CONFLICT` on overlap)
+- `GET /availability?service_id&start&end&village_id` -> includes travel fields when `village_id` is supplied:
+  ```json
+  {
+    "service_id": "uuid",
+    "start": "2026-12-22T04:45:00Z",
+    "end": "2026-12-22T05:45:00Z",
+    "buffered_end": "2026-12-22T05:45:00Z",
+    "free_machines": {
+      "tractor": [{
+        "id": "uuid", "code": "TR-01", "type": "tractor", "engine_hours": "100.00",
+        "travel_minutes_from_previous": 35.0,
+        "earliest_feasible_start": "2026-12-22T05:05:00Z"
+      }]
+    },
+    "free_operators": [{
+      "id": "uuid", "name": "Ravi Operator", "skills": ["tractor"],
+      "travel_minutes_from_previous": 35.0,
+      "earliest_feasible_start": "2026-12-22T05:05:00Z"
+    }],
+    "can_schedule": true
+  }
+  ```
+- `POST /bookings/{id}/schedule` (admin): `{ "start": "2026-12-22T08:00:00+05:30", "machine_ids": null, "operator_id": null }` -> `{ "booking": BookingOut, "job_id": "uuid", "allocations": [...] }` (`409 RESOURCE_CONFLICT` on overlap, `409 TRAVEL_INFEASIBLE` when travel gap is insufficient):
+  ```json
+  {
+    "error": {
+      "code": "TRAVEL_INFEASIBLE",
+      "message": "Needs 35.0 min travel from previous location, only 15.0 min available",
+      "details": {
+        "resource": { "id": "uuid", "type": "machine", "label": "TR-01" },
+        "direction": "from_previous",
+        "previous_job": { "booking_id": "uuid", "job_id": "uuid", "start": "2026-12-22T03:30:00Z", "end": "2026-12-22T04:30:00Z" },
+        "previous_village": { "id": "uuid", "name": "Sanwer", "is_depot": false },
+        "next_job": null,
+        "next_village": null,
+        "needed_minutes": 35.0,
+        "available_minutes": 15.0,
+        "earliest_feasible_start": "2026-12-22T05:05:00Z",
+        "alternatives": [
+          { "kind": "later_time", "start": "2026-12-22T05:05:00Z", "end": "2026-12-22T06:05:00Z", "machine_ids": ["uuid"], "operator_id": "uuid" }
+        ]
+      }
+    }
+  }
+  ```
 - `POST /bookings/{id}/reschedule` (admin) -> same response shape
 - `POST /bookings/{id}/unschedule` (admin) -> `BookingOut`
 - `GET /schedule?from&to&resource_type&resource_id` -> `[ScheduleBoardItem]`
@@ -233,3 +276,125 @@ Response `200`: `UserOut`.
 - `GET /notifications?farmer_id&limit&offset`
 - `GET /audit-log?entity&entity_id&limit&offset` (admin)
 - `POST /admin/run-daily-tasks` (admin) -> `{ "day_before_job_reminders": 0, "overdue_payment_reminders": 0, "overdue_tool_alerts": 0, "service_due_alerts": 0 }`
+
+---
+
+## GeoRoute (`/api/v1/geo`, GeoJSON uses `[lng, lat]`)
+
+### `GET /geo/villages` (staff)
+Response `200`:
+```json
+{
+  "type": "FeatureCollection",
+  "features": [{
+    "type": "Feature",
+    "geometry": { "type": "Point", "coordinates": [75.8292, 22.9776] },
+    "properties": {
+      "id": "uuid", "name": "Sanwer", "district": "Indore",
+      "farmers_count": 30, "pending_bookings": 4, "scheduled_bookings": 2,
+      "dues_total": "12500.00", "bigha_to_acre": "0.6250"
+    }
+  }]
+}
+```
+
+### `GET /geo/roads` (staff)
+Response `200`:
+```json
+{
+  "type": "FeatureCollection",
+  "features": [{
+    "type": "Feature",
+    "geometry": { "type": "LineString", "coordinates": [[75.8292, 22.9776], [75.5453, 22.8511]] },
+    "properties": {
+      "id": "uuid", "village_a_id": "uuid", "village_b_id": "uuid",
+      "distance_km": 8.75, "road_type": "village_road", "base_minutes": 35.0, "is_active": true
+    }
+  }]
+}
+```
+
+### `GET /geo/route?from={id}&to={id}&machine_type=tractor` (staff)
+Response `200`:
+```json
+{
+  "from_id": "uuid", "to_id": "uuid", "machine_type": "tractor",
+  "path": [{ "id": "uuid", "name": "Sanwer", "is_depot": false }, { "id": "uuid", "name": "Depalpur", "is_depot": false }],
+  "geometry": { "type": "LineString", "coordinates": [[75.8292, 22.9776], [75.5453, 22.8511]] },
+  "distance_km": 8.75, "minutes": 35.0, "version": 1,
+  "legs": [{
+    "from_id": "uuid", "to_id": "uuid", "from_name": "Sanwer", "to_name": "Depalpur",
+    "distance_km": 8.75, "minutes": 35.0, "road_type": "village_road",
+    "geometry": { "type": "LineString", "coordinates": [[75.8292, 22.9776], [75.5453, 22.8511]] }
+  }]
+}
+```
+
+### `GET /geo/travel-matrix?machine_type=tractor` (staff)
+Response `200`:
+```json
+{
+  "version": 1, "machine_type": "tractor",
+  "villages": [{ "id": "uuid", "name": "Sanwer", "is_depot": false }],
+  "matrix": [[0.0, 35.0], [35.0, 0.0]]
+}
+```
+
+### `GET /geo/bookings?status=&date=` (staff)
+Response `200`: GeoJSON `FeatureCollection` of booking Points (field pin if set, else village pin) with `booking_id`, `farmer_id`, `farmer_name`, `service_id`, `service_name`, `village_id`, `village_name`, `status`, `requested_date`, `start`, `end`.
+
+### `GET /geo/fleet?at=` (staff)
+Response `200`:
+```json
+[{
+  "resource_type": "machine", "resource_id": "uuid", "label": "TR-01",
+  "machine_type": "tractor", "status": "available",
+  "current_village_id": "uuid", "current_village_name": "Sanwer",
+  "next_job": { "booking_id": "uuid", "village_id": "uuid", "village_name": "Depalpur", "start": "2026-12-22T05:10:00Z", "end": "2026-12-22T06:10:00Z" },
+  "geometry": { "type": "Point", "coordinates": [75.8292, 22.9776] }
+}]
+```
+
+### `GET /geo/day-plan?date=YYYY-MM-DD&resource_id={uuid}` (staff)
+Response `200`:
+```json
+{
+  "date": "2026-12-22", "resource_id": "uuid", "resource_type": "machine", "resource_label": "TR-01",
+  "stops": [{ "booking_id": "uuid", "job_id": "uuid", "village_id": "uuid", "village_name": "Sanwer", "service_name": "Tractor + Rotavator", "start": "2026-12-22T03:30:00Z", "end": "2026-12-22T04:30:00Z" }],
+  "legs": [{ "from_id": "uuid", "to_id": "uuid", "from_name": "Dharti Yard", "to_name": "Sanwer", "depart_at": "2026-12-22T00:30:00Z", "arrive_by": "2026-12-22T03:30:00Z", "distance_km": 0.0, "travel_minutes": 0.0, "available_minutes": 180.0, "idle_minutes": 180.0, "infeasible": false, "geometry": { "type": "LineString", "coordinates": [[75.8292, 22.9776], [75.8292, 22.9776]] } }],
+  "total_travel_minutes": 0.0, "total_idle_minutes": 180.0, "has_infeasible_leg": false
+}
+```
+
+### `POST /geo/check-feasibility` (staff, dry-run, no writes)
+Request:
+```json
+{ "village_id": "uuid", "service_id": "uuid", "start": "2026-12-22T10:15:00+05:30", "end": "2026-12-22T11:15:00+05:30", "resource_ids": ["uuid"] }
+```
+Response `200`:
+```json
+{
+  "feasible": false, "target_village_id": "uuid",
+  "start": "2026-12-22T04:45:00Z", "end": "2026-12-22T05:45:00Z",
+  "results": [{
+    "resource_id": "uuid", "resource_type": "machine", "resource_label": "TR-01",
+    "feasible": false, "direction": "from_previous",
+    "reason": "Needs 35.0 min travel from previous location, only 15.0 min available",
+    "travel_minutes_from_previous": 35.0, "available_minutes_from_previous": 15.0,
+    "travel_minutes_to_next": null, "available_minutes_to_next": null,
+    "earliest_feasible_start": "2026-12-22T05:05:00Z"
+  }]
+}
+```
+
+### Admin Geo Endpoints (`owner`, `manager`)
+- `PUT /geo/villages/{id}/coordinates`: `{ "lat": 22.80, "lng": 75.74 }` -> `VillageOut` (rebuilds matrix)
+- `GET /geo/roads/admin` -> `[RoadOut]`
+- `POST /geo/roads/admin`: `{ "village_a_id": "uuid", "village_b_id": "uuid", "distance_km": 8.75, "road_type": "village_road", "is_active": true }` -> `201 RoadOut` (rebuilds matrix)
+- `PUT /geo/roads/admin/{road_id}`: `{ "distance_km": 9.0, "road_type": "district_road", "is_active": true }` -> `RoadOut` (rebuilds matrix)
+- `DELETE /geo/roads/admin/{road_id}` -> `204` (rebuilds matrix)
+- `GET /geo/speed-profiles` -> `[{ "machine_type": "tractor", "speed_kmph": "18.00", "notes": "..." }]`
+- `PUT /geo/speed-profiles`: `{ "profiles": [{ "machine_type": "tractor", "speed_kmph": 20.0 }] }` -> `[SpeedProfileOut]` (rebuilds matrix)
+- `GET /geo/settings` -> `{ "rain_multiplier": 1.0, "road_type_factors": { "kachha": 1.5, "village_road": 1.2, "district_road": 1.0, "state_highway": 0.8 } }`
+- `PUT /geo/settings`: `{ "rain_multiplier": 1.5 }` -> `GeoSettingsOut` (rebuilds matrix)
+- `POST /geo/rebuild-matrix` -> `{ "version": 2, "nodes": 41, "pairs": 1681, "elapsed_ms": 1.85 }`

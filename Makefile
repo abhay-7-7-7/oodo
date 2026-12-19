@@ -1,4 +1,4 @@
-.PHONY: up down logs test lint seed seed-demo seed-season openapi smoke
+.PHONY: up down logs test lint seed seed-demo seed-season seed-geo openapi smoke geo-demo
 
 up:
 	docker compose up --build -d
@@ -24,8 +24,14 @@ seed-demo:
 seed-season:
 	python -m scripts.seed --season
 
+seed-geo:
+	python -m scripts.seed_geo
+
 openapi:
 	python -m scripts.export_openapi
 
 smoke:
 	sh scripts/smoke.sh
+
+geo-demo:
+	sh scripts/geo_demo.sh

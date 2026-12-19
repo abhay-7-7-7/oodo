@@ -80,7 +80,44 @@ make lint
 ```bash
 make openapi     # writes openapi.json
 make smoke       # runs scripts/smoke.sh against http://localhost:8000/api/v1
+make geo-demo    # runs scripts/geo_demo.sh (35 min needed vs 15 min available)
 ```
+
+## GeoRoute (Geography & Travel-Aware Scheduling)
+
+GeoRoute makes scheduling travel-aware using a pure-Python weighted graph and Dijkstra (`heapq`) with zero external graph libraries, no PostGIS, and no tile serving. All `/api/v1/geo` endpoints return standard GeoJSON (`[lng, lat]` order) for frontend OpenStreetMap rendering.
+
+### Seeding the Geo Graph
+
+```bash
+# Default deterministic haversine * 1.3 winding factor (idempotent, k=4 kNN + bridging edges):
+python -m scripts.seed_geo
+
+# Optional: fetch road distances from public OSRM and cache to data/osrm_cache.json
+# (automatically falls back to haversine on any failure):
+python -m scripts.seed_geo --source osrm
+```
+
+`scripts/seed.py` also calls `seed_geo()` automatically after seeding villages.
+
+### Switching Travel Providers
+
+Set `TRAVEL_PROVIDER` in `.env` or environment:
+- `TRAVEL_PROVIDER=graph` (default): reads the in-memory all-pairs shortest-path matrix, checks exact previous/next job travel gaps under `pg_advisory_xact_lock`, and uses `0` trailing allocation padding so back-to-back same-village jobs work cleanly.
+- `TRAVEL_PROVIDER=fixed`: uses the fixed `TRAVEL_BUFFER_MINUTES` (default `30`) provider from the base platform.
+
+## Geo assumptions
+
+1. **No PostGIS / no tile server:** Coordinates remain plain `NUMERIC(9,6)` columns (`lat`, `lng`). GeoJSON endpoints emit `[lng, lat]` pairs per RFC 7946.
+2. **Depots in `travel_times`:** `travel_times(from_village_id, to_village_id)` stores plain `UUID` PKs without a village-only foreign key so depot node IDs live alongside village node IDs in the same precomputed matrix. When a depot has `village_id = NULL`, it connects to its 4 nearest villages via `haversine * 1.3` (`district_road`); when linked to a village, it connects directly to that village (`0 km` if co-located).
+3. **Edge weight formula (minutes):** `(distance_km / speed_kmph) * 60 * road_type_factor * rain_multiplier`. `travel_times.base_minutes` is precomputed at reference tractor speed (`18.0 km/h`) with current `road_type_factors` and `rain_multiplier`. Because edge weights scale linearly with `1 / speed_kmph`, all shortest paths are speed-invariant and runtime lookups for any `machine_type` scale `base_minutes` by `18.0 / speed_kmph` in `O(1)` memory lookup without running Dijkstra per request.
+4. **Canonical undirected roads:** `village_roads` stores each undirected pair once with `village_a_id < village_b_id` enforced by a DB `CHECK` and `UNIQUE` constraint.
+5. **Advisory locking:** Scheduling/rescheduling acquires `pg_advisory_xact_lock(hashtextextended('resource:' || resource_id, 0))` in sorted UUID order before travel checks to serialize concurrent requests for the same machine/operator without deadlocks. Direct overlaps return `409 RESOURCE_CONFLICT`; travel-gap violations return `409 TRAVEL_INFEASIBLE` with `earliest_feasible_start` and up to 3 re-checked feasible alternatives.
+6. **Operators travel with primary machine:** An operator's travel speed profile is derived from the job's primary machine (`tractor`, `combine_harvester`, etc.).
+7. **Origin of the first job of the day:** If a resource has no active prior allocation on that business day (`Asia/Kolkata`), its origin is the depot at shift start (`06:00` for machines, `operator.shift_start` for operators).
+8. **Fallback when graph is unseeded:** If no depot or road matrix exists for a village pair (e.g., minimal base test fixtures), `GraphTravelTimeProvider` falls back to `TRAVEL_BUFFER_MINUTES` (`30` min) while keeping same-village travel at `0` min.
+9. **Matrix invalidation & rebuild:** Any admin mutation to village coordinates, roads, speed profiles, or geo settings invalidates the in-memory cache, rebuilds `travel_times` with a bumped monotonic `version`, and reloads the cache inside the same transaction.
+10. **No live external API calls:** OSRM is only consulted when manually running `scripts/seed_geo.py --source osrm` and results are cached in `data/osrm_cache.json`. Runtime requests never call external APIs.
 
 ## Assumptions
 
