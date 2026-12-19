@@ -34,6 +34,7 @@ import { formatDateTimeIST } from '@/lib/dates';
 import { formatINR } from '@/lib/money';
 import { GeoMap } from '@/features/map/components/GeoMap';
 import { PageHeader, TableSkeleton } from '@/components/shared/LayoutHelpers';
+import { FieldProofSettingsSection } from '@/features/fieldproof/FieldProofWidgets';
 
 export function NotificationsPage() {
   const qc = useQueryClient();
@@ -391,6 +392,7 @@ export function SettingsPage() {
           <Input readOnly value={import.meta.env.VITE_UPI_VPA || 'dhartiagri@upi'} />
         </FormField>
       </Card>
+      <FieldProofSettingsSection />
     </div>
   );
 }

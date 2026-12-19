@@ -109,6 +109,7 @@ const NAV_GROUPS: NavGroupDef[] = [
       { to: '/bookings', labelKey: 'nav.bookings', icon: <CalendarDays className="h-4 w-4" />, end: true },
       { to: '/schedule', labelKey: 'nav.scheduler', icon: <CalendarClock className="h-4 w-4" /> },
       { to: '/jobs', labelKey: 'nav.jobs', icon: <Wrench className="h-4 w-4" /> },
+      { to: '/evidence/review', label: 'Evidence Review', icon: <ShieldAlert className="h-4 w-4" /> },
     ],
   },
   {

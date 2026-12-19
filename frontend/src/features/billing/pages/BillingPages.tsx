@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ArrowLeft, Calendar, IndianRupee, MessageCircle, Printer, XCircle } from 'lucide-react';
+import { ArrowLeft, Calendar, ExternalLink, FileCheck2, IndianRupee, MessageCircle, Printer, Scale, XCircle } from 'lucide-react';
 import {
   Badge,
   Button,
@@ -13,6 +13,11 @@ import {
   CardTitle,
   ConfirmDialog,
   DatePicker,
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
   EmptyState,
   FormField,
   Pagination,
@@ -28,6 +33,7 @@ import {
 } from '@/components/ui';
 import { mutate, request, type Paginated } from '@/lib/api/client';
 import type { DueGroupItem, Invoice, InvoiceStatus, ReminderDueItem } from '@/lib/api/types';
+import { useAuthStore } from '@/lib/stores/authStore';
 import { formatINR } from '@/lib/money';
 import { formatDateIST, todayIST } from '@/lib/dates';
 import { buildWhatsAppLink } from '@/lib/format';
@@ -121,15 +127,33 @@ export function InvoiceDetailPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const user = useAuthStore((s) => s.user);
 
   const [payOpen, setPayOpen] = useState(false);
   const [voidOpen, setVoidOpen] = useState(false);
   const [voidReason, setVoidReason] = useState('');
+  const [adjustOpen, setAdjustOpen] = useState(false);
+  const [adjustReason, setAdjustReason] = useState('');
   const [promiseDate, setPromiseDate] = useState(todayIST());
 
   const invQ = useQuery({
     queryKey: ['invoice', id],
     queryFn: () => request<Invoice>(`/invoices/${id}`),
+  });
+
+  const adjustMut = useMutation({
+    mutationFn: () =>
+      mutate(`/fieldproof/jobs/${invQ.data!.job_id}/adjust-billing`, 'POST', {
+        reason: adjustReason.trim(),
+      }),
+    onSuccess: () => {
+      toast.success('Adjustment invoice created');
+      setAdjustOpen(false);
+      setAdjustReason('');
+      void qc.invalidateQueries({ queryKey: ['invoice', id] });
+      void qc.invalidateQueries({ queryKey: ['invoices'] });
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : 'Adjustment failed'),
   });
 
   const promiseMut = useMutation({
@@ -174,6 +198,16 @@ export function InvoiceDetailPage() {
           >
             <MessageCircle className="h-4 w-4" /> {t('billing.shareWhatsApp')}
           </a>
+          {inv.job_id && (
+            <Button variant="flat" size="sm" className="gap-1.5" onClick={() => navigate(`/jobs/${inv.job_id}?tab=evidence`)}>
+              <ExternalLink className="h-4 w-4" /> {t('fieldproof.viewEvidence')}
+            </Button>
+          )}
+          {user?.role === 'owner' && inv.status === 'paid' && inv.job_id && !inv.replaced_by_invoice_id && (
+            <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setAdjustOpen(true)}>
+              <Scale className="h-4 w-4" /> Adjust billing
+            </Button>
+          )}
           {inv.status !== 'paid' && inv.status !== 'void' && (
             <>
               <Button variant="primary" size="sm" className="gap-1.5" onClick={() => setPayOpen(true)}>
@@ -245,6 +279,45 @@ export function InvoiceDetailPage() {
           <div className="flex justify-between font-extrabold text-lg text-destructive border-t border-border pt-1.5"><span>Balance Due</span><span>{formatINR(inv.balance)}</span></div>
         </div>
 
+        {inv.replaced_by_invoice_id && (
+          <div className="rounded-xl border border-warning/50 bg-warning/10 p-3 text-xs flex items-center justify-between gap-2">
+            <span className="font-semibold text-warning-dark dark:text-warning-light">
+              This invoice was replaced by reissued invoice {inv.replaced_by_invoice_id}.
+            </span>
+            <Button size="sm" variant="outline" onClick={() => navigate(`/billing/invoices/${inv.replaced_by_invoice_id}`)}>
+              Open replacement
+            </Button>
+          </div>
+        )}
+
+        {inv.calc_breakdown && (
+          <div className="rounded-xl border border-border/70 bg-muted/40 p-4 space-y-2 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="font-bold flex items-center gap-1.5 text-sm">
+                <FileCheck2 className="h-4 w-4 text-primary" />
+                {t('fieldproof.howCalculated')}
+              </span>
+              {inv.job_id && (
+                <Button size="sm" variant="outline" onClick={() => navigate(`/jobs/${inv.job_id}?tab=evidence`)}>
+                  {t('fieldproof.viewEvidence')}
+                </Button>
+              )}
+            </div>
+            {inv.calc_breakdown.formula && (
+              <p className="font-mono text-xs text-foreground">{inv.calc_breakdown.formula}</p>
+            )}
+            {inv.calc_breakdown.inputs && (
+              <div className="flex flex-wrap gap-1.5">
+                {Object.entries(inv.calc_breakdown.inputs).map(([k, v]) => (
+                  <Badge key={k} variant="outline" className="font-mono text-[10px]">
+                    {k}: {String(v)}
+                  </Badge>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         {inv.status !== 'paid' && inv.status !== 'void' && (
           <div className="no-print border-t border-border pt-4 flex flex-wrap items-end gap-3">
             <FormField label={t('billing.promiseDate')}>
@@ -276,6 +349,31 @@ export function InvoiceDetailPage() {
       >
         <Textarea value={voidReason} onChange={(e) => setVoidReason(e.target.value)} placeholder="Duplicate entry..." />
       </ConfirmDialog>
+
+      <Dialog open={adjustOpen} onOpenChange={setAdjustOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Owner Billing Adjustment</DialogTitle>
+          </DialogHeader>
+          <FormField label="Adjustment Reason (min 10 chars)" required>
+            <Textarea
+              value={adjustReason}
+              onChange={(e) => setAdjustReason(e.target.value)}
+              placeholder="Explain why an adjustment invoice is being issued against this paid invoice..."
+            />
+          </FormField>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setAdjustOpen(false)}>Cancel</Button>
+            <Button
+              variant="primary"
+              disabled={adjustReason.trim().length < 10 || adjustMut.isPending}
+              onClick={() => adjustMut.mutate()}
+            >
+              Issue Adjustment Invoice
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

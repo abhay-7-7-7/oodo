@@ -73,6 +73,7 @@ import { formatDateTimeIST, formatTimeIST, todayIST } from '@/lib/dates';
 import { downloadBlob } from '@/lib/format';
 import { GeoMap } from '@/features/map/components/GeoMap';
 import { PageHeader } from '@/components/shared/LayoutHelpers';
+import { EvidenceIntegrityWidget } from '@/features/fieldproof/FieldProofWidgets';
 
 const EXPORT_DATASETS = [
   'villages',
@@ -452,6 +453,9 @@ export function DashboardPage() {
         </Card>
         </div>
       </div>
+
+      {/* Evidence Integrity Widget (FieldProof) */}
+      <EvidenceIntegrityWidget />
 
       {/* Today's Schedule Strip */}
       <Card variant="flat" className="rounded-[24px] border border-border/60 p-5 space-y-3">

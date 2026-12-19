@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ArrowLeft, CheckCircle2, FileText, Plus, Scale } from 'lucide-react';
@@ -18,6 +18,7 @@ import {
   EmptyState,
   FormField,
   Input,
+  SegmentedControl,
   StatTile,
   StatusBadge,
   Textarea,
@@ -26,10 +27,13 @@ import { mutate, request } from '@/lib/api/client';
 import type { Job } from '@/lib/api/types';
 import { formatAcres, formatHours } from '@/lib/money';
 import { PageHeader, TableSkeleton } from '@/components/shared/LayoutHelpers';
+import { StaffEvidenceTab } from '@/features/fieldproof/StaffEvidenceTab';
 
 export function JobDetailPage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = searchParams.get('tab') === 'evidence' ? 'evidence' : 'overview';
   const qc = useQueryClient();
 
   const [dtOpen, setDtOpen] = useState(false);
@@ -131,7 +135,22 @@ export function JobDetailPage() {
         }
       />
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SegmentedControl
+          value={activeTab}
+          onChange={(v) => setSearchParams(v === 'evidence' ? { tab: 'evidence' } : {})}
+          options={[
+            { value: 'overview', label: 'Overview' },
+            { value: 'evidence', label: 'Evidence (FieldProof)' },
+          ]}
+        />
+      </div>
+
+      {activeTab === 'evidence' ? (
+        <StaffEvidenceTab job={job} />
+      ) : (
+        <>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatTile label="Start Meter" value={job.start_meter ? `${job.start_meter} h` : '—'} />
         <StatTile label="End Meter" value={job.end_meter ? `${job.end_meter} h` : '—'} />
         <StatTile label="Area Done" value={formatAcres(job.verified_area_acres ?? job.area_done_acres ?? job.area_acres)} />
@@ -231,6 +250,8 @@ export function JobDetailPage() {
           {lightboxUrl && <img src={lightboxUrl} alt="Job photo full size" className="w-full rounded-2xl" />}
         </DialogContent>
       </Dialog>
+        </>
+      )}
     </div>
   );
 }

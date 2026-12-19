@@ -14,6 +14,7 @@ import { BookingQueuePage } from '@/features/bookings/pages/BookingQueuePage';
 import { SchedulerPage } from '@/features/bookings/pages/SchedulerPage';
 import { JobsPage } from '@/features/jobs/pages/JobsPage';
 import { JobDetailPage } from '@/features/jobs/pages/JobDetailPage';
+import { EvidenceReviewPage } from '@/features/fieldproof/EvidenceReviewPage';
 import { FarmersPage } from '@/features/master/pages/FarmersPage';
 import { FarmerDetailPage } from '@/features/master/pages/FarmerDetailPage';
 import { GroupsPage } from '@/features/master/pages/GroupsPage';
@@ -82,6 +83,7 @@ export function AppRoutes() {
             <Route path="/schedule" element={<SchedulerPage />} />
             <Route path="/jobs" element={<JobsPage />} />
             <Route path="/jobs/:id" element={<JobDetailPage />} />
+            <Route path="/evidence/review" element={<EvidenceReviewPage />} />
             <Route path="/farmers" element={<FarmersPage />} />
             <Route path="/farmers/:id" element={<FarmerDetailPage />} />
             <Route path="/groups" element={<GroupsPage />} />

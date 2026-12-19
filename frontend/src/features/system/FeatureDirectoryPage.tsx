@@ -130,6 +130,13 @@ const SECTIONS: Array<{ title: string; subtitle: string; items: FeatureEntry[] }
         icon: <Wrench className="h-5 w-5 text-success" />,
         tag: 'Operations',
       },
+      {
+        title: 'FieldProof Evidence Review',
+        desc: 'Audit critical FieldProof flags, disputed jobs, approve/adjust/reject billing & Merkle anchors',
+        to: '/evidence/review',
+        icon: <ShieldAlert className="h-5 w-5 text-destructive" />,
+        tag: 'FieldProof',
+      },
     ],
   },
   {

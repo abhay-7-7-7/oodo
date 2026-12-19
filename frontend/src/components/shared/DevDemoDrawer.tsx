@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { CalendarCheck, CloudRain, ListPlus, Shuffle, Sparkles, Wrench } from 'lucide-react';
+import { CalendarCheck, CloudRain, ListPlus, ShieldAlert, Shuffle, Sparkles, Wrench } from 'lucide-react';
 import {
   Button,
   DialogDescription,
@@ -20,6 +21,7 @@ import { useUiStore } from '@/lib/stores/uiStore';
  */
 export function DevDemoDrawer() {
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const open = useUiStore((s) => s.devDrawerOpen);
   const setOpen = useUiStore((s) => s.setDevDrawerOpen);
 
@@ -128,6 +130,22 @@ export function DevDemoDrawer() {
       if (!res.dry_run) invalidateAll();
     },
     onError: (err) => toast.error(err instanceof Error ? err.message : 'Allocate next failed'),
+  });
+
+  const tamperMut = useMutation({
+    mutationFn: () =>
+      mutate<{ job_id: string; broken_at_seq?: number }>('/dev/demo/tamper', 'POST', {}),
+    onSuccess: (res) => {
+      toast.error(
+        `Tampered demo job ${res.job_id} at event #${res.broken_at_seq ?? 2} — opening Evidence tab`,
+      );
+      void qc.invalidateQueries({ queryKey: ['fieldproof-stats'] });
+      void qc.invalidateQueries({ queryKey: ['fieldproof-job', res.job_id] });
+      void qc.invalidateQueries({ queryKey: ['jobs'] });
+      setOpen(false);
+      navigate(`/jobs/${res.job_id}?tab=evidence`);
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : 'Tamper simulation failed'),
   });
 
   if (!clientEnabled || !healthQ.data?.demo_tools) return null;
@@ -244,6 +262,22 @@ export function DevDemoDrawer() {
               Confirm
             </Button>
           </div>
+        </div>
+
+        <div className="rounded-2xl border border-destructive/40 bg-destructive/8 p-3.5 space-y-2">
+          <Button
+            variant="destructive"
+            size="sm"
+            className="w-full justify-start gap-2"
+            disabled={tamperMut.isPending}
+            onClick={() => tamperMut.mutate()}
+          >
+            <ShieldAlert className="h-4 w-4" />
+            Tamper with evidence (demo)
+          </Button>
+          <p className="text-[11px] text-muted-foreground">
+            Creates a throwaway demo job with 4 events and edits event #2 with the trigger temporarily disabled so verify-chain highlights the break.
+          </p>
         </div>
       </SheetContent>
     </Sheet>
