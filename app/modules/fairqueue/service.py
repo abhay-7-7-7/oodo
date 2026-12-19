@@ -155,6 +155,7 @@ def _build_entries_and_meta(
     strategies: Strategies,
     params: FairQueueParams,
     service_id: UUID | None = None,
+    exclude_booking_ids: set[UUID] | None = None,
     now: datetime,
 ) -> tuple[list[BookingInputs], dict[str, dict[str, Any]]]:
     stmt = (
@@ -169,6 +170,8 @@ def _build_entries_and_meta(
     )
     if service_id is not None:
         stmt = stmt.where(Booking.service_id == service_id)
+    if exclude_booking_ids:
+        stmt = stmt.where(Booking.id.not_in(exclude_booking_ids))
 
     rows = db.execute(stmt).all()
     if not rows:
@@ -192,12 +195,15 @@ def _build_entries_and_meta(
     )
 
     # 2. Pending group counts per (group_id, service_id) across ALL pending bookings
+    gc_stmt = select(Booking.group_id, Booking.service_id, func.count(Booking.id)).where(
+        Booking.status == "requested", Booking.group_id.is_not(None)
+    )
+    if exclude_booking_ids:
+        gc_stmt = gc_stmt.where(Booking.id.not_in(exclude_booking_ids))
     group_counts: dict[tuple[UUID, UUID], int] = {
         (gid, sid): int(cnt)
         for gid, sid, cnt in db.execute(
-            select(Booking.group_id, Booking.service_id, func.count(Booking.id))
-            .where(Booking.status == "requested", Booking.group_id.is_not(None))
-            .group_by(Booking.group_id, Booking.service_id)
+            gc_stmt.group_by(Booking.group_id, Booking.service_id)
         ).all()
     }
 
@@ -331,6 +337,7 @@ def rank_pending_bookings(
     *,
     strategies: Strategies,
     service_id: UUID | None = None,
+    exclude_booking_ids: set[UUID] | None = None,
     weights_override: FairQueueWeights | None = None,
     params_override: FairQueueParams | None = None,
     now: datetime | None = None,
@@ -342,7 +349,12 @@ def rank_pending_bookings(
     params = params_override or FairQueueParams.from_dict(cfg.params, fixed_provider=fixed_provider)
 
     inputs, _meta = _build_entries_and_meta(
-        db, strategies=strategies, params=params, service_id=service_id, now=ref_now
+        db,
+        strategies=strategies,
+        params=params,
+        service_id=service_id,
+        exclude_booking_ids=exclude_booking_ids,
+        now=ref_now,
     )
     overrides = _load_active_overrides(db, ref_now)
     ranked = rank_queue(inputs, params, weights, ref_now, overrides=overrides)

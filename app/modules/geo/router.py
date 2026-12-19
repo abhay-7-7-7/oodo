@@ -1,14 +1,16 @@
 import datetime as dt
+from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, Response, status
+from fastapi import APIRouter, Depends, Header, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import ADMIN_ROLES, STAFF_ROLES, get_strategies, require_roles
 from app.core.strategies import Strategies
 from app.modules.auth.models import User, UserRole
-from app.modules.geo import service
+from app.modules.geo import demo_helpers, service
+from app.modules.geo.graph import get_matrix_cache
 from app.modules.geo.schemas import (
     BookingBurstRequest,
     BookingBurstResponse,
@@ -39,22 +41,62 @@ from app.modules.master.schemas import VillageOut
 router = APIRouter(prefix="/geo", tags=["GeoRoute"])
 demo_router = APIRouter(prefix="/dev/demo", tags=["Demo Tools"])
 
+_GEO_STATIC_CACHE: dict[tuple[str, int, str], tuple[str, Any]] = {}
+
+
+def _cached_geo_response(
+    *,
+    key: tuple[str, int, str],
+    builder: Any,
+    if_none_match: str | None,
+    response: Response,
+) -> Any:
+    etag = f'W/"geo-{key[0]}-v{key[1]}-{key[2]}"'
+    response.headers["ETag"] = etag
+    response.headers["Cache-Control"] = "private, max-age=30"
+    if if_none_match and etag in if_none_match:
+        return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers={"ETag": etag})
+    cached = _GEO_STATIC_CACHE.get(key)
+    if cached is not None:
+        return cached[1]
+    val = builder()
+    if len(_GEO_STATIC_CACHE) > 64:
+        _GEO_STATIC_CACHE.clear()
+    _GEO_STATIC_CACHE[key] = (etag, val)
+    return val
+
 
 @router.get("/meta", response_model=GeoMetaResponse)
 def geo_meta(
+    response: Response,
+    if_none_match: str | None = Header(default=None),
     _user: User = Depends(require_roles(*STAFF_ROLES)),
     db: Session = Depends(get_db),
-) -> GeoMetaResponse:
-    return service.get_geo_meta(db)
+) -> GeoMetaResponse | Response:
+    ver = get_matrix_cache().get_snapshot(db).version
+    return _cached_geo_response(
+        key=("meta", ver, "default"),
+        builder=lambda: service.get_geo_meta(db),
+        if_none_match=if_none_match,
+        response=response,
+    )
 
 
 @router.get("/matrix-table", response_model=MatrixTableResponse)
 def geo_matrix_table(
+    response: Response,
     machine_type: str = Query(default="tractor"),
+    if_none_match: str | None = Header(default=None),
     _user: User = Depends(require_roles(*STAFF_ROLES)),
     db: Session = Depends(get_db),
-) -> MatrixTableResponse:
-    return service.get_matrix_table(db, machine_type=machine_type)
+) -> MatrixTableResponse | Response:
+    ver = get_matrix_cache().get_snapshot(db).version
+    return _cached_geo_response(
+        key=("matrix_table", ver, machine_type),
+        builder=lambda: service.get_matrix_table(db, machine_type=machine_type),
+        if_none_match=if_none_match,
+        response=response,
+    )
 
 
 @router.get("/villages", response_model=GeoFeatureCollection)
@@ -104,10 +146,18 @@ def delete_road_admin(
 
 @router.get("/roads", response_model=GeoFeatureCollection)
 def geo_roads(
+    response: Response,
+    if_none_match: str | None = Header(default=None),
     _user: User = Depends(require_roles(*STAFF_ROLES)),
     db: Session = Depends(get_db),
-) -> GeoFeatureCollection:
-    return service.get_roads_geojson(db)
+) -> GeoFeatureCollection | Response:
+    ver = get_matrix_cache().get_snapshot(db).version
+    return _cached_geo_response(
+        key=("roads", ver, "default"),
+        builder=lambda: service.get_roads_geojson(db),
+        if_none_match=if_none_match,
+        response=response,
+    )
 
 
 @router.get("/route", response_model=RouteResponse)
@@ -123,11 +173,19 @@ def geo_route(
 
 @router.get("/travel-matrix", response_model=TravelMatrixResponse)
 def geo_travel_matrix(
+    response: Response,
     machine_type: str = Query(default="tractor"),
+    if_none_match: str | None = Header(default=None),
     _user: User = Depends(require_roles(*STAFF_ROLES)),
     db: Session = Depends(get_db),
-) -> TravelMatrixResponse:
-    return service.get_travel_matrix(db, machine_type=machine_type)
+) -> TravelMatrixResponse | Response:
+    ver = get_matrix_cache().get_snapshot(db).version
+    return _cached_geo_response(
+        key=("travel_matrix", ver, machine_type),
+        builder=lambda: service.get_travel_matrix(db, machine_type=machine_type),
+        if_none_match=if_none_match,
+        response=response,
+    )
 
 
 @router.get("/bookings", response_model=GeoFeatureCollection)
@@ -184,6 +242,26 @@ def dev_demo_booking_burst(
     db: Session = Depends(get_db),
 ) -> BookingBurstResponse:
     return service.demo_booking_burst(db, payload, actor, strategies)
+
+
+@demo_router.post("/fast-forward-job", response_model=demo_helpers.FastForwardJobResponse)
+def dev_demo_fast_forward_job(
+    payload: demo_helpers.FastForwardJobRequest,
+    actor: User = Depends(require_roles(UserRole.OWNER)),
+    strategies: Strategies = Depends(get_strategies),
+    db: Session = Depends(get_db),
+) -> demo_helpers.FastForwardJobResponse:
+    return demo_helpers.fast_forward_job(db, payload, actor, strategies)
+
+
+@demo_router.post("/reset-showcase")
+def dev_demo_reset_showcase(
+    payload: demo_helpers.ResetShowcaseRequest,
+    _actor: User = Depends(require_roles(UserRole.OWNER)),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    _GEO_STATIC_CACHE.clear()
+    return demo_helpers.reset_showcase(db, payload)
 
 
 @router.get("/day-plan", response_model=DayPlanResponse)

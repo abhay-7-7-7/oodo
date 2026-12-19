@@ -1251,6 +1251,7 @@ def compute_village_demand(
     window_end: date,
     adoption_rate: float,
     daily_profile: list[float],
+    exclude_booking_ids: set[UUID] | None = None,
 ) -> Any:
     fields = list(
         db.scalars(
@@ -1283,15 +1284,14 @@ def compute_village_demand(
         )
         served_acres = float(served_sum or 0)
 
-        open_bks = list(
-            db.scalars(
-                select(Booking).where(
-                    Booking.field_id.in_(field_ids),
-                    Booking.service_id == rule.service_id,
-                    Booking.status.in_(["requested", "scheduled", "in_progress"]),
-                )
-            ).all()
+        open_stmt = select(Booking).where(
+            Booking.field_id.in_(field_ids),
+            Booking.service_id == rule.service_id,
+            Booking.status.in_(["requested", "scheduled", "in_progress"]),
         )
+        if exclude_booking_ids:
+            open_stmt = open_stmt.where(Booking.id.not_in(exclude_booking_ids))
+        open_bks = list(db.scalars(open_stmt).all())
         booked_acres = sum(float(b.area_acres) for b in open_bks)
         for b in open_bks:
             known_by_day[b.requested_date] = known_by_day.get(b.requested_date, 0.0) + float(
@@ -1578,6 +1578,7 @@ def preview_plan(
     payload: PlanPreviewRequest,
     *,
     strategies: Strategies,
+    exclude_booking_ids: set[UUID] | None = None,
 ) -> PlanPreviewResponse:
     smap = get_settings_map(db)
     run, _ = _active_sim_and_scenario(db)
@@ -1636,6 +1637,7 @@ def preview_plan(
             window_end=tr.window_end,
             adoption_rate=adopt,
             daily_profile=prof,
+            exclude_booking_ids=exclude_booking_ids,
         )
         per_trigger_demand.append(
             {

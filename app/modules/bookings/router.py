@@ -17,11 +17,13 @@ from app.core.deps import (
 from app.core.strategies import Strategies
 from app.core.types import PaginatedResponse
 from app.modules.auth.models import User
+from app.modules.bookings import impact as impact_service
 from app.modules.bookings import service
 from app.modules.bookings.schemas import (
     AvailabilityResponse,
     BookingCancelRequest,
     BookingCreate,
+    BookingImpactResponse,
     BookingOut,
     BookingScheduleRequest,
     BookingScheduleResponse,
@@ -133,6 +135,16 @@ def get_booking(
     db: Session = Depends(get_db),
 ) -> BookingOut:
     return BookingOut.model_validate(service.get_booking(db, current_user, booking_id))
+
+
+@router.get("/bookings/{booking_id}/impact", response_model=BookingImpactResponse)
+def get_booking_impact(
+    booking_id: UUID,
+    _user: User = Depends(require_roles(*STAFF_ROLES)),
+    strategies: Strategies = Depends(get_strategies),
+    db: Session = Depends(get_db),
+) -> BookingImpactResponse:
+    return impact_service.get_booking_impact(db, booking_id, strategies)
 
 
 @router.patch("/bookings/{booking_id}", response_model=BookingOut)

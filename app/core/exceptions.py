@@ -1,9 +1,12 @@
+import logging
 from typing import Any
 
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+logger = logging.getLogger("dharti.errors")
 
 
 class AppError(Exception):
@@ -111,3 +114,16 @@ def register_exception_handlers(app: FastAPI) -> None:
         }
         code = code_map.get(exc.status_code, "HTTP_ERROR")
         return error_response(exc.status_code, code, str(exc.detail), None)
+
+    @app.exception_handler(Exception)
+    async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+        req_id = getattr(request.state, "request_id", None)
+        logger.exception(
+            "Unhandled error request_id=%s path=%s", req_id, request.url.path, exc_info=exc
+        )
+        return error_response(
+            status.HTTP_500_INTERNAL_SERVER_ERROR,
+            "INTERNAL_ERROR",
+            "Internal server error",
+            {"request_id": req_id} if req_id else None,
+        )

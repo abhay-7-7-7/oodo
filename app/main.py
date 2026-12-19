@@ -1,13 +1,17 @@
 import logging
+import time
 from pathlib import Path
+from typing import Any
+from uuid import uuid4
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
+from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.core.database import engine
+from app.core.database import get_db
 from app.core.exceptions import register_exception_handlers
 from app.modules.activity.router import router as activity_router
 from app.modules.agripulse.router import router as agripulse_router
@@ -54,6 +58,26 @@ def create_app() -> FastAPI:
 
     register_exception_handlers(app)
 
+    req_logger = logging.getLogger("dharti.http")
+
+    @app.middleware("http")
+    async def request_id_logging_middleware(request: Request, call_next: Any) -> Any:
+        req_id = request.headers.get("X-Request-ID") or uuid4().hex[:12]
+        request.state.request_id = req_id
+        t0 = time.perf_counter()
+        response = await call_next(request)
+        elapsed_ms = (time.perf_counter() - t0) * 1000.0
+        response.headers["X-Request-ID"] = req_id
+        req_logger.info(
+            "request_id=%s method=%s path=%s status=%s duration_ms=%.2f",
+            req_id,
+            request.method,
+            request.url.path,
+            response.status_code,
+            elapsed_ms,
+        )
+        return response
+
     media_path = Path(settings.media_root)
     media_path.mkdir(parents=True, exist_ok=True)
     app.mount(settings.media_url_prefix, StaticFiles(directory=str(media_path)), name="media")
@@ -79,10 +103,40 @@ def create_app() -> FastAPI:
     app.include_router(activity_router, prefix=prefix)
 
     @app.get(f"{prefix}/health", tags=["Health"])
-    def health() -> dict[str, str | bool]:
-        with engine.connect() as conn:
-            conn.execute(text("SELECT 1"))
-        return {"status": "ok", "database": "ok", "demo_tools": bool(settings.demo_tools)}
+    def health(db: Session = Depends(get_db)) -> dict[str, Any]:
+        t0 = time.perf_counter()
+        db.execute(text("SELECT 1"))
+        db_latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+
+        alembic_head: str | None = None
+        try:
+            alembic_head = db.execute(
+                text("SELECT version_num FROM alembic_version LIMIT 1")
+            ).scalar()
+        except Exception:
+            alembic_head = None
+
+        showcase_version: str | None = None
+        seeded_at: str | None = None
+        try:
+            from app.modules.agripulse.models import AgriPulseSetting
+
+            sv = db.get(AgriPulseSetting, "showcase_version")
+            sa = db.get(AgriPulseSetting, "showcase_seeded_at")
+            showcase_version = str(sv.value) if sv and sv.value is not None else None
+            seeded_at = str(sa.value) if sa and sa.value is not None else None
+        except Exception:
+            pass
+
+        return {
+            "status": "ok",
+            "database": "ok",
+            "db_latency_ms": db_latency_ms,
+            "alembic_head": alembic_head,
+            "showcase_version": showcase_version,
+            "seeded_at": seeded_at,
+            "demo_tools": bool(settings.demo_tools),
+        }
 
     return app
 
