@@ -21,6 +21,7 @@ import { calculateLateDays, formatDateIST, minutesBetween, shiftDateString, toda
 import { normalizePhoneE164 } from '@/lib/format';
 import { computeDayPlan, computeRoute, computeTravelMatrix, travelMinutesBetween } from './geoGraph';
 import { createSeedDb, DEPOT_COORDS, DEPOT_ID, DEPOT_NAME, type MockDb } from './seedData';
+import { createAgriPulseHandlers } from './agripulseHandlers';
 import { createFieldProofHandlers } from './fieldproofHandlers';
 import { snapshotHandlers } from './snapshotHandlers';
 
@@ -461,6 +462,7 @@ function buildDuesByVillage(): VillageDuesRow[] {
 
 export const handlers = [
   ...createFieldProofHandlers(db),
+  ...createAgriPulseHandlers(db),
   ...snapshotHandlers,
   // Health
   http.get(api('/health'), () => HttpResponse.json({ status: 'ok', database: 'ok' })),

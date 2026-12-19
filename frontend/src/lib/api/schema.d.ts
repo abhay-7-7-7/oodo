@@ -1428,6 +1428,503 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/agripulse/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Overview */
+        get: operations["get_overview_api_v1_agripulse_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/rainfall": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Rainfall */
+        get: operations["get_rainfall_api_v1_agripulse_rainfall_get"];
+        put?: never;
+        /** Log Manual Rainfall */
+        post: operations["log_manual_rainfall_api_v1_agripulse_rainfall_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/rainfall/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sync Rainfall */
+        post: operations["sync_rainfall_api_v1_agripulse_rainfall_sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/scenarios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Scenarios */
+        get: operations["list_scenarios_api_v1_agripulse_scenarios_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/simulation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Simulation */
+        get: operations["get_simulation_api_v1_agripulse_simulation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/simulation/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Simulation */
+        post: operations["start_simulation_api_v1_agripulse_simulation_start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/simulation/advance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Advance Simulation */
+        post: operations["advance_simulation_api_v1_agripulse_simulation_advance_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/simulation/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reset Simulation */
+        post: operations["reset_simulation_api_v1_agripulse_simulation_reset_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/simulation/generate-demand": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate Simulation Demand */
+        post: operations["generate_simulation_demand_api_v1_agripulse_simulation_generate_demand_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/evaluate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Evaluate Rules */
+        post: operations["evaluate_rules_api_v1_agripulse_evaluate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/triggers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Triggers */
+        get: operations["list_triggers_api_v1_agripulse_triggers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/triggers/{trigger_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Trigger */
+        get: operations["get_trigger_api_v1_agripulse_triggers__trigger_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/demand": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Demand Estimate */
+        get: operations["get_demand_estimate_api_v1_agripulse_demand_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/capacity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Capacity */
+        get: operations["get_capacity_api_v1_agripulse_capacity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/plans/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Plan */
+        post: operations["preview_plan_api_v1_agripulse_plans_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Plans */
+        get: operations["list_plans_api_v1_agripulse_plans_get"];
+        put?: never;
+        /** Create Plan */
+        post: operations["create_plan_api_v1_agripulse_plans_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/plans/{plan_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Plan */
+        get: operations["get_plan_api_v1_agripulse_plans__plan_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/plans/{plan_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Plan */
+        post: operations["approve_plan_api_v1_agripulse_plans__plan_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/plans/{plan_id}/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Discard Plan */
+        post: operations["discard_plan_api_v1_agripulse_plans__plan_id__discard_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/plans/{plan_id}/recommendations/{rec_id}/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply Recommendation */
+        post: operations["apply_recommendation_api_v1_agripulse_plans__plan_id__recommendations__rec_id__apply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/plans/{plan_id}/recommendations/{rec_id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dismiss Recommendation */
+        post: operations["dismiss_recommendation_api_v1_agripulse_plans__plan_id__recommendations__rec_id__dismiss_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/plans/{plan_id}/apply-allocations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply Allocations */
+        post: operations["apply_allocations_api_v1_agripulse_plans__plan_id__apply_allocations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/triggers/{trigger_id}/notify-farmers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Notify Farmers */
+        post: operations["notify_farmers_api_v1_agripulse_triggers__trigger_id__notify_farmers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/maintenance/outlook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Maintenance Outlook */
+        get: operations["maintenance_outlook_api_v1_agripulse_maintenance_outlook_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/maintenance/machines/{machine_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Machine Maintenance Outlook */
+        get: operations["machine_maintenance_outlook_api_v1_agripulse_maintenance_machines__machine_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/my-alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Farmer My Alerts */
+        get: operations["farmer_my_alerts_api_v1_agripulse_my_alerts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Rules */
+        get: operations["list_rules_api_v1_agripulse_rules_get"];
+        put?: never;
+        /** Create Rule */
+        post: operations["create_rule_api_v1_agripulse_rules_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/rules/{rule_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Rule */
+        put: operations["update_rule_api_v1_agripulse_rules__rule_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agripulse/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Settings */
+        get: operations["list_settings_api_v1_agripulse_settings_get"];
+        /** Update Settings */
+        put: operations["update_settings_api_v1_agripulse_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/jobs": {
         parameters: {
             query?: never;
@@ -2377,6 +2874,55 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** AgriPulseOverviewResponse */
+        AgriPulseOverviewResponse: {
+            /** Data Source */
+            data_source: string;
+            /** Provider */
+            provider: string;
+            /** Attribution */
+            attribution?: string | null;
+            simulation: components["schemas"]["SimulationStatusOut"];
+            /**
+             * Season Start
+             * Format: date
+             */
+            season_start: string;
+            /** Villages */
+            villages: components["schemas"]["OverviewVillageItem"][];
+            /** Open Triggers */
+            open_triggers: number;
+            /** Last Evaluated At */
+            last_evaluated_at?: string | null;
+            /**
+             * Stale
+             * @default false
+             */
+            stale: boolean;
+        };
+        /** AgriPulseSettingItem */
+        AgriPulseSettingItem: {
+            /** Key */
+            key: string;
+            /** Value */
+            value: unknown;
+            /** Is Assumption */
+            is_assumption: boolean;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** AgriPulseSettingsUpdate */
+        AgriPulseSettingsUpdate: {
+            /** Values */
+            values: {
+                [key: string]: unknown;
+            };
+            /** Note */
+            note?: string | null;
+        };
         /** AllocateNextItemResult */
         AllocateNextItemResult: {
             /**
@@ -2549,6 +3095,28 @@ export interface components {
             valid: boolean;
             /** Leaf Count */
             leaf_count: number;
+        };
+        /** ApplyAllocationsRequest */
+        ApplyAllocationsRequest: {
+            /** Max */
+            max?: number | null;
+        };
+        /** ApplyAllocationsResponse */
+        ApplyAllocationsResponse: {
+            /** Plan Id */
+            plan_id: number;
+            /** Status */
+            status: string;
+            /** Scheduled Count */
+            scheduled_count: number;
+            /** Skipped Count */
+            skipped_count: number;
+            /** Already Scheduled Count */
+            already_scheduled_count: number;
+            /** Outcomes */
+            outcomes: {
+                [key: string]: unknown;
+            }[];
         };
         /** AuditLogOut */
         AuditLogOut: {
@@ -2818,6 +3386,8 @@ export interface components {
             explanation?: string | null;
             /** Explanation Hi */
             explanation_hi?: string | null;
+            /** Urgency Source */
+            urgency_source?: string | null;
         };
         /** BookingScheduleRequest */
         BookingScheduleRequest: {
@@ -2979,6 +3549,26 @@ export interface components {
             /** Is Preview */
             is_preview: boolean;
         };
+        /** CapacityResponse */
+        CapacityResponse: {
+            /**
+             * Service Id
+             * Format: uuid
+             */
+            service_id: string;
+            /**
+             * From Date
+             * Format: date
+             */
+            from_date: string;
+            /**
+             * To Date
+             * Format: date
+             */
+            to_date: string;
+            /** Days */
+            days: components["schemas"]["DailyCapacityOut"][];
+        };
         /** ChainVerifyOut */
         ChainVerifyOut: {
             /** Valid */
@@ -3047,6 +3637,59 @@ export interface components {
             /** Bound Hash */
             bound_hash?: string | null;
         };
+        /** DailyCapacityOut */
+        DailyCapacityOut: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * Service Id
+             * Format: uuid
+             */
+            service_id: string;
+            /** Service Name */
+            service_name: string;
+            /** Units */
+            units: number;
+            /** Bottleneck Pool */
+            bottleneck_pool?: string | null;
+            /** Pool Sizes */
+            pool_sizes: {
+                [key: string]: number;
+            };
+            /** Effective Minutes */
+            effective_minutes: number;
+            /** Avg Job Minutes */
+            avg_job_minutes: number;
+            /** Travel Overhead Minutes */
+            travel_overhead_minutes: number;
+            /** Efficiency */
+            efficiency: number;
+            /** Capacity Acres Day */
+            capacity_acres_day: number;
+            /** Committed Acres */
+            committed_acres: number;
+            /** Remaining Capacity Acres */
+            remaining_capacity_acres: number;
+        };
+        /** DailyDemandOut */
+        DailyDemandOut: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Day Offset */
+            day_offset: number;
+            /** Known Acres */
+            known_acres: number;
+            /** Expected Additional Acres */
+            expected_additional_acres: number;
+            /** Total Demand Acres */
+            total_demand_acres: number;
+        };
         /** DailyTasksResult */
         DailyTasksResult: {
             /** Day Before Job Reminders */
@@ -3057,6 +3700,11 @@ export interface components {
             overdue_tool_alerts: number;
             /** Service Due Alerts */
             service_due_alerts: number;
+            /**
+             * Agripulse Triggers Created
+             * @default 0
+             */
+            agripulse_triggers_created: number;
         };
         /** DashboardSummaryResponse */
         DashboardSummaryResponse: {
@@ -3175,6 +3823,36 @@ export interface components {
              */
             end: string;
         };
+        /** DemandEstimateResponse */
+        DemandEstimateResponse: {
+            /** Trigger Id */
+            trigger_id?: number | null;
+            /** Rule Id */
+            rule_id: number;
+            /**
+             * Service Id
+             * Format: uuid
+             */
+            service_id: string;
+            /**
+             * Window Start
+             * Format: date
+             */
+            window_start: string;
+            /**
+             * Window End
+             * Format: date
+             */
+            window_end: string;
+            /** Assumptions */
+            assumptions: {
+                [key: string]: unknown;
+            };
+            /** Total Expected Acres */
+            total_expected_acres: number;
+            /** Villages */
+            villages: components["schemas"]["VillageDemandOut"][];
+        };
         /** DueGroupItem */
         DueGroupItem: {
             /**
@@ -3188,6 +3866,29 @@ export interface components {
             invoice_count: number;
             /** Total Balance */
             total_balance: string;
+        };
+        /** EvaluateResponse */
+        EvaluateResponse: {
+            /**
+             * Evaluated On
+             * Format: date
+             */
+            evaluated_on: string;
+            /** Data Source */
+            data_source: string;
+            /** Sim Run Id */
+            sim_run_id: number;
+            /** New Triggers Count */
+            new_triggers_count: number;
+            /** Triggers */
+            triggers: components["schemas"]["TriggerOut"][];
+            /**
+             * Stale
+             * @default false
+             */
+            stale: boolean;
+            /** Travel Multiplier Updated */
+            travel_multiplier_updated?: number | null;
         };
         /** EvidenceUploadOut */
         EvidenceUploadOut: {
@@ -3299,6 +4000,8 @@ export interface components {
             weight: number;
             /** Contribution */
             contribution: number;
+            /** Source */
+            source?: string | null;
         };
         /** FairQueueCompareResponse */
         FairQueueCompareResponse: {
@@ -3455,6 +4158,11 @@ export interface components {
             explanation: string;
             /** Explanation Hi */
             explanation_hi: string;
+            /**
+             * Urgency Source
+             * @default crop_window
+             */
+            urgency_source: string;
         };
         /** FairQueueExplainResponse */
         FairQueueExplainResponse: {
@@ -3536,6 +4244,52 @@ export interface components {
             };
             /** Items */
             items: components["schemas"]["SimulateEntryOut"][];
+        };
+        /** FarmerAlertItem */
+        FarmerAlertItem: {
+            /** Trigger Id */
+            trigger_id: number;
+            /** Kind */
+            kind: string;
+            /**
+             * Village Id
+             * Format: uuid
+             */
+            village_id: string;
+            /** Village Name */
+            village_name: string;
+            /** Crop */
+            crop: string;
+            /**
+             * Service Id
+             * Format: uuid
+             */
+            service_id: string;
+            /** Service Name */
+            service_name: string;
+            /**
+             * Window Start
+             * Format: date
+             */
+            window_start: string;
+            /**
+             * Window End
+             * Format: date
+             */
+            window_end: string;
+            /** Cumulative Mm */
+            cumulative_mm: string;
+            /** Threshold Mm */
+            threshold_mm: string;
+            /** Data Source */
+            data_source: string;
+            /** Message Hi */
+            message_hi: string;
+            /**
+             * Cta
+             * @default book_now
+             */
+            cta: string;
         };
         /** FarmerCreate */
         FarmerCreate: {
@@ -3791,6 +4545,11 @@ export interface components {
             explanation: string;
             /** Explanation Hi */
             explanation_hi: string;
+            /**
+             * Urgency Source
+             * @default crop_window
+             */
+            urgency_source: string;
             flags: components["schemas"]["FairQueueFlagsOut"];
         };
         /** FarmerUpdate */
@@ -5002,6 +5761,82 @@ export interface components {
             /** Location Note */
             location_note?: string | null;
         };
+        /** MaintenanceMachineOutlookOut */
+        MaintenanceMachineOutlookOut: {
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Code */
+            code: string;
+            /** Type */
+            type: string;
+            /** Status */
+            status: string;
+            /** Engine Hours */
+            engine_hours: string;
+            /** Last Service At Hours */
+            last_service_at_hours: string;
+            /** Service Interval Hours */
+            service_interval_hours: string;
+            /** Hours Remaining */
+            hours_remaining: number;
+            /** Projected Daily Hours */
+            projected_daily_hours: number;
+            /** Projected Crossing Date */
+            projected_crossing_date?: string | null;
+            /** Breakdowns 90D */
+            breakdowns_90d: number;
+            /** Mtbf Hours */
+            mtbf_hours?: number | null;
+            /** Insufficient Data */
+            insufficient_data: boolean;
+            /** Risk Level */
+            risk_level: string;
+            /** Rationale */
+            rationale: string;
+            /**
+             * Confidence
+             * @default rule_based
+             */
+            confidence: string;
+        };
+        /** MaintenanceOutlookResponse */
+        MaintenanceOutlookResponse: {
+            /**
+             * Window Start
+             * Format: date
+             */
+            window_start: string;
+            /**
+             * Window End
+             * Format: date
+             */
+            window_end: string;
+            /**
+             * Confidence
+             * @default rule_based
+             */
+            confidence: string;
+            /** Machines */
+            machines: components["schemas"]["MaintenanceMachineOutlookOut"][];
+        };
+        /** ManualRainfallCreate */
+        ManualRainfallCreate: {
+            /**
+             * Village Id
+             * Format: uuid
+             */
+            village_id: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Mm */
+            mm: number | string;
+        };
         /** MatrixTableResponse */
         MatrixTableResponse: {
             /** Version */
@@ -5110,6 +5945,35 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** NotifyFarmersRequest */
+        NotifyFarmersRequest: {
+            /**
+             * Dry Run
+             * @default true
+             */
+            dry_run: boolean;
+            /** Village Ids */
+            village_ids?: string[] | null;
+            /** Max Per Village */
+            max_per_village?: number | null;
+        };
+        /** NotifyFarmersResponse */
+        NotifyFarmersResponse: {
+            /** Trigger Id */
+            trigger_id: number;
+            /** Dry Run */
+            dry_run: boolean;
+            /** Total Recipients */
+            total_recipients: number;
+            /** Skipped Cooldown */
+            skipped_cooldown: number;
+            /** By Village */
+            by_village: {
+                [key: string]: number;
+            };
+            /** Sample Messages */
+            sample_messages: string[];
         };
         /** OTPRequest */
         OTPRequest: {
@@ -5405,6 +6269,33 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** OverviewVillageItem */
+        OverviewVillageItem: {
+            /**
+             * Village Id
+             * Format: uuid
+             */
+            village_id: string;
+            /** Name */
+            name: string;
+            /** Today Mm */
+            today_mm: string;
+            /** Cumulative Mm */
+            cumulative_mm: string;
+            /** Threshold Mm */
+            threshold_mm?: string | null;
+            /** Pct */
+            pct: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "dry" | "building" | "warning" | "crossed";
+            /** Expected Cross Date */
+            expected_cross_date?: string | null;
+            /** Trigger Id */
+            trigger_id?: number | null;
+        };
         /** PaginatedResponse[AuditLogOut] */
         PaginatedResponse_AuditLogOut_: {
             /** Items */
@@ -5510,6 +6401,13 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** PaginatedResponse[PlanOut] */
+        PaginatedResponse_PlanOut_: {
+            /** Items */
+            items: components["schemas"]["PlanOut"][];
+            /** Total */
+            total: number;
+        };
         /** PaginatedResponse[ReviewQueueItem] */
         PaginatedResponse_ReviewQueueItem_: {
             /** Items */
@@ -5556,6 +6454,13 @@ export interface components {
         PaginatedResponse_ToolRentalOut_: {
             /** Items */
             items: components["schemas"]["ToolRentalOut"][];
+            /** Total */
+            total: number;
+        };
+        /** PaginatedResponse[TriggerOut] */
+        PaginatedResponse_TriggerOut_: {
+            /** Items */
+            items: components["schemas"]["TriggerOut"][];
             /** Total */
             total: number;
         };
@@ -5633,6 +6538,156 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** PlanOut */
+        PlanOut: {
+            /** Id */
+            id: number;
+            /** Trigger Ids */
+            trigger_ids: number[];
+            /**
+             * Window Start
+             * Format: date
+             */
+            window_start: string;
+            /**
+             * Window End
+             * Format: date
+             */
+            window_end: string;
+            /** Status */
+            status: string;
+            /** Created By */
+            created_by?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Inputs */
+            inputs: {
+                [key: string]: unknown;
+            };
+            /** Demand */
+            demand: {
+                [key: string]: unknown;
+            };
+            /** Capacity */
+            capacity: {
+                [key: string]: unknown;
+            };
+            /** Shortages */
+            shortages: {
+                [key: string]: unknown;
+            }[];
+            /** Bottlenecks */
+            bottlenecks: {
+                [key: string]: unknown;
+            };
+            /** Recommendations */
+            recommendations: {
+                [key: string]: unknown;
+            }[];
+            /** Proposed Allocations */
+            proposed_allocations: {
+                [key: string]: unknown;
+            }[];
+            /** Applied Summary */
+            applied_summary?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** PlanOverrides */
+        PlanOverrides: {
+            /** Adoption Rate */
+            adoption_rate?: number | null;
+            /** Daily Profile */
+            daily_profile?: number[] | null;
+            /** Utilisation Factor */
+            utilisation_factor?: number | null;
+            /** Shift Hours */
+            shift_hours?: number | null;
+        };
+        /** PlanPreviewRequest */
+        PlanPreviewRequest: {
+            /** Trigger Ids */
+            trigger_ids?: number[] | null;
+            /** Window Start */
+            window_start?: string | null;
+            /** Window End */
+            window_end?: string | null;
+            overrides?: components["schemas"]["PlanOverrides"] | null;
+        };
+        /** PlanPreviewResponse */
+        PlanPreviewResponse: {
+            /** Trigger Ids */
+            trigger_ids: number[];
+            /**
+             * Window Start
+             * Format: date
+             */
+            window_start: string;
+            /**
+             * Window End
+             * Format: date
+             */
+            window_end: string;
+            /** Data Source */
+            data_source: string;
+            /** Inputs */
+            inputs: {
+                [key: string]: unknown;
+            };
+            /** Demand */
+            demand: {
+                [key: string]: unknown;
+            };
+            /** Capacity */
+            capacity: {
+                [key: string]: unknown;
+            };
+            /** Shortages */
+            shortages: {
+                [key: string]: unknown;
+            }[];
+            /** Bottlenecks */
+            bottlenecks: {
+                [key: string]: unknown;
+            };
+            /** Recommendations */
+            recommendations: components["schemas"]["PlanRecommendationOut"][];
+            /** Proposed Allocations */
+            proposed_allocations: {
+                [key: string]: unknown;
+            }[];
+        };
+        /** PlanRecommendationOut */
+        PlanRecommendationOut: {
+            /** Id */
+            id: string;
+            /** Type */
+            type: string;
+            /** Title */
+            title: string;
+            /** Rationale */
+            rationale: string;
+            /** Impact */
+            impact: string;
+            /** Params */
+            params?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Status
+             * @default proposed
+             */
+            status: string;
+            /** Acted By */
+            acted_by?: string | null;
+            /** Acted At */
+            acted_at?: string | null;
+            /** Dismiss Reason */
+            dismiss_reason?: string | null;
+        };
         /** PublicQueueItem */
         PublicQueueItem: {
             /** Short Code */
@@ -5681,6 +6736,85 @@ export interface components {
             /** Data */
             data: unknown;
         };
+        /** RainfallForecastOut */
+        RainfallForecastOut: {
+            /** Id */
+            id: number;
+            /**
+             * Village Id
+             * Format: uuid
+             */
+            village_id: string;
+            /**
+             * Forecast Date
+             * Format: date
+             */
+            forecast_date: string;
+            /** Mm */
+            mm: string;
+            /**
+             * Issued At
+             * Format: date-time
+             */
+            issued_at: string;
+            /** Source */
+            source: string;
+            /** Sim Run Id */
+            sim_run_id: number;
+        };
+        /** RainfallObsOut */
+        RainfallObsOut: {
+            /** Id */
+            id: number;
+            /**
+             * Village Id
+             * Format: uuid
+             */
+            village_id: string;
+            /**
+             * Obs Date
+             * Format: date
+             */
+            obs_date: string;
+            /** Mm */
+            mm: string;
+            /** Source */
+            source: string;
+            /** Sim Run Id */
+            sim_run_id: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** RainfallSeriesResponse */
+        RainfallSeriesResponse: {
+            /** Data Source */
+            data_source: string;
+            /** Attribution */
+            attribution?: string | null;
+            /**
+             * Stale
+             * @default false
+             */
+            stale: boolean;
+            /** Observations */
+            observations: components["schemas"]["RainfallObsOut"][];
+            /** Forecasts */
+            forecasts: components["schemas"]["RainfallForecastOut"][];
+        };
+        /** RainfallSyncResponse */
+        RainfallSyncResponse: {
+            /** Provider */
+            provider: string;
+            /** Synced Villages */
+            synced_villages: number;
+            /** Stale Villages */
+            stale_villages: number;
+            /** Attribution */
+            attribution?: string | null;
+        };
         /** RebuildMatrixResponse */
         RebuildMatrixResponse: {
             /** Version */
@@ -5691,6 +6825,11 @@ export interface components {
             pairs: number;
             /** Elapsed Ms */
             elapsed_ms: number;
+        };
+        /** RecommendationDismissRequest */
+        RecommendationDismissRequest: {
+            /** Reason */
+            reason: string;
         };
         /** RecordDiffResponse */
         RecordDiffResponse: {
@@ -5994,6 +7133,133 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** RuleCreate */
+        RuleCreate: {
+            /** Name */
+            name: string;
+            /**
+             * Rule Type
+             * @enum {string}
+             */
+            rule_type: "rainfall_cumulative" | "rainfall_rolling" | "calendar_window";
+            /** Crop */
+            crop: string;
+            /**
+             * Service Id
+             * Format: uuid
+             */
+            service_id: string;
+            /** Threshold Mm */
+            threshold_mm?: number | string | null;
+            /** Rolling Days */
+            rolling_days?: number | null;
+            /** Calendar Start Md */
+            calendar_start_md?: string | null;
+            /** Calendar Length Days */
+            calendar_length_days?: number | null;
+            /**
+             * Demand Window Days
+             * @default 5
+             */
+            demand_window_days: number;
+            /**
+             * Adoption Rate
+             * @default 0.60
+             */
+            adoption_rate: number | string;
+            /** Daily Profile */
+            daily_profile: number[];
+            /** Follow Up Service Id */
+            follow_up_service_id?: string | null;
+            /** Follow Up Area Pct */
+            follow_up_area_pct?: number | string | null;
+            /**
+             * Active
+             * @default true
+             */
+            active: boolean;
+        };
+        /** RuleOut */
+        RuleOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Rule Type */
+            rule_type: string;
+            /** Crop */
+            crop: string;
+            /**
+             * Service Id
+             * Format: uuid
+             */
+            service_id: string;
+            /** Threshold Mm */
+            threshold_mm?: string | null;
+            /** Rolling Days */
+            rolling_days?: number | null;
+            /** Calendar Start Md */
+            calendar_start_md?: string | null;
+            /** Calendar Length Days */
+            calendar_length_days?: number | null;
+            /** Demand Window Days */
+            demand_window_days: number;
+            /** Adoption Rate */
+            adoption_rate: string;
+            /** Daily Profile */
+            daily_profile: number[];
+            /** Follow Up Service Id */
+            follow_up_service_id?: string | null;
+            /** Follow Up Area Pct */
+            follow_up_area_pct?: string | null;
+            /** Active */
+            active: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** RuleUpdate */
+        RuleUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Threshold Mm */
+            threshold_mm?: number | string | null;
+            /** Rolling Days */
+            rolling_days?: number | null;
+            /** Calendar Start Md */
+            calendar_start_md?: string | null;
+            /** Calendar Length Days */
+            calendar_length_days?: number | null;
+            /** Demand Window Days */
+            demand_window_days?: number | null;
+            /** Adoption Rate */
+            adoption_rate?: number | string | null;
+            /** Daily Profile */
+            daily_profile?: number[] | null;
+            /** Follow Up Service Id */
+            follow_up_service_id?: string | null;
+            /** Follow Up Area Pct */
+            follow_up_area_pct?: number | string | null;
+            /** Active */
+            active?: boolean | null;
+        };
+        /** ScenarioOut */
+        ScenarioOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Definition */
+            definition: {
+                [key: string]: unknown;
+            };
+            /** Built In */
+            built_in: boolean;
+        };
         /** ScheduleBoardItem */
         ScheduleBoardItem: {
             /**
@@ -6245,6 +7511,75 @@ export interface components {
             /** Simulated Score */
             simulated_score: number;
             flags: components["schemas"]["FairQueueFlagsOut"];
+            /**
+             * Urgency Source
+             * @default crop_window
+             */
+            urgency_source: string;
+        };
+        /** SimulationAdvanceRequest */
+        SimulationAdvanceRequest: {
+            /**
+             * Days
+             * @default 1
+             */
+            days: number;
+        };
+        /** SimulationAdvanceResponse */
+        SimulationAdvanceResponse: {
+            simulation: components["schemas"]["SimulationStatusOut"];
+            /** New Triggers */
+            new_triggers: components["schemas"]["TriggerOut"][];
+        };
+        /** SimulationGenerateDemandRequest */
+        SimulationGenerateDemandRequest: {
+            /** Trigger Id */
+            trigger_id: number;
+            /**
+             * Pct Of Expected
+             * @default 0.5
+             */
+            pct_of_expected: number;
+        };
+        /** SimulationGenerateDemandResponse */
+        SimulationGenerateDemandResponse: {
+            /** Trigger Id */
+            trigger_id: number;
+            /** Created Bookings */
+            created_bookings: number;
+            /** Booking Ids */
+            booking_ids: string[];
+        };
+        /** SimulationStartRequest */
+        SimulationStartRequest: {
+            /** Scenario Id */
+            scenario_id: number;
+            /** Sim Start Date */
+            sim_start_date?: string | null;
+            /** Seed */
+            seed?: number | null;
+        };
+        /** SimulationStatusOut */
+        SimulationStatusOut: {
+            /** Active */
+            active: boolean;
+            /**
+             * Run Id
+             * @default 0
+             */
+            run_id: number;
+            /** Sim Today */
+            sim_today?: string | null;
+            /** Sim Start Date */
+            sim_start_date?: string | null;
+            /** Scenario Id */
+            scenario_id?: number | null;
+            /** Scenario Name */
+            scenario_name?: string | null;
+            /** Seed */
+            seed?: number | null;
+            /** Status */
+            status?: string | null;
         };
         /** SparePartAdjustRequest */
         SparePartAdjustRequest: {
@@ -6599,6 +7934,66 @@ export interface components {
             /** Matrix */
             matrix: (number | null)[][];
         };
+        /** TriggerOut */
+        TriggerOut: {
+            /** Id */
+            id: number;
+            /** Rule Id */
+            rule_id: number;
+            /** Rule Name */
+            rule_name?: string | null;
+            /** Rule Type */
+            rule_type?: string | null;
+            /** Crop */
+            crop?: string | null;
+            /** Service Id */
+            service_id?: string | null;
+            /** Service Name */
+            service_name?: string | null;
+            /**
+             * Village Id
+             * Format: uuid
+             */
+            village_id: string;
+            /** Village Name */
+            village_name?: string | null;
+            /** Kind */
+            kind: string;
+            /**
+             * Detected On
+             * Format: date
+             */
+            detected_on: string;
+            /** Cumulative Mm */
+            cumulative_mm: string;
+            /** Threshold Mm */
+            threshold_mm: string;
+            /** Expected Cross Date */
+            expected_cross_date?: string | null;
+            /**
+             * Window Start
+             * Format: date
+             */
+            window_start: string;
+            /**
+             * Window End
+             * Format: date
+             */
+            window_end: string;
+            /** Status */
+            status: string;
+            /** Sim Run Id */
+            sim_run_id: number;
+            /** Season Key */
+            season_key: string;
+            /** Data Source */
+            data_source: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** UserOut */
         UserOut: {
             /**
@@ -6680,6 +8075,35 @@ export interface components {
             lng: number | string;
             /** Bigha To Acre */
             bigha_to_acre: number | string;
+        };
+        /** VillageDemandOut */
+        VillageDemandOut: {
+            /**
+             * Village Id
+             * Format: uuid
+             */
+            village_id: string;
+            /** Village Name */
+            village_name: string;
+            /**
+             * Service Id
+             * Format: uuid
+             */
+            service_id: string;
+            /** Registered Acres */
+            registered_acres: number;
+            /** Served Acres */
+            served_acres: number;
+            /** Booked Acres */
+            booked_acres: number;
+            /** Potential Acres */
+            potential_acres: number;
+            /** Adoption Rate */
+            adoption_rate: number;
+            /** Expected Total Acres */
+            expected_total_acres: number;
+            /** Daily */
+            daily: components["schemas"]["DailyDemandOut"][];
         };
         /** VillageDueDashboardItem */
         VillageDueDashboardItem: {
@@ -10302,6 +11726,977 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicQueueResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_overview_api_v1_agripulse_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgriPulseOverviewResponse"];
+                };
+            };
+        };
+    };
+    get_rainfall_api_v1_agripulse_rainfall_get: {
+        parameters: {
+            query?: {
+                village_id?: string | null;
+                from?: string | null;
+                to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RainfallSeriesResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    log_manual_rainfall_api_v1_agripulse_rainfall_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManualRainfallCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RainfallObsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sync_rainfall_api_v1_agripulse_rainfall_sync_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RainfallSyncResponse"];
+                };
+            };
+        };
+    };
+    list_scenarios_api_v1_agripulse_scenarios_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioOut"][];
+                };
+            };
+        };
+    };
+    get_simulation_api_v1_agripulse_simulation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationStatusOut"];
+                };
+            };
+        };
+    };
+    start_simulation_api_v1_agripulse_simulation_start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimulationStartRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    advance_simulation_api_v1_agripulse_simulation_advance_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimulationAdvanceRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationAdvanceResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reset_simulation_api_v1_agripulse_simulation_reset_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationStatusOut"];
+                };
+            };
+        };
+    };
+    generate_simulation_demand_api_v1_agripulse_simulation_generate_demand_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimulationGenerateDemandRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationGenerateDemandResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    evaluate_rules_api_v1_agripulse_evaluate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvaluateResponse"];
+                };
+            };
+        };
+    };
+    list_triggers_api_v1_agripulse_triggers_get: {
+        parameters: {
+            query?: {
+                status?: string | null;
+                kind?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResponse_TriggerOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_trigger_api_v1_agripulse_triggers__trigger_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trigger_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_demand_estimate_api_v1_agripulse_demand_get: {
+        parameters: {
+            query?: {
+                trigger_id?: number | null;
+                rule_id?: number | null;
+                village_ids?: string[] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemandEstimateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_capacity_api_v1_agripulse_capacity_get: {
+        parameters: {
+            query: {
+                service_id: string;
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapacityResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_plan_api_v1_agripulse_plans_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanPreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanPreviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_plans_api_v1_agripulse_plans_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResponse_PlanOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_plan_api_v1_agripulse_plans_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanPreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_plan_api_v1_agripulse_plans__plan_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_plan_api_v1_agripulse_plans__plan_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    discard_plan_api_v1_agripulse_plans__plan_id__discard_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_recommendation_api_v1_agripulse_plans__plan_id__recommendations__rec_id__apply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: number;
+                rec_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dismiss_recommendation_api_v1_agripulse_plans__plan_id__recommendations__rec_id__dismiss_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: number;
+                rec_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecommendationDismissRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_allocations_api_v1_agripulse_plans__plan_id__apply_allocations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ApplyAllocationsRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplyAllocationsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    notify_farmers_api_v1_agripulse_triggers__trigger_id__notify_farmers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trigger_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotifyFarmersRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotifyFarmersResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    maintenance_outlook_api_v1_agripulse_maintenance_outlook_get: {
+        parameters: {
+            query?: {
+                window_start?: string | null;
+                window_end?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceOutlookResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    machine_maintenance_outlook_api_v1_agripulse_maintenance_machines__machine_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceMachineOutlookOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    farmer_my_alerts_api_v1_agripulse_my_alerts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FarmerAlertItem"][];
+                };
+            };
+        };
+    };
+    list_rules_api_v1_agripulse_rules_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleOut"][];
+                };
+            };
+        };
+    };
+    create_rule_api_v1_agripulse_rules_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_rule_api_v1_agripulse_rules__rule_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_settings_api_v1_agripulse_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgriPulseSettingItem"][];
+                };
+            };
+        };
+    };
+    update_settings_api_v1_agripulse_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgriPulseSettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgriPulseSettingItem"][];
                 };
             };
             /** @description Validation Error */

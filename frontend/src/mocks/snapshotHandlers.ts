@@ -162,7 +162,31 @@ function buildFleetResponse() {
   };
 }
 
-function matrixMinutes(fromId: string, toId: string): number {
+type RainHookFn = (villageId: string, isDepot: boolean) => {
+  today_mm: number;
+  cumulative_mm: number;
+  pct_of_threshold: number;
+  status: string;
+  data_source: string;
+} | null;
+
+type UrgencyHookFn = (bookingId: string, villageId: string, serviceId: string) => string;
+
+let rainHook: RainHookFn | null = null;
+let urgencyHook: UrgencyHookFn | null = null;
+
+export function registerAgriPulseMockHooks(hooks: {
+  rainHook: RainHookFn;
+  urgencyHook: UrgencyHookFn;
+}): void {
+  rainHook = hooks.rainHook;
+  urgencyHook = hooks.urgencyHook;
+}
+
+export const snapshotState = state;
+export const snapshotData = snapshot;
+
+export function matrixMinutes(fromId: string, toId: string): number {
   const i = snapshot.matrix_node_ids.indexOf(fromId);
   const j = snapshot.matrix_node_ids.indexOf(toId);
   if (i < 0 || j < 0) return 30;
@@ -173,7 +197,9 @@ function buildFairQueueEntries() {
   const pending = state.bookings.filter((b) => b.status === 'requested');
   return pending.map((b, idx) => {
     const score = Number(Math.max(0.25, 0.88 - idx * 0.11).toFixed(4));
-    const u = Number(Math.max(0.2, 0.9 - idx * 0.12).toFixed(2));
+    const uSrc = urgencyHook ? urgencyHook(b.id, b.village_id, b.service_id) : 'crop_window';
+    const uBoost = uSrc === 'rainfall_trigger' ? 0.95 : Number(Math.max(0.2, 0.9 - idx * 0.12).toFixed(2));
+    const u = uBoost;
     const w = Number(Math.min(0.95, 0.35 + idx * 0.08).toFixed(2));
     const f = idx % 2 === 0 ? 1.0 : 0.5;
     const g = b.group_id ? 0.4 : 0.0;
@@ -191,20 +217,27 @@ function buildFairQueueEntries() {
       service_name: b.service_name,
       requested_date: b.requested_date,
       status: b.status,
+      urgency_source: uSrc,
       factors: {
-        U: { raw: 48 - idx * 6, normalised: u, weight: 0.3, contribution: Number((u * 0.3).toFixed(4)) },
+        U: { raw: 48 - idx * 6, normalised: u, weight: 0.3, contribution: Number((u * 0.3).toFixed(4)), source: uSrc },
         W: { raw: 18 + idx * 4, normalised: w, weight: 0.25, contribution: Number((w * 0.25).toFixed(4)) },
         F: { raw: idx % 2 === 0 ? 0 : 1, normalised: f, weight: 0.2, contribution: Number((f * 0.2).toFixed(4)) },
         G: { raw: b.group_id ? 8 : 0, normalised: g, weight: 0.15, contribution: Number((g * 0.15).toFixed(4)) },
         D: { raw: 25, normalised: d, weight: 0.1, contribution: Number((d * 0.1).toFixed(4)) },
       },
       flags: {
-        at_risk: idx === 0,
+        at_risk: idx === 0 || uSrc === 'rainfall_trigger',
         starvation_guard: false,
         override: state.overrides.find((o) => o.booking_id === b.id && !o.revoked_at)?.action ?? null,
       },
-      explanation: `Rank ${idx + 1}: sowing window approaching (U=${u}), waiting ${18 + idx * 4}h`,
-      explanation_hi: `रैंक ${idx + 1}: बुवाई समय नज़दीक (U=${u}), प्रतीक्षा ${18 + idx * 4} घंटे`,
+      explanation:
+        uSrc === 'rainfall_trigger'
+          ? `Rank ${idx + 1}: active AgriPulse rainfall trigger in ${b.village_name} (urgency ${u})`
+          : `Rank ${idx + 1}: sowing window approaching (U=${u}), waiting ${18 + idx * 4}h`,
+      explanation_hi:
+        uSrc === 'rainfall_trigger'
+          ? `रैंक ${idx + 1}: ${b.village_name} में वर्षा ट्रिगर सक्रिय (अत्यावश्यकता ${u})`
+          : `रैंक ${idx + 1}: बुवाई समय नज़दीक (U=${u}), प्रतीक्षा ${18 + idx * 4} घंटे`,
     };
   });
 }
@@ -233,6 +266,7 @@ export const snapshotHandlers = [
         is_depot: v.is_depot,
         tools_out: v.is_depot ? 0 : 1,
         machines_here: state.machines.filter((m) => m.current_village_id === v.id).map((m) => m.code),
+        rain: rainHook ? rainHook(v.id, v.is_depot) : null,
       },
     }));
     return HttpResponse.json({ type: 'FeatureCollection', features });

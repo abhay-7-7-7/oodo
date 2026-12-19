@@ -329,6 +329,7 @@ export interface Booking {
   flags?: { at_risk?: boolean; starvation_guard?: boolean; override?: string | null } | null;
   explanation?: string | null;
   explanation_hi?: string | null;
+  urgency_source?: string | null;
   notes?: string | null;
   cancel_reason?: string | null;
   group_id?: string | null;
@@ -877,6 +878,13 @@ export interface GeoVillageFeature {
     is_depot?: boolean;
     tools_out?: number;
     machines_here?: string[];
+    rain?: {
+      today_mm: number;
+      cumulative_mm: number;
+      pct_of_threshold: number;
+      status: 'dry' | 'building' | 'warning' | 'crossed' | string;
+      data_source: string;
+    } | null;
   };
 }
 
@@ -1020,6 +1028,7 @@ export interface FairQueueFactorDetail {
   normalised: number;
   weight: number;
   contribution: number;
+  source?: string | null;
 }
 
 export interface FairQueueEntry {
@@ -1043,6 +1052,7 @@ export interface FairQueueEntry {
   };
   explanation: string;
   explanation_hi?: string;
+  urgency_source?: string;
 }
 
 export interface FairQueueExplainResponse {
@@ -1161,4 +1171,318 @@ export interface GeoSettings {
   road_type_factors: Record<string, number>;
   elapsed_ms?: number | null;
   graph_version?: number | null;
+}
+
+// --- AgriPulse ---
+export interface AgriPulseSimulationStatus {
+  active: boolean;
+  run_id: number;
+  sim_today?: string | null;
+  sim_start_date?: string | null;
+  scenario_id?: number | null;
+  scenario_name?: string | null;
+  seed?: number | null;
+  status?: string | null;
+}
+
+export interface AgriPulseOverviewVillage {
+  village_id: string;
+  name: string;
+  today_mm: string | number;
+  cumulative_mm: string | number;
+  threshold_mm?: string | number | null;
+  pct: number;
+  status: 'dry' | 'building' | 'warning' | 'crossed' | string;
+  expected_cross_date?: string | null;
+  trigger_id?: number | null;
+}
+
+export interface AgriPulseOverviewResponse {
+  data_source: string;
+  provider: string;
+  attribution?: string | null;
+  simulation: AgriPulseSimulationStatus;
+  season_start: string;
+  villages: AgriPulseOverviewVillage[];
+  open_triggers: number;
+  last_evaluated_at?: string | null;
+  stale: boolean;
+}
+
+export interface AgriPulseRainfallObs {
+  id: number;
+  village_id: string;
+  obs_date: string;
+  mm: string | number;
+  source: string;
+  sim_run_id: number;
+  created_at: string;
+}
+
+export interface AgriPulseRainfallForecast {
+  id: number;
+  village_id: string;
+  forecast_date: string;
+  mm: string | number;
+  issued_at: string;
+  source: string;
+  sim_run_id: number;
+}
+
+export interface AgriPulseRainfallSeries {
+  data_source: string;
+  attribution?: string | null;
+  stale: boolean;
+  observations: AgriPulseRainfallObs[];
+  forecasts: AgriPulseRainfallForecast[];
+}
+
+export interface AgriPulseScenario {
+  id: number;
+  name: string;
+  description: string;
+  definition: Record<string, unknown>;
+  built_in: boolean;
+}
+
+export interface AgriPulseTrigger {
+  id: number;
+  rule_id: number;
+  rule_name?: string | null;
+  rule_type?: string | null;
+  crop?: string | null;
+  service_id?: string | null;
+  service_name?: string | null;
+  village_id: string;
+  village_name?: string | null;
+  kind: 'forecast_warning' | 'crossed' | string;
+  detected_on: string;
+  cumulative_mm: string | number;
+  threshold_mm: string | number;
+  expected_cross_date?: string | null;
+  window_start: string;
+  window_end: string;
+  status: 'open' | 'planned' | 'dismissed' | 'resolved' | string;
+  sim_run_id: number;
+  season_key: string;
+  data_source: string;
+  created_at: string;
+}
+
+export interface AgriPulseEvaluateResponse {
+  evaluated_on: string;
+  data_source: string;
+  sim_run_id: number;
+  new_triggers_count: number;
+  triggers: AgriPulseTrigger[];
+  stale: boolean;
+  travel_multiplier_updated?: number | null;
+}
+
+export interface AgriPulseDemandResponse {
+  trigger_id?: number | null;
+  rule_id: number;
+  service_id: string;
+  window_start: string;
+  window_end: string;
+  assumptions: Record<string, unknown>;
+  total_expected_acres: number;
+  villages: Array<{
+    village_id: string;
+    village_name: string;
+    service_id: string;
+    registered_acres: number;
+    served_acres: number;
+    booked_acres: number;
+    potential_acres: number;
+    adoption_rate: number;
+    expected_total_acres: number;
+    daily: Array<{
+      day: string;
+      day_offset: number;
+      known_acres: number;
+      expected_additional_acres: number;
+      total_demand_acres: number;
+    }>;
+  }>;
+}
+
+export interface AgriPulseCapacityDay {
+  day: string;
+  service_id: string;
+  service_name: string;
+  units: number;
+  bottleneck_pool?: string | null;
+  pool_sizes: Record<string, number>;
+  effective_minutes: number;
+  avg_job_minutes: number;
+  travel_overhead_minutes: number;
+  efficiency: number;
+  capacity_acres_day: number;
+  committed_acres: number;
+  remaining_capacity_acres: number;
+}
+
+export interface AgriPulseCapacityResponse {
+  service_id: string;
+  from_date: string;
+  to_date: string;
+  days: AgriPulseCapacityDay[];
+}
+
+export interface AgriPulseRecommendation {
+  id: string;
+  type:
+    | 'MOVE_MACHINE'
+    | 'PRE_SEASON_SERVICE'
+    | 'BRING_BACK_MACHINE'
+    | 'OPERATOR_COVER'
+    | 'EXTEND_SHIFT'
+    | 'CLUSTER_VILLAGES'
+    | 'SPARES_LOW'
+    | 'FARMER_OUTREACH'
+    | string;
+  title: string;
+  rationale: string;
+  impact: string;
+  params: Record<string, unknown>;
+  status: 'proposed' | 'applied' | 'dismissed' | string;
+  acted_by?: string | null;
+  acted_at?: string | null;
+  dismiss_reason?: string | null;
+}
+
+export interface AgriPulseShortage {
+  day: string;
+  service_id: string;
+  service_name: string;
+  demand_acres: number;
+  remaining_capacity_acres: number;
+  shortage_acres: number;
+  bottleneck_pool?: string | null;
+}
+
+export interface AgriPulseProposedAllocation {
+  booking_id: string;
+  service_id: string;
+  village_id?: string | null;
+  requested_date: string;
+  area_acres: string;
+  fairqueue_rank: number;
+  fairqueue_score: number;
+}
+
+export interface AgriPulsePlan {
+  id: number;
+  trigger_ids: number[];
+  window_start: string;
+  window_end: string;
+  status: 'draft' | 'approved' | 'applied' | 'discarded' | string;
+  created_by?: string | null;
+  created_at: string;
+  inputs: Record<string, unknown>;
+  demand: {
+    per_trigger?: Array<Record<string, unknown>>;
+    total_expected_additional_acres?: number;
+  };
+  capacity: {
+    days?: AgriPulseCapacityDay[];
+  };
+  shortages: AgriPulseShortage[];
+  bottlenecks: Record<string, number>;
+  recommendations: AgriPulseRecommendation[];
+  proposed_allocations: AgriPulseProposedAllocation[];
+  applied_summary?: Record<string, unknown> | null;
+}
+
+export interface AgriPulsePlanPreview {
+  trigger_ids: number[];
+  window_start: string;
+  window_end: string;
+  data_source: string;
+  inputs: Record<string, unknown>;
+  demand: AgriPulsePlan['demand'];
+  capacity: AgriPulsePlan['capacity'];
+  shortages: AgriPulseShortage[];
+  bottlenecks: Record<string, number>;
+  recommendations: AgriPulseRecommendation[];
+  proposed_allocations: AgriPulseProposedAllocation[];
+}
+
+export interface AgriPulseNotifyFarmersResponse {
+  trigger_id: number;
+  dry_run: boolean;
+  total_recipients: number;
+  skipped_cooldown: number;
+  by_village: Record<string, number>;
+  sample_messages: string[];
+}
+
+export interface AgriPulseMaintenanceMachine {
+  machine_id: string;
+  code: string;
+  type: string;
+  status: string;
+  engine_hours: string | number;
+  last_service_at_hours: string | number;
+  service_interval_hours: string | number;
+  hours_remaining: number;
+  projected_daily_hours: number;
+  projected_crossing_date?: string | null;
+  breakdowns_90d: number;
+  mtbf_hours?: number | null;
+  insufficient_data: boolean;
+  risk_level: 'high' | 'medium' | 'low' | string;
+  rationale: string;
+  confidence: string;
+}
+
+export interface AgriPulseMaintenanceOutlook {
+  window_start: string;
+  window_end: string;
+  confidence: string;
+  machines: AgriPulseMaintenanceMachine[];
+}
+
+export interface AgriPulseFarmerAlert {
+  trigger_id: number;
+  kind: string;
+  village_id: string;
+  village_name: string;
+  crop: string;
+  service_id: string;
+  service_name: string;
+  window_start: string;
+  window_end: string;
+  cumulative_mm: string | number;
+  threshold_mm: string | number;
+  data_source: string;
+  message_hi: string;
+  cta: string;
+}
+
+export interface AgriPulseRule {
+  id: number;
+  name: string;
+  rule_type: 'rainfall_cumulative' | 'rainfall_rolling' | 'calendar_window' | string;
+  crop: string;
+  service_id: string;
+  threshold_mm?: string | number | null;
+  rolling_days?: number | null;
+  calendar_start_md?: string | null;
+  calendar_length_days?: number | null;
+  demand_window_days: number;
+  adoption_rate: string | number;
+  daily_profile: number[];
+  follow_up_service_id?: string | null;
+  follow_up_area_pct?: string | number | null;
+  active: boolean;
+  created_at: string;
+}
+
+export interface AgriPulseSetting {
+  key: string;
+  value: unknown;
+  is_assumption: boolean;
+  updated_at: string;
 }
