@@ -185,6 +185,7 @@ export function MachinesPage() {
                   </div>
                   <Progress
                     value={meta.pct}
+                    aria-label={`${m.code} service interval progress`}
                     indicatorVariant={meta.overdue ? 'destructive' : meta.pct > 80 ? 'warning' : 'success'}
                     className="h-2.5"
                   />

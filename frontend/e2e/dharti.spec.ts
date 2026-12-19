@@ -10,7 +10,7 @@ test.describe('Dharti E2E core flows (MSW mock mode)', () => {
     await expect(page.getByText('Dispatch Scheduler')).toBeVisible();
 
     // Schedule Depalpur booking onto TR-01 at 10:15 (Sanwer ends 10:00 -> 35 min needed vs 15 min avail)
-    const depalpurCard = page.locator('div', { hasText: 'Depalpur' }).filter({ has: page.getByRole('button', { name: 'Schedule' }) }).first();
+    const depalpurCard = page.locator('[draggable="true"]', { hasText: 'Depalpur' }).first();
     await depalpurCard.getByRole('button', { name: 'Schedule' }).click();
     await page.getByRole('button', { name: 'Confirm' }).click();
 

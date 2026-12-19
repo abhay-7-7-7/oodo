@@ -505,7 +505,7 @@ export function DashboardPage() {
                       <span className="font-bold text-sm">{v.name}</span>
                       <StatusBadge status={v.status} />
                     </div>
-                    <Progress value={pct} className="h-2" />
+                    <Progress value={pct} aria-label={`${v.name} rainfall progress`} className="h-2" />
                     <div className="flex items-center justify-between text-[11px] text-muted-foreground tabular-nums">
                       <span>{v.cumulative_mm} / {v.threshold_mm} mm</span>
                       <span className="font-bold text-foreground">{pct}%</span>
@@ -640,6 +640,7 @@ export function DashboardPage() {
                       <div className="flex items-center gap-2">
                         <Progress
                           value={m.utilisation_pct}
+                          aria-label={`${m.code} utilisation percentage`}
                           indicatorVariant={m.utilisation_pct > 75 ? 'success' : m.utilisation_pct < 35 ? 'warning' : 'default'}
                           className="h-2"
                         />

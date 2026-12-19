@@ -145,7 +145,12 @@ export function FinancePage() {
                       <span>{loan.paid_emis} / {loan.total_emis} EMIs paid</span>
                       <span>Bal: {formatINR(loan.outstanding_balance, { stripZeroDecimals: true })}</span>
                     </div>
-                    <Progress value={pct} indicatorVariant="success" className="h-2.5" />
+                    <Progress
+                      value={pct}
+                      aria-label="Loan EMIs paid progress"
+                      indicatorVariant="success"
+                      className="h-2.5"
+                    />
                   </div>
                   <Button variant="primary" size="sm" onClick={() => payEmiMut.mutate(loan.id)}>
                     Pay Next EMI

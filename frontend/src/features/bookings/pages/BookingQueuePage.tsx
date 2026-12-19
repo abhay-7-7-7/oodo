@@ -78,7 +78,11 @@ function ExplainPanel({ bookingId }: { bookingId: string }) {
           <div key={key} className="grid grid-cols-12 items-center gap-2">
             <span className="col-span-4 font-medium truncate">{FACTOR_LABELS[key] ?? key}</span>
             <div className="col-span-5">
-              <Progress value={Math.round((f.normalised ?? 0) * 100)} className="h-2" />
+              <Progress
+                value={Math.round((f.normalised ?? 0) * 100)}
+                aria-label={`${FACTOR_LABELS[key] ?? key} score`}
+                className="h-2"
+              />
             </div>
             <span className="col-span-3 text-right tabular-nums text-muted-foreground">
               {(f.contribution ?? 0).toFixed(3)} ({Math.round((f.weight ?? 0) * 100)}%)

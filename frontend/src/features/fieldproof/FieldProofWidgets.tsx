@@ -122,7 +122,12 @@ export function EvidenceIntegrityWidget() {
           <p className="text-2xl font-extrabold tabular-nums">
             {st?.chains_valid ?? 0} / {st?.chains_checked ?? 0}
           </p>
-          <Progress value={pct} indicatorVariant={pct === 100 ? 'success' : 'warning'} className="h-2" />
+          <Progress
+            value={pct}
+            aria-label="Evidence chains verified percentage"
+            indicatorVariant={pct === 100 ? 'success' : 'warning'}
+            className="h-2"
+          />
           <p className="text-[11px] text-muted-foreground">
             Verified last 7d: <strong>{st?.jobs_verified_7d ?? 0}</strong> jobs
           </p>

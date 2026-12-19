@@ -640,6 +640,8 @@ export function GeoMap({
               key={`${p.id}-${layer}-${reachOriginId ?? ''}-${selected}`}
               position={pos}
               icon={icon}
+              title={p.name}
+              alt={p.name}
               eventHandlers={{
                 click: () => {
                   if (roadPickMode && !p.is_depot && onRoadVillagePick) {
@@ -781,6 +783,8 @@ export function GeoMap({
         {pickCoordsMode && pickedCoords && (
           <Marker
             position={[pickedCoords.lat, pickedCoords.lng]}
+            title="Picked coordinates"
+            alt="Picked coordinates"
             icon={createVillageIcon({
               size: 18,
               ringColor: '#b84a39',
@@ -809,6 +813,8 @@ export function GeoMap({
                 <Marker
                   key={item.resource_id}
                   position={pos}
+                  title={`${item.code ?? item.label} (${kind})`}
+                  alt={item.code ?? item.label}
                   icon={createFleetIcon(kind, item.code ?? item.label, dimmed, compact)}
                 >
                   <Tooltip direction="top" offset={[0, -14]}>
@@ -942,6 +948,8 @@ export function GeoMap({
         {replayState && (
           <Marker
             position={replayState.coords}
+            title={replayState.label}
+            alt={replayState.label}
             icon={createFleetIcon(replayState.infeasible ? 'broken' : replayState.phase === 'working' ? 'on_job' : 'available', replayState.label)}
           />
         )}

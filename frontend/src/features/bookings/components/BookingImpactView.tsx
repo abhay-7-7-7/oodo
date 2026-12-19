@@ -250,7 +250,11 @@ export function BookingImpactView({
                 <div key={k} className="grid grid-cols-12 items-center gap-2">
                   <span className="col-span-3 font-medium truncate">{FACTOR_NAME[k] ?? k}</span>
                   <div className="col-span-6">
-                    <Progress value={Math.round((f.normalised ?? 0) * 100)} className="h-2" />
+                    <Progress
+                      value={Math.round((f.normalised ?? 0) * 100)}
+                      aria-label={`${FACTOR_NAME[k] ?? k} priority factor`}
+                      className="h-2"
+                    />
                   </div>
                   <span className="col-span-3 text-right tabular-nums text-muted-foreground">
                     {(f.contribution ?? 0).toFixed(3)}

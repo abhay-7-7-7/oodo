@@ -127,8 +127,8 @@ test.describe('AgriPulse E2E flows (MSW mock mode)', () => {
     page,
   }) => {
     await loginAsFarmer(page);
-    await expect(page.getByRole('button', { name: /Book now/i }).first()).toBeVisible();
-    await page.getByRole('button', { name: /Book now/i }).first().click();
+    await expect(page.getByRole('button', { name: /Book now|अभी बुक करें/i }).first()).toBeVisible();
+    await page.getByRole('button', { name: /Book now|अभी बुक करें/i }).first().click();
     await expect(page).toHaveURL(/\/farmer\/book\?service_id=.*&requested_date=/);
     await expect(page.getByText(/North Plot|Canal Field/i).first()).toBeVisible();
   });

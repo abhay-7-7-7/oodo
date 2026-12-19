@@ -20,6 +20,7 @@ export interface ComboboxProps {
   disabled?: boolean;
   className?: string;
   id?: string;
+  ariaLabel?: string;
 }
 
 export function Combobox({
@@ -32,6 +33,7 @@ export function Combobox({
   disabled,
   className,
   id,
+  ariaLabel,
 }: ComboboxProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -58,6 +60,7 @@ export function Combobox({
           variant="flat"
           role="combobox"
           aria-expanded={open}
+          aria-label={ariaLabel ?? (selected?.label || placeholder)}
           disabled={disabled}
           className={cn(
             'w-full justify-between gap-2 rounded-xl border border-border bg-input px-3.5 h-10 font-medium shadow-neu-pressed-sm',

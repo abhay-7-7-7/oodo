@@ -212,6 +212,11 @@
   color: hsl(var(--muted-foreground)) !important;
 }
 
+.leaflet-control-attribution a {
+  text-decoration: underline !important;
+  color: #0b4f6c !important;
+}
+
 /* Pulsing ring for villages with pending unscheduled requests */
 @keyframes dharti-ring-pulse {
   0% {

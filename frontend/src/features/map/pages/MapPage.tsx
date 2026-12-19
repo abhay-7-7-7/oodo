@@ -23,7 +23,7 @@ export function MapPage() {
     <div className="space-y-4">
       <PageHeader
         title={t('map.title')}
-        subtitle="40 Indore villages · Live road graph, reachability, fleet & day replay"
+        subtitle={`${(villagesQ.data?.items ?? []).filter((v) => !(v as Village & { is_depot?: boolean }).is_depot).length || 7} Indore villages + Dharti Yard · Live road graph, reachability, fleet & day replay`}
         actions={
           <div className="w-60">
             <Combobox
