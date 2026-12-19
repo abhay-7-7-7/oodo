@@ -16,6 +16,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "e2e:real": "playwright test -c playwright.real.config.ts",
+    "check:contract": "node scripts/check-contract.mjs",
     "gen:api": "openapi-typescript contracts/openapi.json -o src/lib/api/schema.d.ts"
   },
   "dependencies": {

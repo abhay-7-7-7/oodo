@@ -17,7 +17,12 @@ import {
   TimePicker,
 } from '@/components/ui';
 import { mutate, request } from '@/lib/api/client';
-import type { AvailabilityResponse, Booking, FeasibilityCheckResponse } from '@/lib/api/types';
+import type {
+  AvailabilityResponse,
+  Booking,
+  FeasibilityCheckResponse,
+  NearestMachinesResponse,
+} from '@/lib/api/types';
 import { ApiError, type TravelAlternative } from '@/lib/api/errors';
 import { istLocalToIsoWithOffset, formatTimeIST } from '@/lib/dates';
 import { ScheduleConflictDialog } from './ScheduleConflictDialog';
@@ -71,8 +76,34 @@ export function ScheduleDialog({
 
   const endIso = useMemo(() => {
     if (!startIso || !booking) return '';
-    return new Date(new Date(startIso).getTime() + (booking.estimated_minutes || 60) * 60000).toISOString();
+    const mins = booking.est_duration_minutes ?? booking.estimated_minutes ?? 60;
+    return new Date(new Date(startIso).getTime() + mins * 60000).toISOString();
   }, [startIso, booking]);
+
+  const nearestQ = useQuery({
+    queryKey: ['geo-nearest-machines', booking?.village_id, booking?.service_id, startIso],
+    queryFn: () =>
+      request<NearestMachinesResponse>('/geo/nearest-machines', {
+        query: {
+          village_id: booking!.village_id,
+          service_id: booking!.service_id,
+          start: startIso,
+        },
+      }),
+    enabled: open && Boolean(booking?.village_id && booking?.service_id && startIso),
+  });
+
+  const nearestById = useMemo(() => {
+    const map = new Map<string, { village: string | null; travel: number; isNearest: boolean }>();
+    for (const item of nearestQ.data?.items ?? []) {
+      map.set(item.machine_id, {
+        village: item.current_village_name ?? item.origin_village_name ?? null,
+        travel: item.travel_minutes,
+        isNearest: item.is_nearest,
+      });
+    }
+    return map;
+  }, [nearestQ.data]);
 
   const availQ = useQuery({
     queryKey: ['availability', booking?.service_id, startIso, endIso, booking?.village_id],
@@ -200,17 +231,23 @@ export function ScheduleDialog({
                   }}
                   className="h-10 w-full rounded-xl bg-input px-3 text-sm font-medium"
                 >
-                  {list.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.code}
-                      {m.travel_minutes_from_previous !== null
-                        ? ` · ${Math.round(m.travel_minutes_from_previous)} min travel`
-                        : ''}
-                      {m.earliest_feasible_start
-                        ? ` · earliest ${formatTimeIST(m.earliest_feasible_start)}`
-                        : ''}
-                    </option>
-                  ))}
+                  {list.map((m) => {
+                    const near = nearestById.get(m.id);
+                    const travelVal = near?.travel ?? m.travel_minutes_from_previous;
+                    return (
+                      <option key={m.id} value={m.id}>
+                        {m.code}
+                        {near?.village ? ` · at ${near.village}` : ''}
+                        {travelVal !== null && travelVal !== undefined
+                          ? ` · ${Math.round(travelVal)} min away`
+                          : ''}
+                        {near?.isNearest ? ' ★ Nearest' : ''}
+                        {m.earliest_feasible_start
+                          ? ` · earliest ${formatTimeIST(m.earliest_feasible_start)}`
+                          : ''}
+                      </option>
+                    );
+                  })}
                 </select>
               </FormField>
             ))}

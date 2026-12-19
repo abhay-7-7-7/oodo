@@ -1,5 +1,5 @@
 export interface TravelAlternative {
-  kind: 'later_time' | 'alternate_machine' | 'alternate_operator' | string;
+  kind: 'later_time' | 'alternate_machine' | 'alternate_resources' | 'alternate_operator' | string;
   start: string;
   end: string;
   machine_ids?: string[] | null;

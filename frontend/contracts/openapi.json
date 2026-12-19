@@ -1914,6 +1914,64 @@
         }
       }
     },
+    "/api/v1/machines/{machine_id}/location": {
+      "put": {
+        "tags": [
+          "Fleet & Fuel"
+        ],
+        "summary": "Update Machine Location",
+        "operationId": "update_machine_location_api_v1_machines__machine_id__location_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "machine_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Machine Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MachineLocationUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/operators": {
       "get": {
         "tags": [
@@ -3208,6 +3266,80 @@
         }
       }
     },
+    "/api/v1/geo/meta": {
+      "get": {
+        "tags": [
+          "GeoRoute"
+        ],
+        "summary": "Geo Meta",
+        "operationId": "geo_meta_api_v1_geo_meta_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeoMetaResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/geo/matrix-table": {
+      "get": {
+        "tags": [
+          "GeoRoute"
+        ],
+        "summary": "Geo Matrix Table",
+        "operationId": "geo_matrix_table_api_v1_geo_matrix_table_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "machine_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "tractor",
+              "title": "Machine Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatrixTableResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/geo/villages": {
       "get": {
         "tags": [
@@ -3655,11 +3787,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/FleetLocationItem"
-                  },
-                  "title": "Response Geo Fleet Api V1 Geo Fleet Get"
+                  "$ref": "#/components/schemas/FleetResponse"
                 }
               }
             }
@@ -3675,6 +3803,120 @@
             }
           }
         }
+      }
+    },
+    "/api/v1/geo/nearest-machines": {
+      "get": {
+        "tags": [
+          "GeoRoute"
+        ],
+        "summary": "Geo Nearest Machines",
+        "operationId": "geo_nearest_machines_api_v1_geo_nearest_machines_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "village_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Village Id"
+            }
+          },
+          {
+            "name": "service_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Service Id"
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "title": "Start"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NearestMachinesResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/geo/fleet/shuffle": {
+      "post": {
+        "tags": [
+          "GeoRoute"
+        ],
+        "summary": "Geo Fleet Shuffle",
+        "operationId": "geo_fleet_shuffle_api_v1_geo_fleet_shuffle_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FleetShuffleRequest",
+                "default": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetShuffleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/v1/geo/day-plan": {
@@ -4001,6 +4243,54 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RebuildMatrixResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/dev/demo/booking-burst": {
+      "post": {
+        "tags": [
+          "Demo Tools"
+        ],
+        "summary": "Dev Demo Booking Burst",
+        "operationId": "dev_demo_booking_burst_api_v1_dev_demo_booking_burst_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingBurstRequest",
+                "default": {
+                  "n": 20
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingBurstResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -5069,6 +5359,700 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BookingOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fairqueue/queue": {
+      "get": {
+        "tags": [
+          "FairQueue"
+        ],
+        "summary": "Get Fairqueue Queue",
+        "operationId": "get_fairqueue_queue_api_v1_fairqueue_queue_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "service_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Service Id"
+            }
+          },
+          {
+            "name": "village_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Village Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FairQueueListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fairqueue/bookings/{booking_id}/explain": {
+      "get": {
+        "tags": [
+          "FairQueue"
+        ],
+        "summary": "Explain Booking",
+        "operationId": "explain_booking_api_v1_fairqueue_bookings__booking_id__explain_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "booking_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Booking Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FairQueueExplainResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fairqueue/compare": {
+      "get": {
+        "tags": [
+          "FairQueue"
+        ],
+        "summary": "Compare Bookings",
+        "operationId": "compare_bookings_api_v1_fairqueue_compare_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "a",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "A"
+            }
+          },
+          {
+            "name": "b",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "B"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FairQueueCompareResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fairqueue/simulate": {
+      "post": {
+        "tags": [
+          "FairQueue"
+        ],
+        "summary": "Simulate Queue",
+        "operationId": "simulate_queue_api_v1_fairqueue_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FairQueueSimulateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FairQueueSimulateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/fairqueue/config": {
+      "get": {
+        "tags": [
+          "FairQueue"
+        ],
+        "summary": "Get Config",
+        "operationId": "get_config_api_v1_fairqueue_config_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FairQueueConfigOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "FairQueue"
+        ],
+        "summary": "Put Config",
+        "operationId": "put_config_api_v1_fairqueue_config_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FairQueueConfigUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FairQueueConfigOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/fairqueue/config/history": {
+      "get": {
+        "tags": [
+          "FairQueue"
+        ],
+        "summary": "Get Config History",
+        "operationId": "get_config_history_api_v1_fairqueue_config_history_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FairQueueConfigOut"
+                  },
+                  "type": "array",
+                  "title": "Response Get Config History Api V1 Fairqueue Config History Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/fairqueue/overrides": {
+      "get": {
+        "tags": [
+          "FairQueue"
+        ],
+        "summary": "List Overrides",
+        "operationId": "list_overrides_api_v1_fairqueue_overrides_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "include_revoked",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Revoked"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OverrideOut"
+                  },
+                  "title": "Response List Overrides Api V1 Fairqueue Overrides Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "FairQueue"
+        ],
+        "summary": "Create Override",
+        "operationId": "create_override_api_v1_fairqueue_overrides_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OverrideCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverrideOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fairqueue/overrides/{override_id}": {
+      "delete": {
+        "tags": [
+          "FairQueue"
+        ],
+        "summary": "Revoke Override",
+        "operationId": "revoke_override_api_v1_fairqueue_overrides__override_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "override_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Override Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OverrideRevokeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverrideOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fairqueue/allocate-next": {
+      "post": {
+        "tags": [
+          "FairQueue"
+        ],
+        "summary": "Allocate Next",
+        "operationId": "allocate_next_api_v1_fairqueue_allocate_next_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AllocateNextRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllocateNextResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/fairqueue/decisions": {
+      "get": {
+        "tags": [
+          "FairQueue"
+        ],
+        "summary": "List Decisions",
+        "operationId": "list_decisions_api_v1_fairqueue_decisions_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "booking_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Booking Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedResponse_FairQueueDecisionOut_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fairqueue/my-position": {
+      "get": {
+        "tags": [
+          "FairQueue"
+        ],
+        "summary": "My Position",
+        "operationId": "my_position_api_v1_fairqueue_my_position_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FarmerPositionItem"
+                  },
+                  "type": "array",
+                  "title": "Response My Position Api V1 Fairqueue My Position Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/public/queue": {
+      "get": {
+        "tags": [
+          "FairQueue"
+        ],
+        "summary": "Public Queue",
+        "operationId": "public_queue_api_v1_public_queue_get",
+        "parameters": [
+          {
+            "name": "service_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Service Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicQueueResponse"
                 }
               }
             }
@@ -7360,7 +8344,14 @@
               "application/json": {
                 "schema": {
                   "additionalProperties": {
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
                   },
                   "type": "object",
                   "title": "Response Health Api V1 Health Get"
@@ -7374,6 +8365,173 @@
   },
   "components": {
     "schemas": {
+      "AllocateNextItemResult": {
+        "properties": {
+          "booking_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Booking Id"
+          },
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "skipped"
+            ],
+            "title": "Outcome"
+          },
+          "skip_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skip Reason"
+          },
+          "slot_start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slot Start"
+          },
+          "slot_end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slot End"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "resource_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Resource Ids",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "booking_id",
+          "rank",
+          "score",
+          "outcome"
+        ],
+        "title": "AllocateNextItemResult"
+      },
+      "AllocateNextRequest": {
+        "properties": {
+          "service_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Id"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "max_bookings": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Max Bookings",
+            "default": 10
+          },
+          "dry_run": {
+            "type": "boolean",
+            "title": "Dry Run",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "AllocateNextRequest"
+      },
+      "AllocateNextResponse": {
+        "properties": {
+          "config_version": {
+            "type": "integer",
+            "title": "Config Version"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "title": "Dry Run"
+          },
+          "scheduled_count": {
+            "type": "integer",
+            "title": "Scheduled Count"
+          },
+          "skipped_count": {
+            "type": "integer",
+            "title": "Skipped Count"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/AllocateNextItemResult"
+            },
+            "type": "array",
+            "title": "Results"
+          }
+        },
+        "type": "object",
+        "required": [
+          "config_version",
+          "dry_run",
+          "scheduled_count",
+          "skipped_count",
+          "results"
+        ],
+        "title": "AllocateNextResponse"
+      },
       "AllocationOut": {
         "properties": {
           "id": {
@@ -7681,6 +8839,53 @@
         ],
         "title": "Body_upload_photo_api_v1_jobs__job_id__photos_post"
       },
+      "BookingBurstRequest": {
+        "properties": {
+          "n": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "N",
+            "default": 20
+          },
+          "service_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Id"
+          }
+        },
+        "type": "object",
+        "title": "BookingBurstRequest"
+      },
+      "BookingBurstResponse": {
+        "properties": {
+          "created": {
+            "type": "integer",
+            "title": "Created"
+          },
+          "booking_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Booking Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "created",
+          "booking_ids"
+        ],
+        "title": "BookingBurstResponse"
+      },
       "BookingCancelRequest": {
         "properties": {
           "reason": {
@@ -7736,6 +8941,18 @@
             "type": "string",
             "format": "date",
             "title": "Requested Date"
+          },
+          "deadline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline"
           },
           "preferred_window_start": {
             "anyOf": [
@@ -7825,6 +9042,18 @@
             "format": "date",
             "title": "Requested Date"
           },
+          "deadline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline"
+          },
           "preferred_window_start": {
             "anyOf": [
               {
@@ -7905,6 +9134,74 @@
             "type": "string",
             "format": "date-time",
             "title": "Updated At"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "factors": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Factors"
+          },
+          "flags": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flags"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation"
+          },
+          "explanation_hi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation Hi"
           }
         },
         "type": "object",
@@ -8009,6 +9306,18 @@
               }
             ],
             "title": "Requested Date"
+          },
+          "deadline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline"
           },
           "preferred_window_start": {
             "anyOf": [
@@ -8599,6 +9908,15 @@
             "type": "boolean",
             "title": "Infeasible"
           },
+          "avoided_edges": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Avoided Edges",
+            "default": []
+          },
           "geometry": {
             "anyOf": [
               {
@@ -8988,6 +10306,629 @@
         },
         "type": "object",
         "title": "ExpenseUpdate"
+      },
+      "FactorDetailOut": {
+        "properties": {
+          "raw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw"
+          },
+          "normalised": {
+            "type": "number",
+            "title": "Normalised"
+          },
+          "weight": {
+            "type": "number",
+            "title": "Weight"
+          },
+          "contribution": {
+            "type": "number",
+            "title": "Contribution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "normalised",
+          "weight",
+          "contribution"
+        ],
+        "title": "FactorDetailOut"
+      },
+      "FairQueueCompareResponse": {
+        "properties": {
+          "config_version": {
+            "type": "integer",
+            "title": "Config Version"
+          },
+          "a": {
+            "$ref": "#/components/schemas/FairQueueEntryOut"
+          },
+          "b": {
+            "$ref": "#/components/schemas/FairQueueEntryOut"
+          },
+          "score_diff_a_minus_b": {
+            "type": "number",
+            "title": "Score Diff A Minus B"
+          },
+          "factor_diffs_a_minus_b": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Factor Diffs A Minus B"
+          },
+          "winner_booking_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Winner Booking Id"
+          },
+          "winning_factors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Winning Factors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "config_version",
+          "a",
+          "b",
+          "score_diff_a_minus_b",
+          "factor_diffs_a_minus_b",
+          "winner_booking_id",
+          "winning_factors"
+        ],
+        "title": "FairQueueCompareResponse"
+      },
+      "FairQueueConfigOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Weights"
+          },
+          "params": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Params"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "weights",
+          "params",
+          "is_active",
+          "created_by",
+          "created_at",
+          "note"
+        ],
+        "title": "FairQueueConfigOut"
+      },
+      "FairQueueConfigUpdateRequest": {
+        "properties": {
+          "weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Weights"
+          },
+          "params": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Params"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "weights"
+        ],
+        "title": "FairQueueConfigUpdateRequest"
+      },
+      "FairQueueDecisionOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "booking_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Booking Id"
+          },
+          "config_version": {
+            "type": "integer",
+            "title": "Config Version"
+          },
+          "score": {
+            "type": "string",
+            "title": "Score"
+          },
+          "factors": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Factors"
+          },
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "queue_size": {
+            "type": "integer",
+            "title": "Queue Size"
+          },
+          "decided_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Decided At"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          },
+          "skip_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skip Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "booking_id",
+          "config_version",
+          "score",
+          "factors",
+          "rank",
+          "queue_size",
+          "decided_at",
+          "outcome",
+          "skip_reason"
+        ],
+        "title": "FairQueueDecisionOut"
+      },
+      "FairQueueEntryOut": {
+        "properties": {
+          "booking_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Booking Id"
+          },
+          "short_code": {
+            "type": "string",
+            "title": "Short Code"
+          },
+          "farmer_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Farmer Id"
+          },
+          "farmer_name": {
+            "type": "string",
+            "title": "Farmer Name"
+          },
+          "village_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Village Id"
+          },
+          "village_name": {
+            "type": "string",
+            "title": "Village Name"
+          },
+          "service_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Service Id"
+          },
+          "service_name": {
+            "type": "string",
+            "title": "Service Name"
+          },
+          "group_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Id"
+          },
+          "requested_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Requested Date"
+          },
+          "deadline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline"
+          },
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "wait_hours": {
+            "type": "number",
+            "title": "Wait Hours"
+          },
+          "laxity_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Laxity Hours"
+          },
+          "served_jobs": {
+            "type": "integer",
+            "title": "Served Jobs"
+          },
+          "factors": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FactorDetailOut"
+            },
+            "type": "object",
+            "title": "Factors"
+          },
+          "flags": {
+            "$ref": "#/components/schemas/FairQueueFlagsOut"
+          },
+          "override": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FairQueueOverrideBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          },
+          "explanation_hi": {
+            "type": "string",
+            "title": "Explanation Hi"
+          }
+        },
+        "type": "object",
+        "required": [
+          "booking_id",
+          "short_code",
+          "farmer_id",
+          "farmer_name",
+          "village_id",
+          "village_name",
+          "service_id",
+          "service_name",
+          "requested_date",
+          "rank",
+          "score",
+          "wait_hours",
+          "served_jobs",
+          "factors",
+          "flags",
+          "explanation",
+          "explanation_hi"
+        ],
+        "title": "FairQueueEntryOut"
+      },
+      "FairQueueExplainResponse": {
+        "properties": {
+          "config_version": {
+            "type": "integer",
+            "title": "Config Version"
+          },
+          "queue_size": {
+            "type": "integer",
+            "title": "Queue Size"
+          },
+          "entry": {
+            "$ref": "#/components/schemas/FairQueueEntryOut"
+          },
+          "why_not_higher": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WhyNotHigherOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "config_version",
+          "queue_size",
+          "entry"
+        ],
+        "title": "FairQueueExplainResponse"
+      },
+      "FairQueueFlagsOut": {
+        "properties": {
+          "at_risk": {
+            "type": "boolean",
+            "title": "At Risk"
+          },
+          "starvation_guard": {
+            "type": "boolean",
+            "title": "Starvation Guard"
+          },
+          "override": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Override"
+          }
+        },
+        "type": "object",
+        "required": [
+          "at_risk",
+          "starvation_guard"
+        ],
+        "title": "FairQueueFlagsOut"
+      },
+      "FairQueueListResponse": {
+        "properties": {
+          "config_version": {
+            "type": "integer",
+            "title": "Config Version"
+          },
+          "queue_size": {
+            "type": "integer",
+            "title": "Queue Size"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FairQueueEntryOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "config_version",
+          "queue_size",
+          "computed_at",
+          "items"
+        ],
+        "title": "FairQueueListResponse"
+      },
+      "FairQueueOverrideBrief": {
+        "properties": {
+          "override_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Override Id"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "created_by": {
+            "type": "string",
+            "title": "Created By"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "override_id",
+          "action",
+          "reason",
+          "created_by",
+          "created_at"
+        ],
+        "title": "FairQueueOverrideBrief"
+      },
+      "FairQueueSimulateRequest": {
+        "properties": {
+          "weights": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weights"
+          },
+          "params": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Params"
+          },
+          "service_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Id"
+          }
+        },
+        "type": "object",
+        "title": "FairQueueSimulateRequest"
+      },
+      "FairQueueSimulateResponse": {
+        "properties": {
+          "active_config_version": {
+            "type": "integer",
+            "title": "Active Config Version"
+          },
+          "candidate_weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Candidate Weights"
+          },
+          "candidate_params": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Candidate Params"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SimulateEntryOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "active_config_version",
+          "candidate_weights",
+          "candidate_params",
+          "items"
+        ],
+        "title": "FairQueueSimulateResponse"
       },
       "FarmerCreate": {
         "properties": {
@@ -9551,6 +11492,60 @@
         ],
         "title": "FarmerPaymentCreate"
       },
+      "FarmerPositionItem": {
+        "properties": {
+          "booking_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Booking Id"
+          },
+          "short_code": {
+            "type": "string",
+            "title": "Short Code"
+          },
+          "service_name": {
+            "type": "string",
+            "title": "Service Name"
+          },
+          "requested_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Requested Date"
+          },
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "queue_size": {
+            "type": "integer",
+            "title": "Queue Size"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          },
+          "explanation_hi": {
+            "type": "string",
+            "title": "Explanation Hi"
+          },
+          "flags": {
+            "$ref": "#/components/schemas/FairQueueFlagsOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "booking_id",
+          "short_code",
+          "service_name",
+          "requested_date",
+          "rank",
+          "queue_size",
+          "explanation",
+          "explanation_hi",
+          "flags"
+        ],
+        "title": "FarmerPositionItem"
+      },
       "FarmerUpdate": {
         "properties": {
           "name": {
@@ -9924,6 +11919,28 @@
             "type": "string",
             "title": "Label"
           },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          },
           "machine_type": {
             "anyOf": [
               {
@@ -9938,6 +11955,41 @@
           "status": {
             "type": "string",
             "title": "Status"
+          },
+          "location_kind": {
+            "type": "string",
+            "enum": [
+              "in_inventory",
+              "deployed",
+              "on_job",
+              "broken",
+              "in_service"
+            ],
+            "title": "Location Kind",
+            "default": "in_inventory"
+          },
+          "village_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Village Id"
+          },
+          "village_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Village Name"
           },
           "current_village_id": {
             "anyOf": [
@@ -9961,6 +12013,30 @@
               }
             ],
             "title": "Current Village Name"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since"
+          },
+          "current_job": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Job"
           },
           "next_job": {
             "anyOf": [
@@ -9993,6 +12069,112 @@
           "status"
         ],
         "title": "FleetLocationItem"
+      },
+      "FleetResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FleetLocationItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/FleetSummary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "summary"
+        ],
+        "title": "FleetResponse"
+      },
+      "FleetShuffleRequest": {
+        "properties": {
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          }
+        },
+        "type": "object",
+        "title": "FleetShuffleRequest"
+      },
+      "FleetShuffleResponse": {
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "title": "Seed"
+          },
+          "machines_updated": {
+            "type": "integer",
+            "title": "Machines Updated"
+          },
+          "operators_updated": {
+            "type": "integer",
+            "title": "Operators Updated"
+          },
+          "fleet": {
+            "$ref": "#/components/schemas/FleetResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seed",
+          "machines_updated",
+          "operators_updated",
+          "fleet"
+        ],
+        "title": "FleetShuffleResponse"
+      },
+      "FleetSummary": {
+        "properties": {
+          "total_machines": {
+            "type": "integer",
+            "title": "Total Machines"
+          },
+          "total_operators": {
+            "type": "integer",
+            "title": "Total Operators"
+          },
+          "by_village": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "By Village"
+          },
+          "by_type": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "By Type"
+          },
+          "by_location_kind": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "By Location Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_machines",
+          "total_operators",
+          "by_village",
+          "by_type",
+          "by_location_kind"
+        ],
+        "title": "FleetSummary"
       },
       "FuelLogCreate": {
         "properties": {
@@ -10222,6 +12404,57 @@
         ],
         "title": "GeoLineString"
       },
+      "GeoMetaResponse": {
+        "properties": {
+          "depot": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depot"
+          },
+          "village_count": {
+            "type": "integer",
+            "title": "Village Count"
+          },
+          "graph_version": {
+            "type": "integer",
+            "title": "Graph Version"
+          },
+          "bounds": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Bounds"
+          },
+          "center": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Center"
+          },
+          "default_zoom": {
+            "type": "integer",
+            "title": "Default Zoom"
+          }
+        },
+        "type": "object",
+        "required": [
+          "village_count",
+          "graph_version",
+          "bounds",
+          "center",
+          "default_zoom"
+        ],
+        "title": "GeoMetaResponse"
+      },
       "GeoPoint": {
         "properties": {
           "type": {
@@ -10256,6 +12489,28 @@
             },
             "type": "object",
             "title": "Road Type Factors"
+          },
+          "elapsed_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elapsed Ms"
+          },
+          "graph_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Graph Version"
           }
         },
         "type": "object",
@@ -11755,6 +14010,29 @@
               }
             ],
             "title": "Notes"
+          },
+          "current_village_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Village Id"
+          },
+          "location_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Note"
           }
         },
         "type": "object",
@@ -11813,6 +14091,31 @@
         ],
         "title": "MachineDashboardItem"
       },
+      "MachineLocationUpdate": {
+        "properties": {
+          "village_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Village Id"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "village_id"
+        ],
+        "title": "MachineLocationUpdate"
+      },
       "MachineOut": {
         "properties": {
           "id": {
@@ -11866,6 +14169,41 @@
               }
             ],
             "title": "Notes"
+          },
+          "current_village_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Village Id"
+          },
+          "location_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Note"
+          },
+          "location_updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Updated At"
           },
           "created_at": {
             "type": "string",
@@ -12051,10 +14389,221 @@
               }
             ],
             "title": "Notes"
+          },
+          "current_village_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Village Id"
+          },
+          "location_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Note"
           }
         },
         "type": "object",
         "title": "MachineUpdate"
+      },
+      "MatrixTableResponse": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "machine_type": {
+            "type": "string",
+            "title": "Machine Type"
+          },
+          "names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Names"
+          },
+          "rows": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "machine_type",
+          "names",
+          "rows"
+        ],
+        "title": "MatrixTableResponse"
+      },
+      "NearestMachineItem": {
+        "properties": {
+          "machine_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Machine Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "current_village_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Village Id"
+          },
+          "current_village_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Village Name"
+          },
+          "origin_village_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin Village Id"
+          },
+          "origin_village_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin Village Name"
+          },
+          "travel_minutes": {
+            "type": "number",
+            "title": "Travel Minutes"
+          },
+          "feasible": {
+            "type": "boolean",
+            "title": "Feasible"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "earliest_feasible_start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earliest Feasible Start"
+          },
+          "is_nearest": {
+            "type": "boolean",
+            "title": "Is Nearest",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "machine_id",
+          "code",
+          "type",
+          "status",
+          "travel_minutes",
+          "feasible"
+        ],
+        "title": "NearestMachineItem"
+      },
+      "NearestMachinesResponse": {
+        "properties": {
+          "village_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Village Id"
+          },
+          "service_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Service Id"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NearestMachineItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "village_id",
+          "service_id",
+          "start",
+          "end",
+          "items"
+        ],
+        "title": "NearestMachinesResponse"
       },
       "NotificationOut": {
         "properties": {
@@ -12295,6 +14844,18 @@
             "type": "boolean",
             "title": "Is Active",
             "default": true
+          },
+          "home_village_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Home Village Id"
           }
         },
         "type": "object",
@@ -12442,6 +15003,18 @@
           "is_active": {
             "type": "boolean",
             "title": "Is Active"
+          },
+          "home_village_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Home Village Id"
           },
           "created_at": {
             "type": "string",
@@ -12684,10 +15257,177 @@
               }
             ],
             "title": "Is Active"
+          },
+          "home_village_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Home Village Id"
           }
         },
         "type": "object",
         "title": "OperatorUpdate"
+      },
+      "OverrideCreateRequest": {
+        "properties": {
+          "booking_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Booking Id"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "pin_top",
+              "demote"
+            ],
+            "title": "Action"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "title": "Reason"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "booking_id",
+          "action",
+          "reason"
+        ],
+        "title": "OverrideCreateRequest"
+      },
+      "OverrideOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "booking_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Booking Id"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "revoked_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked By"
+          },
+          "revoke_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoke Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "booking_id",
+          "action",
+          "reason",
+          "created_by",
+          "created_at",
+          "expires_at",
+          "revoked_at",
+          "revoked_by",
+          "revoke_reason"
+        ],
+        "title": "OverrideOut"
+      },
+      "OverrideRevokeRequest": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "OverrideRevokeRequest"
       },
       "PaginatedResponse_AuditLogOut_": {
         "properties": {
@@ -12751,6 +15491,27 @@
           "total"
         ],
         "title": "PaginatedResponse[ExpenseOut]"
+      },
+      "PaginatedResponse_FairQueueDecisionOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FairQueueDecisionOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "PaginatedResponse[FairQueueDecisionOut]"
       },
       "PaginatedResponse_FarmerGroupOut_": {
         "properties": {
@@ -13289,6 +16050,87 @@
         ],
         "title": "PaymentReverseRequest"
       },
+      "PublicQueueItem": {
+        "properties": {
+          "short_code": {
+            "type": "string",
+            "title": "Short Code"
+          },
+          "village_name": {
+            "type": "string",
+            "title": "Village Name"
+          },
+          "service_name": {
+            "type": "string",
+            "title": "Service Name"
+          },
+          "requested_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Requested Date"
+          },
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "approx_wait_hours": {
+            "type": "integer",
+            "title": "Approx Wait Hours"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "starvation_guard": {
+            "type": "boolean",
+            "title": "Starvation Guard"
+          },
+          "override": {
+            "type": "boolean",
+            "title": "Override"
+          }
+        },
+        "type": "object",
+        "required": [
+          "short_code",
+          "village_name",
+          "service_name",
+          "requested_date",
+          "rank",
+          "approx_wait_hours",
+          "reason",
+          "starvation_guard",
+          "override"
+        ],
+        "title": "PublicQueueItem"
+      },
+      "PublicQueueResponse": {
+        "properties": {
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "queue_size": {
+            "type": "integer",
+            "title": "Queue Size"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PublicQueueItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "generated_at",
+          "queue_size",
+          "items"
+        ],
+        "title": "PublicQueueResponse"
+      },
       "PublicReportResponse": {
         "properties": {
           "scope": {
@@ -13580,6 +16422,30 @@
             "title": "Road Type",
             "default": "district_road"
           },
+          "condition_factor": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 1.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Condition Factor",
+            "default": "1.000"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
           "is_active": {
             "type": "boolean",
             "title": "Is Active",
@@ -13618,6 +16484,22 @@
           "road_type": {
             "type": "string",
             "title": "Road Type"
+          },
+          "condition_factor": {
+            "type": "string",
+            "title": "Condition Factor",
+            "default": "1.000"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
           },
           "is_active": {
             "type": "boolean",
@@ -13680,6 +16562,32 @@
               }
             ],
             "title": "Road Type"
+          },
+          "condition_factor": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 1.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condition Factor"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
           },
           "is_active": {
             "anyOf": [
@@ -13809,6 +16717,15 @@
             },
             "type": "array",
             "title": "Legs"
+          },
+          "avoided_edges": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Avoided Edges",
+            "default": []
           },
           "version": {
             "type": "integer",
@@ -14349,6 +17266,59 @@
         },
         "type": "object",
         "title": "ServiceUpdate"
+      },
+      "SimulateEntryOut": {
+        "properties": {
+          "booking_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Booking Id"
+          },
+          "village_name": {
+            "type": "string",
+            "title": "Village Name"
+          },
+          "service_name": {
+            "type": "string",
+            "title": "Service Name"
+          },
+          "active_rank": {
+            "type": "integer",
+            "title": "Active Rank"
+          },
+          "simulated_rank": {
+            "type": "integer",
+            "title": "Simulated Rank"
+          },
+          "rank_delta": {
+            "type": "integer",
+            "title": "Rank Delta"
+          },
+          "active_score": {
+            "type": "number",
+            "title": "Active Score"
+          },
+          "simulated_score": {
+            "type": "number",
+            "title": "Simulated Score"
+          },
+          "flags": {
+            "$ref": "#/components/schemas/FairQueueFlagsOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "booking_id",
+          "village_name",
+          "service_name",
+          "active_rank",
+          "simulated_rank",
+          "rank_delta",
+          "active_score",
+          "simulated_score",
+          "flags"
+        ],
+        "title": "SimulateEntryOut"
       },
       "SparePartAdjustRequest": {
         "properties": {
@@ -15524,6 +18494,11 @@
             "type": "string",
             "title": "Bigha To Acre"
           },
+          "is_depot": {
+            "type": "boolean",
+            "title": "Is Depot",
+            "default": false
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -15620,6 +18595,48 @@
         },
         "type": "object",
         "title": "VillageUpdate"
+      },
+      "WhyNotHigherOut": {
+        "properties": {
+          "above_booking_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Above Booking Id"
+          },
+          "above_rank": {
+            "type": "integer",
+            "title": "Above Rank"
+          },
+          "above_score": {
+            "type": "number",
+            "title": "Above Score"
+          },
+          "score_gap": {
+            "type": "number",
+            "title": "Score Gap"
+          },
+          "factor_diffs": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Factor Diffs"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "above_booking_id",
+          "above_rank",
+          "above_score",
+          "score_gap",
+          "factor_diffs",
+          "summary"
+        ],
+        "title": "WhyNotHigherOut"
       }
     },
     "securitySchemes": {

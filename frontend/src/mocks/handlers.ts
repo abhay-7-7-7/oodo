@@ -21,6 +21,7 @@ import { calculateLateDays, formatDateIST, minutesBetween, shiftDateString, toda
 import { normalizePhoneE164 } from '@/lib/format';
 import { computeDayPlan, computeRoute, computeTravelMatrix, travelMinutesBetween } from './geoGraph';
 import { createSeedDb, DEPOT_COORDS, DEPOT_ID, DEPOT_NAME, type MockDb } from './seedData';
+import { snapshotHandlers } from './snapshotHandlers';
 
 const db: MockDb = createSeedDb();
 
@@ -458,6 +459,7 @@ function buildDuesByVillage(): VillageDuesRow[] {
 }
 
 export const handlers = [
+  ...snapshotHandlers,
   // Health
   http.get(api('/health'), () => HttpResponse.json({ status: 'ok', database: 'ok' })),
 
@@ -1507,7 +1509,7 @@ export const handlers = [
     const startIso = new Date(body.start).toISOString();
     const endIso = body.end
       ? new Date(body.end).toISOString()
-      : new Date(new Date(startIso).getTime() + b.estimated_minutes * 60000).toISOString();
+      : new Date(new Date(startIso).getTime() + (b.estimated_minutes ?? b.est_duration_minutes ?? 60) * 60000).toISOString();
 
     const svc = db.services.find((s) => s.id === b.service_id);
     const machineIds =
@@ -1601,7 +1603,7 @@ export const handlers = [
       operator_id?: string | null;
     };
     const startIso = new Date(body.start).toISOString();
-    const endIso = new Date(new Date(startIso).getTime() + b.estimated_minutes * 60000).toISOString();
+    const endIso = new Date(new Date(startIso).getTime() + (b.estimated_minutes ?? b.est_duration_minutes ?? 60) * 60000).toISOString();
     const machineIds =
       body.machine_ids ??
       b.allocations?.filter((a) => a.resource_type === 'machine').map((a) => a.resource_id) ??

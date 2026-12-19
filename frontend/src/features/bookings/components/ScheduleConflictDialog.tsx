@@ -89,10 +89,13 @@ export function ScheduleConflictDialog({
                 </p>
                 <div className="space-y-2">
                   {alternatives.map((alt, idx) => {
-                    const isAltMachine = alt.kind === 'alternate_machine';
+                    const isAltMachine =
+                      alt.kind === 'alternate_machine' ||
+                      alt.kind === 'alternate_resources' ||
+                      alt.kind === 'alternate_operator';
                     const label = isAltMachine
                       ? t('scheduler.useResource', {
-                          label: alt.label || alt.machine_codes?.[0] || 'Alternate machine',
+                          label: alt.label || alt.machine_codes?.[0] || 'Alternate resource set',
                         })
                       : t('scheduler.useTime', { time: formatTimeIST(alt.start) });
 

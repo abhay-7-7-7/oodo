@@ -168,6 +168,7 @@ export interface Operator {
   shift_end: string;
   works_days: number[];
   is_active: boolean;
+  home_village_id?: string | null;
 }
 
 export interface OperatorLeave {
@@ -314,11 +315,19 @@ export interface Booking {
   service_name: string;
   billing_basis?: 'hour' | 'acre' | 'day';
   rate?: string;
-  estimated_minutes: number;
+  estimated_minutes?: number;
+  est_duration_minutes?: number;
   estimated_amount?: string;
   requested_date: string;
+  deadline?: string | null;
   preferred_window?: string | null;
   status: BookingStatus;
+  score?: number | null;
+  rank?: number | null;
+  factors?: Record<string, unknown> | null;
+  flags?: { at_risk?: boolean; starvation_guard?: boolean; override?: string | null } | null;
+  explanation?: string | null;
+  explanation_hi?: string | null;
   notes?: string | null;
   cancel_reason?: string | null;
   group_id?: string | null;
@@ -649,6 +658,21 @@ export interface PublicReportData {
   dues_by_village: VillageDuesRow[];
 }
 
+export interface HealthResponse {
+  status: string;
+  database: string;
+  demo_tools?: boolean;
+}
+
+export interface GeoMetaResponse {
+  depot: { id: string; name: string; lat: number; lng: number } | null;
+  village_count: number;
+  graph_version: number;
+  bounds: { south: number; west: number; north: number; east: number };
+  center: { lat: number; lng: number };
+  default_zoom: number;
+}
+
 // GeoJSON types (RFC 7946 [lng, lat])
 export interface GeoVillageFeature {
   type: 'Feature';
@@ -663,6 +687,8 @@ export interface GeoVillageFeature {
     dues_total: string;
     bigha_to_acre: string;
     is_depot?: boolean;
+    tools_out?: number;
+    machines_here?: string[];
   };
 }
 
@@ -680,7 +706,10 @@ export interface GeoRoadFeature {
     village_b_id: string;
     distance_km: number;
     road_type: 'kachha' | 'village_road' | 'district_road' | 'state_highway' | string;
+    condition_factor?: number;
+    note?: string | null;
     base_minutes: number;
+    effective_minutes?: number;
     is_active: boolean;
   };
 }
@@ -688,6 +717,16 @@ export interface GeoRoadFeature {
 export interface GeoRoadCollection {
   type: 'FeatureCollection';
   features: GeoRoadFeature[];
+}
+
+export interface AvoidedEdge {
+  from_name?: string;
+  to_name?: string;
+  road_type?: string;
+  direct_minutes?: number;
+  chosen_minutes?: number;
+  saved_minutes?: number;
+  note?: string | null;
 }
 
 export interface GeoRouteResponse {
@@ -698,6 +737,7 @@ export interface GeoRouteResponse {
   geometry: { type: 'LineString'; coordinates: Array<[number, number]> };
   distance_km: number;
   minutes: number;
+  avoided_edges?: AvoidedEdge[];
   version: number;
   legs: Array<{
     from_id: string;
@@ -718,23 +758,138 @@ export interface GeoTravelMatrix {
   matrix: number[][];
 }
 
+export type FleetLocationKind =
+  | 'in_inventory'
+  | 'deployed'
+  | 'on_job'
+  | 'broken'
+  | 'in_service';
+
 export interface GeoFleetItem {
   resource_type: 'machine' | 'operator';
   resource_id: string;
   label: string;
-  machine_type?: MachineType;
-  status: 'available' | 'on_job' | 'broken' | 'in_service';
+  code?: string | null;
+  type?: string | null;
+  machine_type?: MachineType | string | null;
+  status: 'available' | 'on_job' | 'broken' | 'in_service' | 'active' | 'inactive' | string;
+  location_kind?: FleetLocationKind;
+  village_id?: string | null;
+  village_name?: string | null;
   current_village_id?: string | null;
   current_village_name?: string | null;
-  current_job?: { booking_id: string; village_name: string; start: string; end: string } | null;
+  since?: string | null;
+  current_job?: { booking_id: string; village_id?: string | null; village_name: string; start: string; end: string } | null;
   next_job?: {
     booking_id: string;
-    village_id: string;
+    village_id: string | null;
     village_name: string;
     start: string;
     end: string;
   } | null;
-  geometry: { type: 'Point'; coordinates: [number, number] };
+  geometry: { type: 'Point'; coordinates: [number, number] } | null;
+}
+
+export interface GeoFleetSummary {
+  total_machines: number;
+  total_operators: number;
+  by_village: Record<string, number>;
+  by_type: Record<string, number>;
+  by_location_kind: Record<string, number>;
+}
+
+export interface GeoFleetResponse {
+  items: GeoFleetItem[];
+  summary: GeoFleetSummary;
+}
+
+export interface NearestMachineItem {
+  machine_id: string;
+  code: string;
+  type: string;
+  status: string;
+  current_village_id?: string | null;
+  current_village_name?: string | null;
+  origin_village_id?: string | null;
+  origin_village_name?: string | null;
+  travel_minutes: number;
+  feasible: boolean;
+  reason?: string | null;
+  earliest_feasible_start?: string | null;
+  is_nearest: boolean;
+}
+
+export interface NearestMachinesResponse {
+  village_id: string;
+  service_id: string;
+  start: string;
+  end: string;
+  items: NearestMachineItem[];
+}
+
+export interface FairQueueFactorDetail {
+  raw: number | string | null;
+  normalised: number;
+  weight: number;
+  contribution: number;
+}
+
+export interface FairQueueEntry {
+  booking_id: string;
+  rank: number;
+  queue_size?: number;
+  score: number;
+  farmer_id?: string;
+  farmer_name?: string;
+  village_id?: string;
+  village_name?: string;
+  service_id?: string;
+  service_name?: string;
+  requested_date?: string;
+  status?: string;
+  factors: Record<string, FairQueueFactorDetail>;
+  flags: {
+    at_risk?: boolean;
+    starvation_guard?: boolean;
+    override?: string | null;
+  };
+  explanation: string;
+  explanation_hi?: string;
+}
+
+export interface FairQueueExplainResponse {
+  entry: FairQueueEntry;
+  above?: {
+    booking_id: string;
+    rank: number;
+    score: number;
+    factor_diffs: Record<string, number>;
+  } | null;
+}
+
+export interface FairQueueConfig {
+  id: string;
+  version: number;
+  weights: Record<string, number>;
+  params: Record<string, number>;
+  is_active: boolean;
+  created_at: string;
+  note?: string | null;
+}
+
+export interface PublicQueueItem {
+  booking_code: string;
+  village_name: string;
+  service_name: string;
+  requested_date: string;
+  rank: number;
+  wait_hours: number;
+  reason: string;
+  flags: {
+    at_risk?: boolean;
+    starvation_guard?: boolean;
+    override?: string | null;
+  };
 }
 
 export interface GeoDayPlanStop {
@@ -804,6 +959,7 @@ export interface RoadAdmin {
   road_type: 'kachha' | 'village_road' | 'district_road' | 'state_highway';
   base_minutes: number;
   is_active: boolean;
+  home_village_id?: string | null;
 }
 
 export interface SpeedProfile {
@@ -815,4 +971,6 @@ export interface SpeedProfile {
 export interface GeoSettings {
   rain_multiplier: number;
   road_type_factors: Record<string, number>;
+  elapsed_ms?: number | null;
+  graph_version?: number | null;
 }

@@ -392,6 +392,23 @@ export interface paths {
         patch: operations["update_machine_api_v1_machines__machine_id__patch"];
         trace?: never;
     };
+    "/api/v1/machines/{machine_id}/location": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Machine Location */
+        put: operations["update_machine_location_api_v1_machines__machine_id__location_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/operators": {
         parameters: {
             query?: never;
@@ -654,6 +671,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/geo/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Geo Meta */
+        get: operations["geo_meta_api_v1_geo_meta_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/geo/matrix-table": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Geo Matrix Table */
+        get: operations["geo_matrix_table_api_v1_geo_matrix_table_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/geo/villages": {
         parameters: {
             query?: never;
@@ -792,6 +843,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/geo/nearest-machines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Geo Nearest Machines */
+        get: operations["geo_nearest_machines_api_v1_geo_nearest_machines_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/geo/fleet/shuffle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Geo Fleet Shuffle */
+        post: operations["geo_fleet_shuffle_api_v1_geo_fleet_shuffle_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/geo/day-plan": {
         parameters: {
             query?: never;
@@ -890,6 +975,23 @@ export interface paths {
         put?: never;
         /** Rebuild Matrix */
         post: operations["rebuild_matrix_api_v1_geo_rebuild_matrix_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dev/demo/booking-burst": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dev Demo Booking Burst */
+        post: operations["dev_demo_booking_burst_api_v1_dev_demo_booking_burst_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1114,6 +1216,212 @@ export interface paths {
         put?: never;
         /** Unschedule Booking */
         post: operations["unschedule_booking_api_v1_bookings__booking_id__unschedule_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fairqueue/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Fairqueue Queue */
+        get: operations["get_fairqueue_queue_api_v1_fairqueue_queue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fairqueue/bookings/{booking_id}/explain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Explain Booking */
+        get: operations["explain_booking_api_v1_fairqueue_bookings__booking_id__explain_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fairqueue/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Compare Bookings */
+        get: operations["compare_bookings_api_v1_fairqueue_compare_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fairqueue/simulate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Simulate Queue */
+        post: operations["simulate_queue_api_v1_fairqueue_simulate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fairqueue/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Config */
+        get: operations["get_config_api_v1_fairqueue_config_get"];
+        /** Put Config */
+        put: operations["put_config_api_v1_fairqueue_config_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fairqueue/config/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Config History */
+        get: operations["get_config_history_api_v1_fairqueue_config_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fairqueue/overrides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Overrides */
+        get: operations["list_overrides_api_v1_fairqueue_overrides_get"];
+        put?: never;
+        /** Create Override */
+        post: operations["create_override_api_v1_fairqueue_overrides_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fairqueue/overrides/{override_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke Override */
+        delete: operations["revoke_override_api_v1_fairqueue_overrides__override_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fairqueue/allocate-next": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Allocate Next */
+        post: operations["allocate_next_api_v1_fairqueue_allocate_next_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fairqueue/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Decisions */
+        get: operations["list_decisions_api_v1_fairqueue_decisions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fairqueue/my-position": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Position */
+        get: operations["my_position_api_v1_fairqueue_my_position_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public Queue */
+        get: operations["public_queue_api_v1_public_queue_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1757,6 +2065,66 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AllocateNextItemResult */
+        AllocateNextItemResult: {
+            /**
+             * Booking Id
+             * Format: uuid
+             */
+            booking_id: string;
+            /** Rank */
+            rank: number;
+            /** Score */
+            score: number;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "scheduled" | "skipped";
+            /** Skip Reason */
+            skip_reason?: string | null;
+            /** Slot Start */
+            slot_start?: string | null;
+            /** Slot End */
+            slot_end?: string | null;
+            /** Job Id */
+            job_id?: string | null;
+            /**
+             * Resource Ids
+             * @default []
+             */
+            resource_ids: string[];
+        };
+        /** AllocateNextRequest */
+        AllocateNextRequest: {
+            /** Service Id */
+            service_id?: string | null;
+            /** Date */
+            date?: string | null;
+            /**
+             * Max Bookings
+             * @default 10
+             */
+            max_bookings: number;
+            /**
+             * Dry Run
+             * @default false
+             */
+            dry_run: boolean;
+        };
+        /** AllocateNextResponse */
+        AllocateNextResponse: {
+            /** Config Version */
+            config_version: number;
+            /** Dry Run */
+            dry_run: boolean;
+            /** Scheduled Count */
+            scheduled_count: number;
+            /** Skipped Count */
+            skipped_count: number;
+            /** Results */
+            results: components["schemas"]["AllocateNextItemResult"][];
+        };
         /** AllocationOut */
         AllocationOut: {
             /**
@@ -1893,6 +2261,23 @@ export interface components {
              */
             file: string;
         };
+        /** BookingBurstRequest */
+        BookingBurstRequest: {
+            /**
+             * N
+             * @default 20
+             */
+            n: number;
+            /** Service Id */
+            service_id?: string | null;
+        };
+        /** BookingBurstResponse */
+        BookingBurstResponse: {
+            /** Created */
+            created: number;
+            /** Booking Ids */
+            booking_ids: string[];
+        };
         /** BookingCancelRequest */
         BookingCancelRequest: {
             /** Reason */
@@ -1927,6 +2312,8 @@ export interface components {
              * Format: date
              */
             requested_date: string;
+            /** Deadline */
+            deadline?: string | null;
             /** Preferred Window Start */
             preferred_window_start?: string | null;
             /** Preferred Window End */
@@ -1965,6 +2352,8 @@ export interface components {
              * Format: date
              */
             requested_date: string;
+            /** Deadline */
+            deadline?: string | null;
             /** Preferred Window Start */
             preferred_window_start: string | null;
             /** Preferred Window End */
@@ -1991,6 +2380,22 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+            /** Score */
+            score?: number | null;
+            /** Rank */
+            rank?: number | null;
+            /** Factors */
+            factors?: {
+                [key: string]: unknown;
+            } | null;
+            /** Flags */
+            flags?: {
+                [key: string]: unknown;
+            } | null;
+            /** Explanation */
+            explanation?: string | null;
+            /** Explanation Hi */
+            explanation_hi?: string | null;
         };
         /** BookingScheduleRequest */
         BookingScheduleRequest: {
@@ -2019,6 +2424,8 @@ export interface components {
         BookingUpdate: {
             /** Requested Date */
             requested_date?: string | null;
+            /** Deadline */
+            deadline?: string | null;
             /** Preferred Window Start */
             preferred_window_start?: string | null;
             /** Preferred Window End */
@@ -2234,6 +2641,13 @@ export interface components {
             idle_minutes: number;
             /** Infeasible */
             infeasible: boolean;
+            /**
+             * Avoided Edges
+             * @default []
+             */
+            avoided_edges: {
+                [key: string]: unknown;
+            }[];
             geometry?: components["schemas"]["GeoLineString"] | null;
         };
         /** DayPlanResponse */
@@ -2365,6 +2779,254 @@ export interface components {
             date?: string | null;
             /** Note */
             note?: string | null;
+        };
+        /** FactorDetailOut */
+        FactorDetailOut: {
+            /** Raw */
+            raw?: number | null;
+            /** Normalised */
+            normalised: number;
+            /** Weight */
+            weight: number;
+            /** Contribution */
+            contribution: number;
+        };
+        /** FairQueueCompareResponse */
+        FairQueueCompareResponse: {
+            /** Config Version */
+            config_version: number;
+            a: components["schemas"]["FairQueueEntryOut"];
+            b: components["schemas"]["FairQueueEntryOut"];
+            /** Score Diff A Minus B */
+            score_diff_a_minus_b: number;
+            /** Factor Diffs A Minus B */
+            factor_diffs_a_minus_b: {
+                [key: string]: number;
+            };
+            /**
+             * Winner Booking Id
+             * Format: uuid
+             */
+            winner_booking_id: string;
+            /** Winning Factors */
+            winning_factors: string[];
+        };
+        /** FairQueueConfigOut */
+        FairQueueConfigOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Version */
+            version: number;
+            /** Weights */
+            weights: {
+                [key: string]: number;
+            };
+            /** Params */
+            params: {
+                [key: string]: unknown;
+            };
+            /** Is Active */
+            is_active: boolean;
+            /** Created By */
+            created_by: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Note */
+            note: string | null;
+        };
+        /** FairQueueConfigUpdateRequest */
+        FairQueueConfigUpdateRequest: {
+            /** Weights */
+            weights: {
+                [key: string]: number;
+            };
+            /** Params */
+            params?: {
+                [key: string]: unknown;
+            } | null;
+            /** Note */
+            note?: string | null;
+        };
+        /** FairQueueDecisionOut */
+        FairQueueDecisionOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Booking Id
+             * Format: uuid
+             */
+            booking_id: string;
+            /** Config Version */
+            config_version: number;
+            /** Score */
+            score: string;
+            /** Factors */
+            factors: {
+                [key: string]: unknown;
+            };
+            /** Rank */
+            rank: number;
+            /** Queue Size */
+            queue_size: number;
+            /**
+             * Decided At
+             * Format: date-time
+             */
+            decided_at: string;
+            /** Outcome */
+            outcome: string;
+            /** Skip Reason */
+            skip_reason: string | null;
+        };
+        /** FairQueueEntryOut */
+        FairQueueEntryOut: {
+            /**
+             * Booking Id
+             * Format: uuid
+             */
+            booking_id: string;
+            /** Short Code */
+            short_code: string;
+            /**
+             * Farmer Id
+             * Format: uuid
+             */
+            farmer_id: string;
+            /** Farmer Name */
+            farmer_name: string;
+            /**
+             * Village Id
+             * Format: uuid
+             */
+            village_id: string;
+            /** Village Name */
+            village_name: string;
+            /**
+             * Service Id
+             * Format: uuid
+             */
+            service_id: string;
+            /** Service Name */
+            service_name: string;
+            /** Group Id */
+            group_id?: string | null;
+            /**
+             * Requested Date
+             * Format: date
+             */
+            requested_date: string;
+            /** Deadline */
+            deadline?: string | null;
+            /** Rank */
+            rank: number;
+            /** Score */
+            score: number;
+            /** Wait Hours */
+            wait_hours: number;
+            /** Laxity Hours */
+            laxity_hours?: number | null;
+            /** Served Jobs */
+            served_jobs: number;
+            /** Factors */
+            factors: {
+                [key: string]: components["schemas"]["FactorDetailOut"];
+            };
+            flags: components["schemas"]["FairQueueFlagsOut"];
+            override?: components["schemas"]["FairQueueOverrideBrief"] | null;
+            /** Explanation */
+            explanation: string;
+            /** Explanation Hi */
+            explanation_hi: string;
+        };
+        /** FairQueueExplainResponse */
+        FairQueueExplainResponse: {
+            /** Config Version */
+            config_version: number;
+            /** Queue Size */
+            queue_size: number;
+            entry: components["schemas"]["FairQueueEntryOut"];
+            why_not_higher?: components["schemas"]["WhyNotHigherOut"] | null;
+        };
+        /** FairQueueFlagsOut */
+        FairQueueFlagsOut: {
+            /** At Risk */
+            at_risk: boolean;
+            /** Starvation Guard */
+            starvation_guard: boolean;
+            /** Override */
+            override?: string | null;
+        };
+        /** FairQueueListResponse */
+        FairQueueListResponse: {
+            /** Config Version */
+            config_version: number;
+            /** Queue Size */
+            queue_size: number;
+            /**
+             * Computed At
+             * Format: date-time
+             */
+            computed_at: string;
+            /** Items */
+            items: components["schemas"]["FairQueueEntryOut"][];
+        };
+        /** FairQueueOverrideBrief */
+        FairQueueOverrideBrief: {
+            /**
+             * Override Id
+             * Format: uuid
+             */
+            override_id: string;
+            /** Action */
+            action: string;
+            /** Reason */
+            reason: string;
+            /** Created By */
+            created_by: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Expires At */
+            expires_at?: string | null;
+        };
+        /** FairQueueSimulateRequest */
+        FairQueueSimulateRequest: {
+            /** Weights */
+            weights?: {
+                [key: string]: number;
+            } | null;
+            /** Params */
+            params?: {
+                [key: string]: unknown;
+            } | null;
+            /** Service Id */
+            service_id?: string | null;
+        };
+        /** FairQueueSimulateResponse */
+        FairQueueSimulateResponse: {
+            /** Active Config Version */
+            active_config_version: number;
+            /** Candidate Weights */
+            candidate_weights: {
+                [key: string]: number;
+            };
+            /** Candidate Params */
+            candidate_params: {
+                [key: string]: unknown;
+            };
+            /** Items */
+            items: components["schemas"]["SimulateEntryOut"][];
         };
         /** FarmerCreate */
         FarmerCreate: {
@@ -2596,6 +3258,32 @@ export interface components {
             /** Reference */
             reference?: string | null;
         };
+        /** FarmerPositionItem */
+        FarmerPositionItem: {
+            /**
+             * Booking Id
+             * Format: uuid
+             */
+            booking_id: string;
+            /** Short Code */
+            short_code: string;
+            /** Service Name */
+            service_name: string;
+            /**
+             * Requested Date
+             * Format: date
+             */
+            requested_date: string;
+            /** Rank */
+            rank: number;
+            /** Queue Size */
+            queue_size: number;
+            /** Explanation */
+            explanation: string;
+            /** Explanation Hi */
+            explanation_hi: string;
+            flags: components["schemas"]["FairQueueFlagsOut"];
+        };
         /** FarmerUpdate */
         FarmerUpdate: {
             /** Name */
@@ -2711,19 +3399,79 @@ export interface components {
             resource_id: string;
             /** Label */
             label: string;
+            /** Code */
+            code?: string | null;
+            /** Type */
+            type?: string | null;
             /** Machine Type */
             machine_type?: string | null;
             /** Status */
             status: string;
+            /**
+             * Location Kind
+             * @default in_inventory
+             * @enum {string}
+             */
+            location_kind: "in_inventory" | "deployed" | "on_job" | "broken" | "in_service";
+            /** Village Id */
+            village_id?: string | null;
+            /** Village Name */
+            village_name?: string | null;
             /** Current Village Id */
             current_village_id?: string | null;
             /** Current Village Name */
             current_village_name?: string | null;
+            /** Since */
+            since?: string | null;
+            /** Current Job */
+            current_job?: {
+                [key: string]: unknown;
+            } | null;
             /** Next Job */
             next_job?: {
                 [key: string]: unknown;
             } | null;
             geometry?: components["schemas"]["GeoPoint"] | null;
+        };
+        /** FleetResponse */
+        FleetResponse: {
+            /** Items */
+            items: components["schemas"]["FleetLocationItem"][];
+            summary: components["schemas"]["FleetSummary"];
+        };
+        /** FleetShuffleRequest */
+        FleetShuffleRequest: {
+            /** Seed */
+            seed?: number | null;
+        };
+        /** FleetShuffleResponse */
+        FleetShuffleResponse: {
+            /** Seed */
+            seed: number;
+            /** Machines Updated */
+            machines_updated: number;
+            /** Operators Updated */
+            operators_updated: number;
+            fleet: components["schemas"]["FleetResponse"];
+        };
+        /** FleetSummary */
+        FleetSummary: {
+            /** Total Machines */
+            total_machines: number;
+            /** Total Operators */
+            total_operators: number;
+            /** By Village */
+            by_village: {
+                [key: string]: number;
+            };
+            /** By Type */
+            by_type: {
+                [key: string]: number;
+            };
+            /** By Location Kind */
+            by_location_kind: {
+                [key: string]: number;
+            };
         };
         /** FuelLogCreate */
         FuelLogCreate: {
@@ -2821,6 +3569,27 @@ export interface components {
             /** Coordinates */
             coordinates: number[][];
         };
+        /** GeoMetaResponse */
+        GeoMetaResponse: {
+            /** Depot */
+            depot?: {
+                [key: string]: unknown;
+            } | null;
+            /** Village Count */
+            village_count: number;
+            /** Graph Version */
+            graph_version: number;
+            /** Bounds */
+            bounds: {
+                [key: string]: number;
+            };
+            /** Center */
+            center: {
+                [key: string]: number;
+            };
+            /** Default Zoom */
+            default_zoom: number;
+        };
         /** GeoPoint */
         GeoPoint: {
             /**
@@ -2840,6 +3609,10 @@ export interface components {
             road_type_factors: {
                 [key: string]: number;
             };
+            /** Elapsed Ms */
+            elapsed_ms?: number | null;
+            /** Graph Version */
+            graph_version?: number | null;
         };
         /** GeoSettingsUpdate */
         GeoSettingsUpdate: {
@@ -3357,6 +4130,10 @@ export interface components {
             purchase_date?: string | null;
             /** Notes */
             notes?: string | null;
+            /** Current Village Id */
+            current_village_id?: string | null;
+            /** Location Note */
+            location_note?: string | null;
         };
         /** MachineDashboardItem */
         MachineDashboardItem: {
@@ -3379,6 +4156,16 @@ export interface components {
             hours_worked: string;
             /** Utilisation Pct */
             utilisation_pct: string;
+        };
+        /** MachineLocationUpdate */
+        MachineLocationUpdate: {
+            /**
+             * Village Id
+             * Format: uuid
+             */
+            village_id: string;
+            /** Note */
+            note?: string | null;
         };
         /** MachineOut */
         MachineOut: {
@@ -3403,6 +4190,12 @@ export interface components {
             purchase_date: string | null;
             /** Notes */
             notes: string | null;
+            /** Current Village Id */
+            current_village_id?: string | null;
+            /** Location Note */
+            location_note?: string | null;
+            /** Location Updated At */
+            location_updated_at?: string | null;
             /**
              * Created At
              * Format: date-time
@@ -3454,6 +4247,83 @@ export interface components {
             purchase_date?: string | null;
             /** Notes */
             notes?: string | null;
+            /** Current Village Id */
+            current_village_id?: string | null;
+            /** Location Note */
+            location_note?: string | null;
+        };
+        /** MatrixTableResponse */
+        MatrixTableResponse: {
+            /** Version */
+            version: number;
+            /** Machine Type */
+            machine_type: string;
+            /** Names */
+            names: string[];
+            /** Rows */
+            rows: {
+                [key: string]: unknown;
+            }[];
+        };
+        /** NearestMachineItem */
+        NearestMachineItem: {
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Code */
+            code: string;
+            /** Type */
+            type: string;
+            /** Status */
+            status: string;
+            /** Current Village Id */
+            current_village_id?: string | null;
+            /** Current Village Name */
+            current_village_name?: string | null;
+            /** Origin Village Id */
+            origin_village_id?: string | null;
+            /** Origin Village Name */
+            origin_village_name?: string | null;
+            /** Travel Minutes */
+            travel_minutes: number;
+            /** Feasible */
+            feasible: boolean;
+            /** Reason */
+            reason?: string | null;
+            /** Earliest Feasible Start */
+            earliest_feasible_start?: string | null;
+            /**
+             * Is Nearest
+             * @default false
+             */
+            is_nearest: boolean;
+        };
+        /** NearestMachinesResponse */
+        NearestMachinesResponse: {
+            /**
+             * Village Id
+             * Format: uuid
+             */
+            village_id: string;
+            /**
+             * Service Id
+             * Format: uuid
+             */
+            service_id: string;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Items */
+            items: components["schemas"]["NearestMachineItem"][];
         };
         /** NotificationOut */
         NotificationOut: {
@@ -3552,6 +4422,8 @@ export interface components {
              * @default true
              */
             is_active: boolean;
+            /** Home Village Id */
+            home_village_id?: string | null;
         };
         /** OperatorLeaveCreate */
         OperatorLeaveCreate: {
@@ -3637,6 +4509,8 @@ export interface components {
             works_days: number[];
             /** Is Active */
             is_active: boolean;
+            /** Home Village Id */
+            home_village_id?: string | null;
             /**
              * Created At
              * Format: date-time
@@ -3724,6 +4598,62 @@ export interface components {
             works_days?: number[] | null;
             /** Is Active */
             is_active?: boolean | null;
+            /** Home Village Id */
+            home_village_id?: string | null;
+        };
+        /** OverrideCreateRequest */
+        OverrideCreateRequest: {
+            /**
+             * Booking Id
+             * Format: uuid
+             */
+            booking_id: string;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "pin_top" | "demote";
+            /** Reason */
+            reason: string;
+            /** Expires At */
+            expires_at?: string | null;
+        };
+        /** OverrideOut */
+        OverrideOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Booking Id
+             * Format: uuid
+             */
+            booking_id: string;
+            /** Action */
+            action: string;
+            /** Reason */
+            reason: string;
+            /** Created By */
+            created_by: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Expires At */
+            expires_at: string | null;
+            /** Revoked At */
+            revoked_at: string | null;
+            /** Revoked By */
+            revoked_by: string | null;
+            /** Revoke Reason */
+            revoke_reason: string | null;
+        };
+        /** OverrideRevokeRequest */
+        OverrideRevokeRequest: {
+            /** Reason */
+            reason: string;
         };
         /** PaginatedResponse[AuditLogOut] */
         PaginatedResponse_AuditLogOut_: {
@@ -3743,6 +4673,13 @@ export interface components {
         PaginatedResponse_ExpenseOut_: {
             /** Items */
             items: components["schemas"]["ExpenseOut"][];
+            /** Total */
+            total: number;
+        };
+        /** PaginatedResponse[FairQueueDecisionOut] */
+        PaginatedResponse_FairQueueDecisionOut_: {
+            /** Items */
+            items: components["schemas"]["FairQueueDecisionOut"][];
             /** Total */
             total: number;
         };
@@ -3939,6 +4876,42 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** PublicQueueItem */
+        PublicQueueItem: {
+            /** Short Code */
+            short_code: string;
+            /** Village Name */
+            village_name: string;
+            /** Service Name */
+            service_name: string;
+            /**
+             * Requested Date
+             * Format: date
+             */
+            requested_date: string;
+            /** Rank */
+            rank: number;
+            /** Approx Wait Hours */
+            approx_wait_hours: number;
+            /** Reason */
+            reason: string;
+            /** Starvation Guard */
+            starvation_guard: boolean;
+            /** Override */
+            override: boolean;
+        };
+        /** PublicQueueResponse */
+        PublicQueueResponse: {
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Queue Size */
+            queue_size: number;
+            /** Items */
+            items: components["schemas"]["PublicQueueItem"][];
+        };
         /** PublicReportResponse */
         PublicReportResponse: {
             /** Scope */
@@ -4063,6 +5036,13 @@ export interface components {
              */
             road_type: "state_highway" | "district_road" | "village_road" | "kachha";
             /**
+             * Condition Factor
+             * @default 1.000
+             */
+            condition_factor: number | string;
+            /** Note */
+            note?: string | null;
+            /**
              * Is Active
              * @default true
              */
@@ -4089,6 +5069,13 @@ export interface components {
             distance_km: string;
             /** Road Type */
             road_type: string;
+            /**
+             * Condition Factor
+             * @default 1.000
+             */
+            condition_factor: string;
+            /** Note */
+            note?: string | null;
             /** Is Active */
             is_active: boolean;
             /**
@@ -4108,6 +5095,10 @@ export interface components {
             distance_km?: number | string | null;
             /** Road Type */
             road_type?: ("state_highway" | "district_road" | "village_road" | "kachha") | null;
+            /** Condition Factor */
+            condition_factor?: number | string | null;
+            /** Note */
+            note?: string | null;
             /** Is Active */
             is_active?: boolean | null;
         };
@@ -4173,6 +5164,13 @@ export interface components {
             minutes: number;
             /** Legs */
             legs: components["schemas"]["RouteLegOut"][];
+            /**
+             * Avoided Edges
+             * @default []
+             */
+            avoided_edges: {
+                [key: string]: unknown;
+            }[];
             /** Version */
             version: number;
         };
@@ -4404,6 +5402,29 @@ export interface components {
             active?: boolean | null;
             /** Requirements */
             requirements?: components["schemas"]["ServiceRequirementIn"][] | null;
+        };
+        /** SimulateEntryOut */
+        SimulateEntryOut: {
+            /**
+             * Booking Id
+             * Format: uuid
+             */
+            booking_id: string;
+            /** Village Name */
+            village_name: string;
+            /** Service Name */
+            service_name: string;
+            /** Active Rank */
+            active_rank: number;
+            /** Simulated Rank */
+            simulated_rank: number;
+            /** Rank Delta */
+            rank_delta: number;
+            /** Active Score */
+            active_score: number;
+            /** Simulated Score */
+            simulated_score: number;
+            flags: components["schemas"]["FairQueueFlagsOut"];
         };
         /** SparePartAdjustRequest */
         SparePartAdjustRequest: {
@@ -4849,6 +5870,11 @@ export interface components {
             /** Bigha To Acre */
             bigha_to_acre: string;
             /**
+             * Is Depot
+             * @default false
+             */
+            is_depot: boolean;
+            /**
              * Created At
              * Format: date-time
              */
@@ -4871,6 +5897,26 @@ export interface components {
             lng?: number | string | null;
             /** Bigha To Acre */
             bigha_to_acre?: number | string | null;
+        };
+        /** WhyNotHigherOut */
+        WhyNotHigherOut: {
+            /**
+             * Above Booking Id
+             * Format: uuid
+             */
+            above_booking_id: string;
+            /** Above Rank */
+            above_rank: number;
+            /** Above Score */
+            above_score: number;
+            /** Score Gap */
+            score_gap: number;
+            /** Factor Diffs */
+            factor_diffs: {
+                [key: string]: number;
+            };
+            /** Summary */
+            summary: string;
         };
     };
     responses: never;
@@ -6032,6 +7078,41 @@ export interface operations {
             };
         };
     };
+    update_machine_location_api_v1_machines__machine_id__location_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MachineLocationUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachineOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_operators_api_v1_operators_get: {
         parameters: {
             query?: {
@@ -6774,6 +7855,57 @@ export interface operations {
             };
         };
     };
+    geo_meta_api_v1_geo_meta_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeoMetaResponse"];
+                };
+            };
+        };
+    };
+    geo_matrix_table_api_v1_geo_matrix_table_get: {
+        parameters: {
+            query?: {
+                machine_type?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatrixTableResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     geo_villages_api_v1_geo_villages_get: {
         parameters: {
             query?: never;
@@ -7044,7 +8176,73 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FleetLocationItem"][];
+                    "application/json": components["schemas"]["FleetResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    geo_nearest_machines_api_v1_geo_nearest_machines_get: {
+        parameters: {
+            query: {
+                village_id: string;
+                service_id: string;
+                start: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NearestMachinesResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    geo_fleet_shuffle_api_v1_geo_fleet_shuffle_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["FleetShuffleRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetShuffleResponse"];
                 };
             };
             /** @description Validation Error */
@@ -7280,6 +8478,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RebuildMatrixResponse"];
+                };
+            };
+        };
+    };
+    dev_demo_booking_burst_api_v1_dev_demo_booking_burst_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["BookingBurstRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingBurstResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -7810,6 +9041,424 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_fairqueue_queue_api_v1_fairqueue_queue_get: {
+        parameters: {
+            query?: {
+                service_id?: string | null;
+                village_id?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FairQueueListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explain_booking_api_v1_fairqueue_bookings__booking_id__explain_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FairQueueExplainResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    compare_bookings_api_v1_fairqueue_compare_get: {
+        parameters: {
+            query: {
+                a: string;
+                b: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FairQueueCompareResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    simulate_queue_api_v1_fairqueue_simulate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FairQueueSimulateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FairQueueSimulateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_config_api_v1_fairqueue_config_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FairQueueConfigOut"];
+                };
+            };
+        };
+    };
+    put_config_api_v1_fairqueue_config_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FairQueueConfigUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FairQueueConfigOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_config_history_api_v1_fairqueue_config_history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FairQueueConfigOut"][];
+                };
+            };
+        };
+    };
+    list_overrides_api_v1_fairqueue_overrides_get: {
+        parameters: {
+            query?: {
+                include_revoked?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverrideOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_override_api_v1_fairqueue_overrides_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OverrideCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverrideOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_override_api_v1_fairqueue_overrides__override_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                override_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OverrideRevokeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverrideOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    allocate_next_api_v1_fairqueue_allocate_next_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AllocateNextRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllocateNextResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_decisions_api_v1_fairqueue_decisions_get: {
+        parameters: {
+            query?: {
+                booking_id?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResponse_FairQueueDecisionOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_position_api_v1_fairqueue_my_position_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FarmerPositionItem"][];
+                };
+            };
+        };
+    };
+    public_queue_api_v1_public_queue_get: {
+        parameters: {
+            query?: {
+                service_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicQueueResponse"];
                 };
             };
             /** @description Validation Error */
@@ -9124,7 +10773,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        [key: string]: string;
+                        [key: string]: string | boolean;
                     };
                 };
             };
