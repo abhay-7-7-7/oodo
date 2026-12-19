@@ -151,7 +151,7 @@ export function AgriPulsePlanPage() {
 
   const triggersQ = useQuery({
     queryKey: ['agripulse', 'triggers'],
-    queryFn: () => request<AgriPulseTrigger[]>('/agripulse/triggers'),
+    queryFn: () => request<Paginated<AgriPulseTrigger>>('/agripulse/triggers?limit=50'),
   });
 
   const servicesQ = useQuery({
@@ -204,7 +204,7 @@ export function AgriPulsePlanPage() {
     setDebouncedOverrides(null);
     setAllocResults(null);
     setOutreachPreview(null);
-    setOutreachTriggerId(plan.trigger_ids[0] ?? triggersQ.data?.[0]?.id ?? 1);
+    setOutreachTriggerId(plan.trigger_ids[0] ?? triggersQ.data?.items?.[0]?.id ?? 1);
   }, [plan, triggersQ.data]);
 
   // 400ms debounced preview query trigger
@@ -247,7 +247,7 @@ export function AgriPulsePlanPage() {
 
   const createFromTriggersMut = useMutation({
     mutationFn: () => {
-      const openIds = (triggersQ.data ?? [])
+      const openIds = (triggersQ.data?.items ?? [])
         .filter((tr) => tr.status === 'open')
         .map((tr) => tr.id);
       return mutate<AgriPulsePlan>('/agripulse/plans', 'POST', { trigger_ids: openIds });
@@ -1115,12 +1115,12 @@ export function AgriPulsePlanPage() {
                 }}
                 className="h-9 flex-1 rounded-xl bg-input px-2.5 text-xs font-semibold"
               >
-                {(triggersQ.data ?? []).map((tr) => (
+                {(triggersQ.data?.items ?? []).map((tr) => (
                   <option key={tr.id} value={String(tr.id)}>
                     Trigger #{tr.id}: {tr.village_name ?? tr.village_id} ({tr.kind})
                   </option>
                 ))}
-                {(triggersQ.data ?? []).length === 0 && (
+                {(triggersQ.data?.items ?? []).length === 0 && (
                   <option value="1">Default Trigger #1</option>
                 )}
               </select>

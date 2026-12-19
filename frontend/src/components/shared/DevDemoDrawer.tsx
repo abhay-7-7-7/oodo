@@ -197,8 +197,8 @@ export function DevDemoDrawer() {
 
   const generateDemandMut = useMutation({
     mutationFn: async () => {
-      const trs = await request<AgriPulseTrigger[]>('/agripulse/triggers');
-      const target = trs.find((x) => x.status === 'open') ?? trs[0];
+      const trs = await request<Paginated<AgriPulseTrigger>>('/agripulse/triggers?limit=50');
+      const target = (trs.items ?? []).find((x) => x.status === 'open') ?? trs.items?.[0];
       if (!target) throw new Error('No open AgriPulse trigger yet — run Monsoon first');
       return mutate<{ created_bookings: number }>('/agripulse/simulation/generate-demand', 'POST', {
         trigger_id: target.id,

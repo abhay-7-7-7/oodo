@@ -126,3 +126,28 @@ MSW implements real SHA-256 chaining, Merkle anchor roots, and `409 STALE_RECORD
 ### FieldProof Frontend Assumptions
 - Client-side photo compression uses `<canvas>` (`1600px` max edge, `0.8` JPEG quality) and falls back cleanly to the raw blob if a headless browser test passes a synthetic non-decodable buffer.
 - `playwright.config.ts` defaults to `channel: 'chrome'` outside `CI` so local runs reuse an installed Chrome binary cleanly; CI uses Playwright's downloaded Chromium.
+
+## AgriPulse (Weather-Triggered Demand & Capacity Planning)
+
+### Routes & Integration Points
+- `/agripulse` — Staff Command Center: persistent `SIMULATED` banner when active, scenario playback (`Monsoon onset`, `Heavy burst`, `Dry spell`), 7 circular village rain gauges with 12-day observed + dashed forecast sparklines, `<GeoMap initialLayer="rain">` with pulsing crossed rings and `MOVE_MACHINE` pre-position arrows, and open demand trigger timeline.
+- `/agripulse/plans` & `/agripulse/plans/:id` — Plan workspace: `draft → approved → applied` stepper, Recharts composed Demand vs Capacity chart (known + expected-additional stacked bars, remaining capacity line, red shortage zones + accessible table), pool bottleneck card, 400 ms debounced What-If simulator (5 daily-profile sliders renormalized to 100%, `Assumption` badges, `"Preview (not saved)"` ribbon), actionable recommendations (`Apply` consequence dialog / `Dismiss` reason / `Show on map`), FairQueue proposed allocations table + `Why this order?` + `Apply allocations`, and Hindi Farmer Outreach (`Preview messages` dry run → `Send to N farmers` with 24 h cooldown notice).
+- `/agripulse/maintenance` — Maintenance Outlook with permanent `"Rule-based indicators from your own records, not a validated failure prediction"` banner, hours-to-service progress bars, projected crossing date highlighting, 90-day breakdowns, MTBF / `"Insufficient data"` (< 3 breakdowns), risk badges (`icon + colour + text`), and detail drawer with 14-day projection chart & `"Schedule service"`.
+- `/agripulse/rainfall`, `/agripulse/rules`, `/agripulse/settings` — Per-village rainfall observation & forecast charts, manual gauge logging, Open-Meteo sync test & CC BY 4.0 attribution, and trigger rules CRUD.
+- **Cross-app integrations:** Dashboard `"Rain watch"` top-3 gauge card, FairQueue `"Rainfall trigger"` vs `"Crop calendar"` urgency chips, Farmer Home dismissible Hindi weather alerts prefilling `/farmer/book?service_id=...&requested_date=...`, and Demo Controls (`Run Monsoon`, `Advance day` / `Shift+A`, `Gen. demand`, `Reset sim`).
+
+### Honesty & Assumptions
+- Every rainfall display includes a source badge (`SIMULATED`, `MANUAL`, or `OPEN-METEO` with `"Weather data by Open-Meteo.com (CC BY 4.0)"`).
+- All demand/capacity numbers carry `"Estimate"` popovers and `"Assumption"` badges on configurable rates (`adoption_rate`, `daily_profile`, `utilisation_factor`, `shift_hours`).
+- No yield, price, crop outcome, or validated machine failure predictions are shown.
+- MSW mock handlers (`src/mocks/agripulseHandlers.ts`) run deterministic scenario playback across the exact 7 static Indore villages (`Sanwer`, `Hatod`, `Gautampura`, `Depalpur`, `Betma`, `Rau`, `Mhow`) matching backend formulas and updating mock fleet positions in place.
+
+### AgriPulse Demo Checklist
+1. Open `/login` → **Owner** → open **AgriPulse → Command center** (`/agripulse`).
+2. Verify the amber `SIMULATED DATA ACTIVE` banner and 7 village rain cards.
+3. Click **Start scenario** (`Monsoon onset`) → **Advance 3 days** → **Advance 1 day** twice; watch forecast warnings appear first and Depalpur cross `100 mm` around Day 5.
+4. Click **Create plan** on the trigger → verify the Demand vs Capacity chart, Bottleneck card (`operators limit Seed Drill capacity`), adjust **Adoption rate** to see the `"Preview (not saved)"` ribbon, and **Reset to defaults**.
+5. Click **Apply** on `MOVE_MACHINE` (`Confirm Apply`), then **Approve Plan** → **Apply allocations** → **Confirm Schedule**.
+6. Run **Preview messages** under Farmer Outreach → **Send to N farmers** → re-run **Preview messages** to verify 24 h cooldown protection.
+7. Visit `/agripulse/maintenance` to inspect `"Insufficient data"` and rule-based risk rows, then switch to **Farmer Demo** (`/login`) to verify the Hindi weather alert banner and **Book now** prefill.
+
