@@ -342,10 +342,42 @@ class EventPublisher(Protocol):
 
 
 class LoggingEventPublisher:
-    """Default event publisher: no-op that logs the event."""
+    """Default event publisher: logs the event."""
 
     def publish(self, event_name: str, payload: dict[str, Any]) -> None:
-        logger.info("event=%s payload=%s", event_name, payload)
+        clean = {k: v for k, v in payload.items() if k != "db"}
+        logger.info("event=%s payload=%s", event_name, clean)
+
+
+class ActivityEventPublisher(LoggingEventPublisher):
+    """EventPublisher that persists human-readable activity events when a DB session is supplied."""
+
+    def publish(self, event_name: str, payload: dict[str, Any]) -> None:
+        super().publish(event_name, payload)
+        db = payload.get("db")
+        if db is None:
+            return
+        if not payload.get("title_en"):
+            return
+        from app.modules.activity.service import record_activity_event
+
+        record_activity_event(
+            db,
+            module=str(payload.get("module") or "bookings"),
+            title_en=str(payload["title_en"]),
+            title_hi=str(payload.get("title_hi") or payload["title_en"]),
+            detail_en=str(payload.get("detail_en") or payload["title_en"]),
+            detail_hi=str(
+                payload.get("detail_hi") or payload.get("title_hi") or payload["title_en"]
+            ),
+            actor_id=payload.get("actor_id"),
+            actor_name=payload.get("actor_name"),
+            entity_type=payload.get("entity_type"),
+            entity_id=payload.get("entity_id"),
+            farmer_id=payload.get("farmer_id"),
+            severity=str(payload.get("severity") or "info"),
+            separate_tx=bool(payload.get("separate_tx", False)),
+        )
 
 
 class StorageBackend(Protocol):
@@ -463,7 +495,7 @@ def build_default_strategies() -> Strategies:
         allocation=alloc_strategy,
         travel_time=travel_provider,
         duration=ThroughputDurationEstimator(),
-        events=LoggingEventPublisher(),
+        events=ActivityEventPublisher(),
         storage=LocalDiskStorageBackend(),
         notifications=MockNotificationSender(),
     )

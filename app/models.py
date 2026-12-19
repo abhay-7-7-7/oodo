@@ -1,6 +1,7 @@
 """Central import of all SQLAlchemy models for Alembic metadata discovery."""
 
 from app.core.database import Base
+from app.modules.activity.models import ActivityEvent
 from app.modules.agripulse.models import (
     AgriPulsePlan,
     AgriPulseRule,
@@ -117,4 +118,5 @@ __all__ = [
     "AgriPulsePlan",
     "WeatherCache",
     "AgriPulseSetting",
+    "ActivityEvent",
 ]

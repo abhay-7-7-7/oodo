@@ -40,7 +40,7 @@ from app.core.exceptions import (
     NotFoundError,
     ValidationAppError,
 )
-from app.core.strategies import FixedTravelTimeProvider, Strategies
+from app.core.strategies import FixedTravelTimeProvider, Strategies, build_default_strategies
 from app.core.time_utils import ensure_utc, get_business_tz, now_utc, today_business
 from app.modules.agripulse.models import (
     AgriPulsePlan,
@@ -657,6 +657,41 @@ def evaluate_agripulse(
         villages_by_id=villages_by_id,
         strategies=strategies,
     )
+    for tr in created_triggers:
+        v_obj = villages_by_id.get(tr.village_id)
+        v_name = v_obj.name if v_obj else str(tr.village_id)
+        r_obj = rules_by_id.get(tr.rule_id)
+        svc_obj = services_by_id.get(r_obj.service_id) if r_obj else None
+        strategies.events.publish(
+            "agripulse_trigger_created",
+            {
+                "db": db,
+                "module": "agripulse",
+                "actor_id": actor.id if actor else None,
+                "actor_name": actor.name if actor else "AgriPulse",
+                "entity_type": "demand_trigger",
+                "entity_id": str(tr.id),
+                "severity": "warning" if tr.kind == "crossed" else "info",
+                "title_en": (
+                    f"{v_name} crossed {tr.threshold_mm} mm"
+                    if tr.kind == "crossed"
+                    else f"{v_name} rainfall forecast warning"
+                ),
+                "title_hi": (
+                    f"{v_name} में {tr.threshold_mm} मिमी वर्षा सीमा पार"
+                    if tr.kind == "crossed"
+                    else f"{v_name} वर्षा पूर्वानुमान चेतावनी"
+                ),
+                "detail_en": (
+                    f"{svc_obj.name if svc_obj else 'Service'} window "
+                    f"{tr.window_start} -> {tr.window_end} ({tr.cumulative_mm} mm)"
+                ),
+                "detail_hi": (
+                    f"{svc_obj.name if svc_obj else 'सेवा'} अवधि "
+                    f"{tr.window_start} -> {tr.window_end} ({tr.cumulative_mm} मिमी)"
+                ),
+            },
+        )
     mult_updated = _auto_adjust_travel_multiplier(db, series=series, smap=smap, actor=actor)
     if commit:
         db.commit()
@@ -1943,7 +1978,13 @@ def get_plan(db: Session, plan_id: int) -> AgriPulsePlan:
     return plan
 
 
-def approve_plan(db: Session, plan_id: int, actor: User) -> AgriPulsePlan:
+def approve_plan(
+    db: Session,
+    plan_id: int,
+    actor: User,
+    *,
+    strategies: Strategies | None = None,
+) -> AgriPulsePlan:
     plan = get_plan(db, plan_id)
     if plan.status != "draft":
         raise ConflictError(
@@ -1959,6 +2000,23 @@ def approve_plan(db: Session, plan_id: int, actor: User) -> AgriPulsePlan:
         action="approved",
         before={"status": "draft"},
         after={"status": "approved", "plan_id": plan.id},
+    )
+    strat = strategies or build_default_strategies()
+    strat.events.publish(
+        "agripulse_plan_approved",
+        {
+            "db": db,
+            "module": "agripulse",
+            "actor_id": actor.id,
+            "actor_name": actor.name,
+            "entity_type": "agripulse_plan",
+            "entity_id": str(plan.id),
+            "severity": "success",
+            "title_en": f"AgriPulse plan #{plan.id} approved",
+            "title_hi": f"एग्रीपल्स योजना #{plan.id} स्वीकृत",
+            "detail_en": f"Window {plan.window_start} -> {plan.window_end}",
+            "detail_hi": f"अवधि {plan.window_start} -> {plan.window_end}",
+        },
     )
     db.commit()
     db.refresh(plan)
@@ -2031,6 +2089,22 @@ def apply_recommendation(
         entity_id=actor.id,
         action="recommendation_applied",
         after={"plan_id": plan.id, "rec_id": rec_id, "type": target.get("type")},
+    )
+    strategies.events.publish(
+        "agripulse_recommendation_applied",
+        {
+            "db": db,
+            "module": "agripulse",
+            "actor_id": actor.id,
+            "actor_name": actor.name,
+            "entity_type": "agripulse_plan",
+            "entity_id": str(plan.id),
+            "severity": "success",
+            "title_en": f"Plan #{plan.id}: {target.get('title', rec_id)}",
+            "title_hi": f"योजना #{plan.id}: सिफारिश लागू ({target.get('type')})",
+            "detail_en": str(target.get("rationale") or "Recommendation applied"),
+            "detail_hi": str(target.get("impact") or "सिफारिश सफलतापूर्वक लागू हुई"),
+        },
     )
     db.commit()
     db.refresh(plan)
@@ -2265,6 +2339,22 @@ def notify_farmers_for_trigger(
                 "trigger_id": tr.id,
                 "recipients": sent_count,
                 "skipped_cooldown": skipped_cooldown,
+            },
+        )
+        strategies.events.publish(
+            "agripulse_outreach_sent",
+            {
+                "db": db,
+                "module": "agripulse",
+                "actor_id": actor.id,
+                "actor_name": actor.name,
+                "entity_type": "demand_trigger",
+                "entity_id": str(tr.id),
+                "severity": "success",
+                "title_en": f"AgriPulse Hindi outreach sent to {sent_count} farmer(s)",
+                "title_hi": f"{sent_count} किसानों को एग्रीपल्स संदेश भेजा गया",
+                "detail_en": f"Trigger #{tr.id}; {skipped_cooldown} skipped by cooldown",
+                "detail_hi": f"ट्रिगर #{tr.id}; {skipped_cooldown} कूलडाउन में",
             },
         )
         db.commit()

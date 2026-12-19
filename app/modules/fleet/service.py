@@ -173,11 +173,20 @@ def update_machine_location(
         },
         reason=payload.note,
     )
-    db.commit()
-    db.refresh(machine)
     strategies.events.publish(
         "machine_location_updated",
         {
+            "db": db,
+            "module": "georoute",
+            "actor_id": actor.id,
+            "actor_name": actor.name,
+            "entity_type": "machine",
+            "entity_id": str(machine.id),
+            "severity": "info",
+            "title_en": f"Machine {machine.code} moved to {village.name}",
+            "title_hi": f"मशीन {machine.code} को {village.name} भेजा गया",
+            "detail_en": payload.note or f"Location updated to {village.name}",
+            "detail_hi": payload.note or f"स्थान {village.name} अपडेट हुआ",
             "machine_id": str(machine.id),
             "machine_code": machine.code,
             "village_id": str(village.id),
@@ -185,6 +194,8 @@ def update_machine_location(
             "note": payload.note,
         },
     )
+    db.commit()
+    db.refresh(machine)
     return machine
 
 
@@ -756,16 +767,27 @@ def report_breakdown(
         before={"status": prev_status},
         after={"status": "broken", "breakdown_id": breakdown.id},
     )
-    db.commit()
-    db.refresh(breakdown)
     strategies.events.publish(
         "breakdown_reported",
         {
+            "db": db,
+            "module": "fleet",
+            "actor_id": actor.id,
+            "actor_name": actor.name,
+            "entity_type": "breakdown",
+            "entity_id": str(breakdown.id),
+            "severity": "critical",
+            "title_en": f"Breakdown reported on {machine.code}",
+            "title_hi": f"मशीन {machine.code} में खराबी दर्ज हुई",
+            "detail_en": f"{payload.description} ({len(released_booking_ids)} booking(s) released)",
+            "detail_hi": f"{payload.description} ({len(released_booking_ids)} बुकिंग री-शेड्यूल के लिए मुक्त)",
             "breakdown_id": str(breakdown.id),
             "machine_id": str(machine.id),
             "released_booking_ids": [str(bid) for bid in released_booking_ids],
         },
     )
+    db.commit()
+    db.refresh(breakdown)
     return BreakdownReportResponse(
         breakdown=breakdown,
         released_booking_ids=released_booking_ids,

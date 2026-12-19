@@ -150,10 +150,13 @@ def cancel_booking(
     booking_id: UUID,
     payload: BookingCancelRequest | None = None,
     actor: User = Depends(require_roles(*ADMIN_ROLES)),
+    strategies: Strategies = Depends(get_strategies),
     db: Session = Depends(get_db),
 ) -> BookingOut:
     reason = payload.reason if payload else None
-    return BookingOut.model_validate(service.cancel_booking(db, booking_id, actor, reason))
+    return BookingOut.model_validate(
+        service.cancel_booking(db, booking_id, actor, reason, strategies=strategies)
+    )
 
 
 @router.post("/bookings/{booking_id}/schedule", response_model=BookingScheduleResponse)
@@ -182,6 +185,9 @@ def reschedule_booking(
 def unschedule_booking(
     booking_id: UUID,
     actor: User = Depends(require_roles(*ADMIN_ROLES)),
+    strategies: Strategies = Depends(get_strategies),
     db: Session = Depends(get_db),
 ) -> BookingOut:
-    return BookingOut.model_validate(service.unschedule_booking(db, booking_id, actor))
+    return BookingOut.model_validate(
+        service.unschedule_booking(db, booking_id, actor, strategies=strategies)
+    )

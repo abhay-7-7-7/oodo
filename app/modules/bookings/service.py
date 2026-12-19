@@ -15,7 +15,7 @@ from app.core.exceptions import (
     TravelInfeasibleError,
     ValidationAppError,
 )
-from app.core.strategies import CandidateBooking, Strategies
+from app.core.strategies import CandidateBooking, Strategies, build_default_strategies
 from app.core.time_utils import ensure_utc, is_within_business_window, to_business_tz
 from app.modules.auth.models import User, UserRole
 from app.modules.bookings.models import Booking, BookingAllocation
@@ -364,10 +364,99 @@ def create_booking_internal(
             "parent_booking_id": parent_booking_id,
         },
     )
+    farmer_user = db.get(User, farmer.user_id)
+    farmer_name = farmer_user.name if farmer_user else "Farmer"
+    strategies.events.publish(
+        "booking_created",
+        {
+            "db": db,
+            "module": "bookings",
+            "actor_id": actor.id,
+            "actor_name": actor.name,
+            "entity_type": "booking",
+            "entity_id": str(booking.id),
+            "farmer_id": farmer.id,
+            "severity": "info",
+            "title_en": f"Booking created for {farmer_name}",
+            "title_hi": f"{farmer_name} की बुकिंग दर्ज हुई",
+            "detail_en": f"{service.name} ({booking.area_acres} ac) on {booking.requested_date}",
+            "detail_hi": f"{service.name} ({booking.area_acres} एकड़), तारीख {booking.requested_date}",
+        },
+    )
+    if (
+        commit
+        and parent_booking_id is None
+        and getattr(strategies.queue, "name", "") == "fairqueue"
+    ):
+        _emit_fairqueue_rank_activity(
+            db,
+            booking=booking,
+            farmer_name=farmer_name,
+            actor=actor,
+            strategies=strategies,
+        )
     if commit:
         db.commit()
         db.refresh(booking)
     return booking
+
+
+def _emit_fairqueue_rank_activity(
+    db: Session,
+    *,
+    booking: Booking,
+    farmer_name: str,
+    actor: User,
+    strategies: Strategies,
+) -> None:
+    try:
+        from app.algorithms.fairqueue_scoring import FairQueueParams, FairQueueWeights, rank_queue
+        from app.core.strategies import FixedTravelTimeProvider
+        from app.core.time_utils import now_utc
+        from app.modules.fairqueue.models import FairQueueConfig
+        from app.modules.fairqueue.service import _build_entries_and_meta, _load_active_overrides
+
+        cfg = db.scalar(select(FairQueueConfig).where(FairQueueConfig.is_active.is_(True)))
+        if cfg is None:
+            return
+        ref_now = now_utc()
+        fixed_provider = isinstance(strategies.travel_time, FixedTravelTimeProvider)
+        weights = FairQueueWeights.from_dict(cfg.weights)
+        params = FairQueueParams.from_dict(cfg.params, fixed_provider=fixed_provider)
+        inputs_with, _ = _build_entries_and_meta(
+            db, strategies=strategies, params=params, now=ref_now
+        )
+        overrides = _load_active_overrides(db, ref_now)
+        ranked_with = rank_queue(inputs_with, params, weights, ref_now, overrides=overrides)
+        inputs_without = [i for i in inputs_with if i.booking_id != str(booking.id)]
+        ranked_without = rank_queue(inputs_without, params, weights, ref_now, overrides=overrides)
+        old_ranks = {r.booking_id: r.rank for r in ranked_without}
+        displaced = sum(
+            1 for r in ranked_with if r.booking_id in old_ranks and r.rank > old_ranks[r.booking_id]
+        )
+        me = next((r for r in ranked_with if r.booking_id == str(booking.id)), None)
+        if me is None:
+            return
+        q_size = len(ranked_with)
+        strategies.events.publish(
+            "fairqueue_ranked",
+            {
+                "db": db,
+                "module": "fairqueue",
+                "actor_id": actor.id,
+                "actor_name": actor.name,
+                "entity_type": "booking",
+                "entity_id": str(booking.id),
+                "farmer_id": booking.farmer_id,
+                "severity": "info",
+                "title_en": f"{farmer_name}'s booking ranked #{me.rank} of {q_size}, {displaced} bookings moved down",
+                "title_hi": f"{farmer_name} की बुकिंग #{me.rank}/{q_size} पर आई, {displaced} बुकिंग नीचे गईं",
+                "detail_en": f"FairQueue score {me.score:.2f} (displaced {displaced} queued booking(s))",
+                "detail_hi": f"फेयरक्यू स्कोर {me.score:.2f} ({displaced} कतारबद्ध बुकिंग प्रभावित)",
+            },
+        )
+    except Exception:
+        return
 
 
 def create_bulk_bookings(
@@ -483,7 +572,12 @@ def update_booking(db: Session, booking_id: UUID, payload: BookingUpdate, actor:
 
 
 def cancel_booking(
-    db: Session, booking_id: UUID, actor: User, reason: str | None = None
+    db: Session,
+    booking_id: UUID,
+    actor: User,
+    reason: str | None = None,
+    *,
+    strategies: Strategies | None = None,
 ) -> Booking:
     booking = db.get(Booking, booking_id)
     if booking is None:
@@ -497,6 +591,24 @@ def cancel_booking(
     ).all()
     for alloc in active_allocs:
         alloc.status = "released"
+    strat = strategies or build_default_strategies()
+    strat.events.publish(
+        "booking_cancelled",
+        {
+            "db": db,
+            "module": "bookings",
+            "actor_id": actor.id,
+            "actor_name": actor.name,
+            "entity_type": "booking",
+            "entity_id": str(booking.id),
+            "farmer_id": booking.farmer_id,
+            "severity": "warning",
+            "title_en": f"Booking {str(booking.id)[:8]} cancelled",
+            "title_hi": f"बुकिंग {str(booking.id)[:8]} रद्द की गई",
+            "detail_en": reason or "Cancelled by staff/farmer",
+            "detail_hi": reason or "बुकिंग रद्द कर दी गई",
+        },
+    )
     db.commit()
     db.refresh(booking)
     return booking
@@ -845,6 +957,27 @@ def _enforce_travel_feasibility(
             strategies=strategies,
             exclude_booking_id=exclude_booking_id,
         )
+        strategies.events.publish(
+            "travel_infeasible",
+            {
+                "db": db,
+                "separate_tx": True,
+                "module": "georoute",
+                "entity_type": "resource",
+                "entity_id": str(failed_check.resource_id),
+                "severity": "warning",
+                "title_en": f"Travel infeasible for {failed_check.resource_label}",
+                "title_hi": f"{failed_check.resource_label} के लिए यात्रा समय अपर्याप्त",
+                "detail_en": (
+                    f"Needs {details.get('needed_minutes')} min, "
+                    f"only {details.get('available_minutes')} min available"
+                ),
+                "detail_hi": (
+                    f"{details.get('needed_minutes')} मिनट आवश्यक, "
+                    f"केवल {details.get('available_minutes')} मिनट उपलब्ध"
+                ),
+            },
+        )
         raise TravelInfeasibleError(
             message=failed_check.reason or "Resource cannot reach this village in time",
             details=details,
@@ -975,6 +1108,27 @@ def schedule_booking(
                 related_id=booking.id,
             )
 
+        strategies.events.publish(
+            "booking_scheduled",
+            {
+                "db": db,
+                "module": "bookings",
+                "actor_id": actor.id,
+                "actor_name": actor.name,
+                "entity_type": "booking",
+                "entity_id": str(booking.id),
+                "farmer_id": booking.farmer_id,
+                "severity": "success",
+                "title_en": f"Booking {str(booking.id)[:8]} scheduled ({service.name})",
+                "title_hi": f"बुकिंग {str(booking.id)[:8]} शेड्यूल हुई ({service.name})",
+                "detail_en": f"Slot {to_business_tz(start_utc).strftime('%d %b %H:%M')} with {len(selected_machines)} machine(s)",
+                "detail_hi": f"स्लॉट {to_business_tz(start_utc).strftime('%d %b %H:%M')}, {len(selected_machines)} मशीन आवंटित",
+                "booking_id": str(booking.id),
+                "job_id": str(job.id),
+                "start": start_utc.isoformat(),
+                "end": end_utc.isoformat(),
+            },
+        )
         db.commit()
     except IntegrityError as exc:
         db.rollback()
@@ -986,15 +1140,6 @@ def schedule_booking(
     for a in new_allocs:
         db.refresh(a)
 
-    strategies.events.publish(
-        "booking_scheduled",
-        {
-            "booking_id": str(booking.id),
-            "job_id": str(job.id),
-            "start": start_utc.isoformat(),
-            "end": end_utc.isoformat(),
-        },
-    )
     return BookingScheduleResponse(
         booking=BookingOut.model_validate(booking),
         job_id=job.id,
@@ -1117,7 +1262,13 @@ def reschedule_booking(
     )
 
 
-def unschedule_booking(db: Session, booking_id: UUID, actor: User) -> Booking:
+def unschedule_booking(
+    db: Session,
+    booking_id: UUID,
+    actor: User,
+    *,
+    strategies: Strategies | None = None,
+) -> Booking:
     booking = db.get(Booking, booking_id)
     if booking is None:
         raise NotFoundError("Booking not found")
@@ -1135,6 +1286,24 @@ def unschedule_booking(db: Session, booking_id: UUID, actor: User) -> Booking:
     for a in old_allocs:
         a.status = "released"
     transition_booking_status(db, booking, "requested", actor.id, reason="Unscheduled by staff")
+    strat = strategies or build_default_strategies()
+    strat.events.publish(
+        "booking_unscheduled",
+        {
+            "db": db,
+            "module": "bookings",
+            "actor_id": actor.id,
+            "actor_name": actor.name,
+            "entity_type": "booking",
+            "entity_id": str(booking.id),
+            "farmer_id": booking.farmer_id,
+            "severity": "warning",
+            "title_en": f"Booking {str(booking.id)[:8]} unscheduled",
+            "title_hi": f"बुकिंग {str(booking.id)[:8]} अन-शेड्यूल की गई",
+            "detail_en": "Allocations released back to queue",
+            "detail_hi": "आवंटन रद्द कर कतार में वापस भेजा गया",
+        },
+    )
     db.commit()
     db.refresh(booking)
     return booking

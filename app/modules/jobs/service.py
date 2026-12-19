@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.audit import write_audit
 from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError, ValidationAppError
-from app.core.strategies import Strategies
+from app.core.strategies import Strategies, build_default_strategies
 from app.core.time_utils import now_utc, today_business
 from app.modules.auth.models import User, UserRole
 from app.modules.bookings.models import Booking
@@ -137,7 +137,14 @@ def _move_job_machines_to_booking_village(
             )
 
 
-def start_job(db: Session, job_id: UUID, payload: JobStartRequest, actor: User) -> Job:
+def start_job(
+    db: Session,
+    job_id: UUID,
+    payload: JobStartRequest,
+    actor: User,
+    *,
+    strategies: Strategies | None = None,
+) -> Job:
     job = db.get(Job, job_id)
     if job is None:
         raise NotFoundError("Job not found")
@@ -186,6 +193,24 @@ def start_job(db: Session, job_id: UUID, payload: JobStartRequest, actor: User) 
         action="started",
         before={"status": "assigned"},
         after={"status": "started", "start_meter": str(job.start_meter)},
+    )
+    strat = strategies or build_default_strategies()
+    strat.events.publish(
+        "job_started",
+        {
+            "db": db,
+            "module": "fieldproof",
+            "actor_id": actor.id,
+            "actor_name": actor.name,
+            "entity_type": "job",
+            "entity_id": str(job.id),
+            "farmer_id": booking.farmer_id,
+            "severity": "info",
+            "title_en": f"Job {str(job.id)[:8]} started (meter {job.start_meter})",
+            "title_hi": f"कार्य {str(job.id)[:8]} शुरू हुआ (मीटर {job.start_meter})",
+            "detail_en": f"Operator {actor.name} started work for booking {str(booking.id)[:8]}",
+            "detail_hi": f"ऑपरेटर {actor.name} ने कार्य प्रारंभ किया",
+        },
     )
     db.commit()
     db.refresh(job)
@@ -462,18 +487,37 @@ def complete_job(
             "record_id": str(rec.id),
         },
     )
-    db.commit()
-    db.refresh(job)
-
+    flags = list(rec.flags or [])
+    crit_cnt = sum(1 for f in flags if f.get("severity") == "critical")
+    warn_cnt = sum(1 for f in flags if f.get("severity") == "warn")
+    flag_summary = (
+        f"{crit_cnt} critical, {warn_cnt} warning flag(s)"
+        if (crit_cnt or warn_cnt)
+        else "clean (0 flags)"
+    )
     strategies.events.publish(
         "job_completed",
         {
+            "db": db,
+            "module": "fieldproof",
+            "actor_id": actor.id,
+            "actor_name": actor.name,
+            "entity_type": "job",
+            "entity_id": str(job.id),
+            "farmer_id": booking.farmer_id,
+            "severity": "critical" if crit_cnt else ("warning" if warn_cnt else "success"),
+            "title_en": f"Job {str(job.id)[:8]} completed ({flag_summary})",
+            "title_hi": f"कार्य {str(job.id)[:8]} पूरा हुआ ({flag_summary})",
+            "detail_en": f"Meter delta {meter_delta} h, area {job.area_done_acres} ac",
+            "detail_hi": f"मीटर {meter_delta} घंटे, रकबा {job.area_done_acres} एकड़",
             "job_id": str(job.id),
             "booking_id": str(booking.id),
             "meter_delta": str(meter_delta),
             "area_done_acres": str(job.area_done_acres),
         },
     )
+    db.commit()
+    db.refresh(job)
     return _job_to_out_with_fieldproof(db, job=job, booking=booking, record=rec)
 
 
@@ -548,6 +592,23 @@ def _finalize_verification(
             "total": f"{invoice.total:.2f}",
         },
         at=now,
+    )
+    strategies.events.publish(
+        "job_verified",
+        {
+            "db": db,
+            "module": "fieldproof",
+            "actor_id": actor.id,
+            "actor_name": actor.name,
+            "entity_type": "job",
+            "entity_id": str(job.id),
+            "farmer_id": booking.farmer_id,
+            "severity": "success",
+            "title_en": f"Job {str(job.id)[:8]} verified & billed ({invoice.number})",
+            "title_hi": f"कार्य {str(job.id)[:8]} सत्यापित व बिल ({invoice.number}) जारी",
+            "detail_en": f"Verified {job.verified_area_acres} ac / {job.billable_hours} h; total Rs {invoice.total:.2f}",
+            "detail_hi": f"{job.verified_area_acres} एकड़ / {job.billable_hours} घंटे सत्यापित; कुल ₹{invoice.total:.2f}",
+        },
     )
 
     # Stubble-burning rule: auto-create pending Straw Reaper booking after combine verification

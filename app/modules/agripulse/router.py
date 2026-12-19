@@ -283,9 +283,10 @@ def get_plan(
 def approve_plan(
     plan_id: int,
     actor: User = Depends(require_roles(*ADMIN_ROLES)),
+    strategies: Strategies = Depends(get_strategies),
     db: Session = Depends(get_db),
 ) -> PlanOut:
-    return PlanOut.model_validate(service.approve_plan(db, plan_id, actor))
+    return PlanOut.model_validate(service.approve_plan(db, plan_id, actor, strategies=strategies))
 
 
 @router.post("/plans/{plan_id}/discard", response_model=PlanOut)

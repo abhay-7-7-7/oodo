@@ -64,9 +64,12 @@ def start_job(
     job_id: UUID,
     payload: JobStartRequest,
     actor: User = Depends(require_roles(*STAFF_ROLES)),
+    strategies: Strategies = Depends(get_strategies),
     db: Session = Depends(get_db),
 ) -> JobOut:
-    return JobOut.model_validate(service.start_job(db, job_id, payload, actor))
+    return JobOut.model_validate(
+        service.start_job(db, job_id, payload, actor, strategies=strategies)
+    )
 
 
 @router.post(

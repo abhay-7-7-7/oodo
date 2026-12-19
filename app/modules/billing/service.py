@@ -111,6 +111,22 @@ def create_invoice_record(
                 related_type="invoice",
                 related_id=inv.id,
             )
+        strategies.events.publish(
+            "invoice_generated",
+            {
+                "db": db,
+                "module": "billing",
+                "actor_id": actor_id,
+                "entity_type": "invoice",
+                "entity_id": str(inv.id),
+                "farmer_id": farmer_id,
+                "severity": "info",
+                "title_en": f"Invoice {inv.number} generated (Rs {inv.total:.2f})",
+                "title_hi": f"बिल {inv.number} जारी (₹{inv.total:.2f})",
+                "detail_en": f"Source: {source_type} (0% GST)",
+                "detail_hi": f"स्रोत: {source_type} (0% GST)",
+            },
+        )
     return inv
 
 
@@ -383,17 +399,28 @@ def record_payment(
         actor=actor,
         strategies=strategies,
     )
-    db.commit()
-    db.refresh(payment)
     strategies.events.publish(
         "payment_received",
         {
+            "db": db,
+            "module": "billing",
+            "actor_id": actor.id,
+            "actor_name": actor.name,
+            "entity_type": "payment",
+            "entity_id": str(payment.id),
+            "farmer_id": inv.farmer_id,
+            "severity": "success",
+            "title_en": f"Payment received for {inv.number} (Rs {payment.amount:.2f})",
+            "title_hi": f"{inv.number} का भुगतान प्राप्त (₹{payment.amount:.2f})",
+            "detail_en": f"Method: {payment.method}; remaining balance Rs {inv.balance:.2f}",
+            "detail_hi": f"माध्यम: {payment.method}; शेष बकाया ₹{inv.balance:.2f}",
             "payment_id": str(payment.id),
             "invoice_id": str(inv.id),
-            "farmer_id": str(inv.farmer_id),
             "amount": f"{payment.amount:.2f}",
         },
     )
+    db.commit()
+    db.refresh(payment)
     return payment
 
 
@@ -437,18 +464,30 @@ def allocate_farmer_payment(
         remaining = quantize_money(remaining - alloc_amt)
 
     allocated_total = quantize_money(payload.amount - remaining)
-    db.commit()
     for p in payments:
-        db.refresh(p)
         strategies.events.publish(
             "payment_received",
             {
+                "db": db,
+                "module": "billing",
+                "actor_id": actor.id,
+                "actor_name": actor.name,
+                "entity_type": "payment",
+                "entity_id": str(p.id),
+                "farmer_id": farmer_id,
+                "severity": "success",
+                "title_en": f"FIFO payment received (Rs {p.amount:.2f})",
+                "title_hi": f"भुगतान प्राप्त (₹{p.amount:.2f})",
+                "detail_en": f"Method: {p.method}",
+                "detail_hi": f"माध्यम: {p.method}",
                 "payment_id": str(p.id),
                 "invoice_id": str(p.invoice_id),
-                "farmer_id": str(farmer_id),
                 "amount": f"{p.amount:.2f}",
             },
         )
+    db.commit()
+    for p in payments:
+        db.refresh(p)
     return FarmerPaymentAllocationResponse(
         farmer_id=farmer_id,
         allocated_total=allocated_total,

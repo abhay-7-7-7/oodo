@@ -9,6 +9,7 @@ from sqlalchemy import text
 from app.core.config import get_settings
 from app.core.database import engine
 from app.core.exceptions import register_exception_handlers
+from app.modules.activity.router import router as activity_router
 from app.modules.agripulse.router import router as agripulse_router
 from app.modules.auth.router import router as auth_router
 from app.modules.billing.router import router as billing_router
@@ -75,6 +76,7 @@ def create_app() -> FastAPI:
     app.include_router(money_router, prefix=prefix)
     app.include_router(reports_router, prefix=prefix)
     app.include_router(notifications_router, prefix=prefix)
+    app.include_router(activity_router, prefix=prefix)
 
     @app.get(f"{prefix}/health", tags=["Health"])
     def health() -> dict[str, str | bool]:

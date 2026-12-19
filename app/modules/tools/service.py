@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.audit import write_audit
 from app.core.config import get_settings
 from app.core.exceptions import ConflictError, NotFoundError, ValidationAppError
-from app.core.strategies import Strategies
+from app.core.strategies import Strategies, build_default_strategies
 from app.core.time_utils import ensure_utc, now_utc
 from app.core.types import quantize_money
 from app.modules.auth.models import User
@@ -23,7 +23,13 @@ from app.modules.tools.schemas import (
 )
 
 
-def checkout_tool(db: Session, payload: ToolCheckoutRequest, actor: User) -> ToolRental:
+def checkout_tool(
+    db: Session,
+    payload: ToolCheckoutRequest,
+    actor: User,
+    *,
+    strategies: Strategies | None = None,
+) -> ToolRental:
     settings = get_settings()
     item = db.scalar(select(ToolItem).where(ToolItem.id == payload.tool_item_id).with_for_update())
     if item is None:
@@ -70,6 +76,24 @@ def checkout_tool(db: Session, payload: ToolCheckoutRequest, actor: User) -> Too
             "farmer_id": payload.farmer_id,
             "deposit_amount": deposit,
             "out_condition": payload.out_condition,
+        },
+    )
+    strat = strategies or build_default_strategies()
+    strat.events.publish(
+        "tool_checked_out",
+        {
+            "db": db,
+            "module": "tools",
+            "actor_id": actor.id,
+            "actor_name": actor.name,
+            "entity_type": "tool_rental",
+            "entity_id": str(rental.id),
+            "farmer_id": payload.farmer_id,
+            "severity": "info",
+            "title_en": f"Tool {item.code} checked out",
+            "title_hi": f"औज़ार {item.code} किराए पर दिया गया",
+            "detail_en": f"Deposit Rs {deposit:.2f}; due {due_at.date()}",
+            "detail_hi": f"जमानत ₹{deposit:.2f}; वापसी तारीख {due_at.date()}",
         },
     )
     db.commit()
@@ -165,6 +189,23 @@ def return_tool(
             "damage_deduction": damage,
             "deposit_refunded": refund,
             "late_fee_invoice_id": late_inv_id,
+        },
+    )
+    strategies.events.publish(
+        "tool_returned",
+        {
+            "db": db,
+            "module": "tools",
+            "actor_id": actor.id,
+            "actor_name": actor.name,
+            "entity_type": "tool_rental",
+            "entity_id": str(rental.id),
+            "farmer_id": rental.farmer_id,
+            "severity": "warning" if late_days > 0 else "success",
+            "title_en": f"Tool {item.code} returned ({payload.in_condition})",
+            "title_hi": f"औज़ार {item.code} वापस जमा हुआ",
+            "detail_en": f"Late {late_days}d (fee Rs {late_fee:.2f}), deposit refunded Rs {refund:.2f}",
+            "detail_hi": f"विलंब {late_days} दिन (शुल्क ₹{late_fee:.2f}), जमानत वापसी ₹{refund:.2f}",
         },
     )
     db.commit()

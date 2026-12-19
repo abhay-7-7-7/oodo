@@ -48,9 +48,12 @@ def list_tool_rentals(
 def checkout_tool(
     payload: ToolCheckoutRequest,
     actor: User = Depends(require_roles(*ADMIN_ROLES)),
+    strategies: Strategies = Depends(get_strategies),
     db: Session = Depends(get_db),
 ) -> ToolRentalOut:
-    return ToolRentalOut.model_validate(service.checkout_tool(db, payload, actor))
+    return ToolRentalOut.model_validate(
+        service.checkout_tool(db, payload, actor, strategies=strategies)
+    )
 
 
 @router.post("/{rental_id}/return", response_model=ToolReturnResponse)
