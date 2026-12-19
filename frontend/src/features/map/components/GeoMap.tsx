@@ -76,8 +76,8 @@ const KIND_COLOR: Record<string, string> = {
   in_service: '#2563eb', // blue
 };
 
-const LIGHT_TILES = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
-const DARK_TILES = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+const LIGHT_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const DARK_TILES = LIGHT_TILES;
 
 function CustomMapController({
   focusCoords,
@@ -511,7 +511,7 @@ export function GeoMap({
         {!tilesUnavailable && (
           <TileLayer
             url={theme === 'dark' ? DARK_TILES : LIGHT_TILES}
-            attribution='&copy; OpenStreetMap contributors &copy; CARTO'
+            attribution='&copy; OpenStreetMap contributors'
             eventHandlers={{
               tileerror: () => {
                 tileErrorsRef.current += 1;
