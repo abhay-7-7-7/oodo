@@ -33,6 +33,7 @@ import { PublicReportPage } from '@/features/reports/PublicReportPage';
 import { PublicQueuePage } from '@/features/fairqueue/PublicQueuePage';
 import { FairQueueConfigPage } from '@/features/fairqueue/FairQueueConfigPage';
 import { FeatureDirectoryPage } from '@/features/system/FeatureDirectoryPage';
+import { AgriPulseCommandPage } from '@/features/agripulse/AgriPulseCommandPage';
 import {
   AuditLogPage,
   GeoSettingsPage,
@@ -73,6 +74,7 @@ export function AppRoutes() {
           <Route element={<RequireRole allowed={['owner', 'manager']} />}>
             <Route path="/" element={<DashboardPage />} />
             <Route path="/features" element={<FeatureDirectoryPage />} />
+            <Route path="/agripulse" element={<AgriPulseCommandPage />} />
             <Route path="/map" element={<MapPage />} />
             <Route path="/inbox" element={<InboxPage />} />
             <Route path="/bookings" element={<BookingsPage />} />

@@ -46,13 +46,27 @@ import { formatDateTimeIST, minutesSinceMidnightIST, minutesToTimeLabel, todayIS
 import { useUiStore } from '@/lib/stores/uiStore';
 import { cn } from '@/lib/utils';
 
-export type MapLayerMode = 'demand' | 'dues' | 'fleet' | 'roads' | 'reach';
+export type MapLayerMode = 'demand' | 'dues' | 'fleet' | 'roads' | 'reach' | 'rain';
+
+export interface SuggestedMoveOverlay {
+  recommendationId: string;
+  title: string;
+  rationale: string;
+  fromVillageId: string;
+  toVillageId: string;
+  machineId?: string;
+  machineCode?: string;
+  toVillageName?: string;
+  status?: 'proposed' | 'applied' | 'dismissed';
+}
 
 export interface GeoMapProps {
   height?: string | number;
   initialLayer?: MapLayerMode;
   focusVillageId?: string | null;
   locationKindFilter?: FleetLocationKind | null;
+  suggestedMoves?: SuggestedMoveOverlay[];
+  onApplySuggestedMove?: (move: SuggestedMoveOverlay) => void;
   showReplay?: boolean;
   showControls?: boolean;
   compact?: boolean;
@@ -211,6 +225,8 @@ export function GeoMap({
   initialLayer = 'demand',
   focusVillageId,
   locationKindFilter = null,
+  suggestedMoves = [],
+  onApplySuggestedMove,
   showReplay = false,
   showControls = true,
   compact = false,
@@ -474,6 +490,24 @@ export function GeoMap({
         badge: p.id === reachOriginId ? '0m' : `${Math.round(min)}m`,
       };
     }
+    if (layer === 'rain') {
+      const rainStatus = p.rain?.status ?? 'dry';
+      const pct = p.rain?.pct_of_threshold ?? 0;
+      const colorMap: Record<string, string> = {
+        crossed: '#b84a39',
+        warning: '#c47e18',
+        building: '#3b7ea1',
+        dry: '#7a8a78',
+      };
+      return {
+        ring: colorMap[rainStatus] ?? '#7a8a78',
+        fill: colorMap[rainStatus] ?? '#7a8a78',
+        size: Math.min(36, Math.max(16, 16 + Math.round(pct * 0.16))),
+        pulse: rainStatus === 'crossed',
+        badge: p.rain ? `${Math.round(pct)}%` : undefined,
+      };
+    }
+
     const duesNum = Number(p.dues_total || 0);
     if (layer === 'dues') {
       const ring = duesNum > 4000 ? '#b84a39' : duesNum > 0 ? '#b7791f' : '#2d6a4f';
@@ -687,6 +721,18 @@ export function GeoMap({
                               {(p.machines_here?.length ?? 0) > 0 ? p.machines_here!.join(', ') : '—'}
                             </span>
                           </div>
+                          {p.rain && (
+                            <div className="col-span-2 rounded-lg bg-muted/60 px-2 py-1 flex items-center justify-between gap-2">
+                              <span className="text-muted-foreground">
+                                {t('agripulse.rain', 'Rain')}:{' '}
+                                <strong className="text-foreground tabular-nums">
+                                  {p.rain.cumulative_mm} mm
+                                </strong>{' '}
+                                ({p.rain.pct_of_threshold}%)
+                              </span>
+                              <StatusBadge status={p.rain.status} />
+                            </div>
+                          )}
                         </div>
                         <div className="flex flex-wrap gap-1.5 pt-1">
                           <Button
@@ -845,6 +891,53 @@ export function GeoMap({
             });
           })}
 
+        {/* Suggested machine pre-position arrows (AgriPulse) */}
+        {suggestedMoves.map((move) => {
+          const fromV = villages.find((vf) => vf.properties.id === move.fromVillageId);
+          const toV = villages.find((vf) => vf.properties.id === move.toVillageId);
+          if (!fromV || !toV) return null;
+          const fromLL = toLeafletLatLng(fromV.geometry.coordinates);
+          const toLL = toLeafletLatLng(toV.geometry.coordinates);
+          const isApplied = move.status === 'applied';
+          return (
+            <Polyline
+              key={`move-${move.recommendationId}`}
+              positions={[fromLL, toLL]}
+              pathOptions={{
+                color: isApplied ? '#3f6d3e' : '#c47e18',
+                weight: 4,
+                dashArray: isApplied ? undefined : '7 6',
+                opacity: 0.9,
+              }}
+            >
+              <Tooltip sticky>
+                <span className="text-xs font-semibold">
+                  {move.machineCode ?? 'Move'}: {fromV.properties.name} → {toV.properties.name}
+                </span>
+              </Tooltip>
+              <Popup minWidth={220}>
+                <div className="space-y-2 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-foreground">{move.title}</span>
+                    <StatusBadge status={move.status ?? 'proposed'} />
+                  </div>
+                  <p className="text-muted-foreground">{move.rationale}</p>
+                  {onApplySuggestedMove && move.status !== 'applied' && (
+                    <Button
+                      size="sm"
+                      variant="primary"
+                      className="h-7 w-full text-[11px]"
+                      onClick={() => onApplySuggestedMove(move)}
+                    >
+                      {t('agripulse.applyMove', 'Apply move')}
+                    </Button>
+                  )}
+                </div>
+              </Popup>
+            </Polyline>
+          );
+        })}
+
         {/* Day Replay moving marker */}
         {replayState && (
           <Marker
@@ -869,6 +962,7 @@ export function GeoMap({
               }}
               options={[
                 { value: 'demand', label: t('map.layers.demand') },
+                { value: 'rain', label: t('agripulse.rainLayer', 'Rain') },
                 { value: 'dues', label: t('map.layers.dues') },
                 { value: 'fleet', label: t('map.layers.fleet') },
                 { value: 'roads', label: t('map.layers.roads') },

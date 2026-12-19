@@ -12,6 +12,7 @@ import {
   CalendarDays,
   ChevronRight,
   ClipboardList,
+  CloudRain,
   Cog,
   Compass,
   ExternalLink,
@@ -91,6 +92,7 @@ const NAV_GROUPS: NavGroupDef[] = [
       { to: '/', labelKey: 'nav.dashboard', icon: <LayoutDashboard className="h-4 w-4" />, end: true },
       { to: '/features', label: 'All Features', icon: <Compass className="h-4 w-4" /> },
       { to: '/map', label: 'GeoRoute Map', icon: <MapIcon className="h-4 w-4" /> },
+      { to: '/agripulse', labelKey: 'agripulse.title', label: 'AgriPulse', icon: <CloudRain className="h-4 w-4" /> },
     ],
   },
   {
