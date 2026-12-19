@@ -91,12 +91,16 @@ class AvailableMachineOut(ORMModel):
     code: str
     type: str
     engine_hours: Decimal
+    travel_minutes_from_previous: float | None = None
+    earliest_feasible_start: datetime | None = None
 
 
 class AvailableOperatorOut(BaseModel):
     id: UUID
     name: str
     skills: list[str]
+    travel_minutes_from_previous: float | None = None
+    earliest_feasible_start: datetime | None = None
 
 
 class AvailabilityResponse(BaseModel):

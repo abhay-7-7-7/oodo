@@ -12,6 +12,7 @@ from app.core.exceptions import (
     ForbiddenError,
     NotFoundError,
     ResourceConflictError,
+    TravelInfeasibleError,
     ValidationAppError,
 )
 from app.core.strategies import CandidateBooking, Strategies
@@ -30,6 +31,12 @@ from app.modules.bookings.schemas import (
     BookingUpdate,
     BulkBookingCreate,
     ScheduleBoardItem,
+)
+from app.modules.bookings.travel import (
+    advisory_lock_resources,
+    build_travel_infeasible_details,
+    check_resource_travel,
+    choose_primary_machine_obj,
 )
 from app.modules.fleet.models import Machine, Operator, OperatorLeave
 from app.modules.jobs.models import Job
@@ -198,6 +205,8 @@ def check_availability(
     start: datetime,
     end: datetime,
     strategies: Strategies,
+    *,
+    village_id: UUID | None = None,
 ) -> AvailabilityResponse:
     start_utc = ensure_utc(start)
     end_utc = ensure_utc(end)
@@ -205,7 +214,7 @@ def check_availability(
         raise ValidationAppError("end must be after start")
     service = _load_service_with_reqs(db, service_id)
     free_machines, free_ops, buffered_end = _find_availability(
-        db, service, start_utc, end_utc, strategies
+        db, service, start_utc, end_utc, strategies, village_id=village_id
     )
     reqs = [(r.machine_type, r.qty) for r in service.requirements]
     selection = strategies.allocation.select(
@@ -214,18 +223,70 @@ def check_availability(
         available_operators=[op.id for op, _u in free_ops],
         needs_operator=service.needs_operator,
     )
+
+    # Determine primary machine speed type for operator travel checks
+    all_free_machines = [m for ms in free_machines.values() for m in ms]
+    primary_for_op = choose_primary_machine_obj(all_free_machines)
+    op_speed_type = primary_for_op.type if primary_for_op else "tractor"
+
+    machines_out: dict[str, list[AvailableMachineOut]] = {}
+    for mtype, mlist in free_machines.items():
+        enriched: list[AvailableMachineOut] = []
+        for m in mlist:
+            out = AvailableMachineOut.model_validate(m)
+            if village_id is not None:
+                chk = check_resource_travel(
+                    db,
+                    resource_id=m.id,
+                    resource_type="machine",
+                    resource_label=m.code,
+                    speed_machine_type=m.type,
+                    target_village_id=village_id,
+                    start_utc=start_utc,
+                    end_utc=end_utc,
+                    strategies=strategies,
+                )
+                out.travel_minutes_from_previous = chk.travel_minutes_from_previous
+                out.earliest_feasible_start = chk.earliest_feasible_start
+            enriched.append(out)
+        machines_out[mtype] = enriched
+
+    ops_out: list[AvailableOperatorOut] = []
+    for op, u in free_ops:
+        t_mins: float | None = None
+        e_start: datetime | None = None
+        if village_id is not None:
+            chk = check_resource_travel(
+                db,
+                resource_id=op.id,
+                resource_type="operator",
+                resource_label=u.name,
+                speed_machine_type=op_speed_type,
+                target_village_id=village_id,
+                start_utc=start_utc,
+                end_utc=end_utc,
+                strategies=strategies,
+                shift_start=op.shift_start,
+            )
+            t_mins = chk.travel_minutes_from_previous
+            e_start = chk.earliest_feasible_start
+        ops_out.append(
+            AvailableOperatorOut(
+                id=op.id,
+                name=u.name,
+                skills=list(op.skills or []),
+                travel_minutes_from_previous=t_mins,
+                earliest_feasible_start=e_start,
+            )
+        )
+
     return AvailabilityResponse(
         service_id=service.id,
         start=start_utc,
         end=end_utc,
         buffered_end=buffered_end,
-        free_machines={
-            k: [AvailableMachineOut.model_validate(m) for m in v] for k, v in free_machines.items()
-        },
-        free_operators=[
-            AvailableOperatorOut(id=op.id, name=u.name, skills=list(op.skills or []))
-            for op, u in free_ops
-        ],
+        free_machines=machines_out,
+        free_operators=ops_out,
         can_schedule=selection is not None and is_within_business_window(start_utc, end_utc),
     )
 
@@ -563,6 +624,89 @@ def _is_exclusion_violation(exc: IntegrityError) -> bool:
     return "excl_booking_allocations_no_overlap" in str(orig)
 
 
+def _enforce_travel_feasibility(
+    db: Session,
+    *,
+    service: Service,
+    selected_machines: list[Machine],
+    selected_op: Operator | None,
+    target_village_id: UUID,
+    start_utc: datetime,
+    end_utc: datetime,
+    duration_minutes: int,
+    strategies: Strategies,
+    exclude_booking_id: UUID | None = None,
+) -> None:
+    """Acquire advisory locks per resource and verify travel feasibility."""
+    lock_ids = [m.id for m in selected_machines]
+    if selected_op is not None:
+        lock_ids.append(selected_op.id)
+    advisory_lock_resources(db, lock_ids)
+
+    primary = choose_primary_machine_obj(selected_machines)
+    op_speed_type = primary.type if primary else "tractor"
+
+    failed_check = None
+    for m in selected_machines:
+        chk = check_resource_travel(
+            db,
+            resource_id=m.id,
+            resource_type="machine",
+            resource_label=m.code,
+            speed_machine_type=m.type,
+            target_village_id=target_village_id,
+            start_utc=start_utc,
+            end_utc=end_utc,
+            strategies=strategies,
+            exclude_booking_id=exclude_booking_id,
+        )
+        if not chk.feasible:
+            failed_check = chk
+            break
+
+    if failed_check is None and selected_op is not None:
+        op_user = db.get(User, selected_op.user_id)
+        chk = check_resource_travel(
+            db,
+            resource_id=selected_op.id,
+            resource_type="operator",
+            resource_label=op_user.name if op_user else str(selected_op.id),
+            speed_machine_type=op_speed_type,
+            target_village_id=target_village_id,
+            start_utc=start_utc,
+            end_utc=end_utc,
+            strategies=strategies,
+            shift_start=selected_op.shift_start,
+            exclude_booking_id=exclude_booking_id,
+        )
+        if not chk.feasible:
+            failed_check = chk
+
+    if failed_check is not None:
+        free_machines, free_ops, _ = _find_availability(
+            db, service, start_utc, end_utc, strategies, village_id=target_village_id
+        )
+        details = build_travel_infeasible_details(
+            db,
+            failed_check=failed_check,
+            service=service,
+            machines=selected_machines,
+            operator=selected_op,
+            candidate_machines_by_type=free_machines,
+            candidate_operators=free_ops,
+            target_village_id=target_village_id,
+            start_utc=start_utc,
+            end_utc=end_utc,
+            duration_minutes=duration_minutes,
+            strategies=strategies,
+            exclude_booking_id=exclude_booking_id,
+        )
+        raise TravelInfeasibleError(
+            message=failed_check.reason or "Resource cannot reach this village in time",
+            details=details,
+        )
+
+
 def schedule_booking(
     db: Session,
     booking_id: UUID,
@@ -595,6 +739,18 @@ def schedule_booking(
         db, service, payload, start_utc, end_utc, strategies, field.village_id
     )
 
+    _enforce_travel_feasibility(
+        db,
+        service=service,
+        selected_machines=selected_machines,
+        selected_op=selected_op,
+        target_village_id=field.village_id,
+        start_utc=start_utc,
+        end_utc=end_utc,
+        duration_minutes=booking.est_duration_minutes,
+        strategies=strategies,
+    )
+
     alloc_range = Range(start_utc, buffered_end, bounds="[)")
     new_allocs: list[BookingAllocation] = []
     for m in selected_machines:
@@ -603,6 +759,7 @@ def schedule_booking(
                 booking_id=booking.id,
                 resource_type="machine",
                 resource_id=m.id,
+                village_id=field.village_id,
                 during=alloc_range,
                 status="active",
             )
@@ -613,6 +770,7 @@ def schedule_booking(
                 booking_id=booking.id,
                 resource_type="operator",
                 resource_id=selected_op.id,
+                village_id=field.village_id,
                 during=alloc_range,
                 status="active",
             )
@@ -743,6 +901,18 @@ def reschedule_booking(
         selected_machines, selected_op, buffered_end = _resolve_explicit_or_strategy_resources(
             db, service, payload, start_utc, end_utc, strategies, field.village_id
         )
+        _enforce_travel_feasibility(
+            db,
+            service=service,
+            selected_machines=selected_machines,
+            selected_op=selected_op,
+            target_village_id=field.village_id,
+            start_utc=start_utc,
+            end_utc=end_utc,
+            duration_minutes=booking.est_duration_minutes,
+            strategies=strategies,
+            exclude_booking_id=booking.id,
+        )
         alloc_range = Range(start_utc, buffered_end, bounds="[)")
         new_allocs: list[BookingAllocation] = []
         for m in selected_machines:
@@ -751,6 +921,7 @@ def reschedule_booking(
                     booking_id=booking.id,
                     resource_type="machine",
                     resource_id=m.id,
+                    village_id=field.village_id,
                     during=alloc_range,
                     status="active",
                 )
@@ -761,6 +932,7 @@ def reschedule_booking(
                     booking_id=booking.id,
                     resource_type="operator",
                     resource_id=selected_op.id,
+                    village_id=field.village_id,
                     during=alloc_range,
                     status="active",
                 )

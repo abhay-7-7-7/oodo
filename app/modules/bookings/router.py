@@ -38,11 +38,12 @@ def check_availability(
     service_id: UUID = Query(),
     start: datetime = Query(),
     end: datetime = Query(),
+    village_id: UUID | None = Query(default=None),
     _user: User = Depends(require_roles(*STAFF_ROLES)),
     strategies: Strategies = Depends(get_strategies),
     db: Session = Depends(get_db),
 ) -> AvailabilityResponse:
-    return service.check_availability(db, service_id, start, end, strategies)
+    return service.check_availability(db, service_id, start, end, strategies, village_id=village_id)
 
 
 @router.get("/schedule", response_model=list[ScheduleBoardItem])
