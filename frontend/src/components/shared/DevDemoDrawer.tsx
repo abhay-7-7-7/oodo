@@ -1,35 +1,249 @@
-import { useTranslation } from 'react-i18next';
-import { CloudRain, Wrench } from 'lucide-react';
-import { Button, Sheet, SheetContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui';
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { CalendarCheck, CloudRain, ListPlus, Shuffle, Sparkles, Wrench } from 'lucide-react';
+import {
+  Button,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  Sheet,
+  SheetContent,
+} from '@/components/ui';
+import { mutate, request, type Paginated } from '@/lib/api/client';
+import type { GeoSettings, HealthResponse, Machine } from '@/lib/api/types';
 import { useUiStore } from '@/lib/stores/uiStore';
 
 /**
- * Seam for future demo simulation controls (dev only).
- * Buttons remain intentionally disabled in this version.
+ * Interactive Demo Control Drawer.
+ * Visible ONLY when VITE_DEMO_TOOLS=true AND backend /health reports demo_tools=true.
  */
 export function DevDemoDrawer() {
-  const { t } = useTranslation();
+  const qc = useQueryClient();
   const open = useUiStore((s) => s.devDrawerOpen);
   const setOpen = useUiStore((s) => s.setDevDrawerOpen);
 
-  if (!import.meta.env.DEV) return null;
+  const clientEnabled = import.meta.env.VITE_DEMO_TOOLS === 'true';
+  const healthQ = useQuery({
+    queryKey: ['health'],
+    queryFn: () => request<HealthResponse>('/health', { skipAuth: true }),
+    enabled: clientEnabled,
+    staleTime: 60_000,
+  });
+
+  const geoSettingsQ = useQuery({
+    queryKey: ['geo-settings'],
+    queryFn: () => request<GeoSettings>('/geo/settings'),
+    enabled: clientEnabled && Boolean(healthQ.data?.demo_tools) && open,
+  });
+
+  const [rainVal, setRainVal] = useState<number | null>(null);
+  const [lastRecomputeMs, setLastRecomputeMs] = useState<number | null>(null);
+
+  const invalidateAll = () => {
+    void qc.invalidateQueries({ queryKey: ['geo-fleet'] });
+    void qc.invalidateQueries({ queryKey: ['geo-villages'] });
+    void qc.invalidateQueries({ queryKey: ['geo-roads'] });
+    void qc.invalidateQueries({ queryKey: ['bookings'] });
+    void qc.invalidateQueries({ queryKey: ['bookings-queue'] });
+    void qc.invalidateQueries({ queryKey: ['fairqueue-queue'] });
+    void qc.invalidateQueries({ queryKey: ['dashboard-summary'] });
+    void qc.invalidateQueries({ queryKey: ['machines'] });
+    void qc.invalidateQueries({ queryKey: ['geo-settings'] });
+  };
+
+  const shuffleMut = useMutation({
+    mutationFn: () => mutate<{ seed: number; machines_updated: number }>('/geo/fleet/shuffle', 'POST', {}),
+    onSuccess: (res) => {
+      toast.success(`Fleet shuffled (${res.machines_updated} machines moved, seed ${res.seed})`);
+      invalidateAll();
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : 'Shuffle failed'),
+  });
+
+  const burstMut = useMutation({
+    mutationFn: () => mutate<{ created: number }>('/dev/demo/booking-burst', 'POST', { n: 20 }),
+    onSuccess: (res) => {
+      toast.success(`Created ${res.created} demo bookings across 7 villages`);
+      invalidateAll();
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : 'Booking burst failed'),
+  });
+
+  const breakMut = useMutation({
+    mutationFn: async () => {
+      const list = await request<Paginated<Machine>>('/machines?status=available&limit=25');
+      const target = list.items.find((m) => m.type === 'tractor') ?? list.items[0];
+      if (!target) throw new Error('No available machine to break');
+      await mutate(`/machines/${target.id}/breakdowns`, 'POST', {
+        description: 'Demo hydraulic hose leak (simulated)',
+      });
+      return target.code;
+    },
+    onSuccess: (code) => {
+      toast.warning(`Reported breakdown on ${code}`);
+      invalidateAll();
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : 'Breakdown simulation failed'),
+  });
+
+  const rainMut = useMutation({
+    mutationFn: (multiplier: number) =>
+      mutate<GeoSettings>('/geo/settings', 'PUT', { rain_multiplier: multiplier }),
+    onSuccess: (res) => {
+      setLastRecomputeMs(res.elapsed_ms ?? null);
+      toast.success(
+        `Rain multiplier set to ${res.rain_multiplier.toFixed(1)}×${
+          res.elapsed_ms != null ? ` (matrix rebuilt in ${res.elapsed_ms.toFixed(2)} ms)` : ''
+        }`,
+      );
+      invalidateAll();
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to update rain multiplier'),
+  });
+
+  const dailyTasksMut = useMutation({
+    mutationFn: () => mutate<Record<string, unknown>>('/admin/run-daily-tasks', 'POST', {}),
+    onSuccess: () => {
+      toast.success('Daily reminders & alerts generated');
+      invalidateAll();
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : 'Daily tasks failed'),
+  });
+
+  const allocateMut = useMutation({
+    mutationFn: (dryRun: boolean) =>
+      mutate<{ dry_run: boolean; results?: Array<{ outcome: string }> }>(
+        '/fairqueue/allocate-next',
+        'POST',
+        { max_bookings: 5, dry_run: dryRun },
+      ),
+    onSuccess: (res) => {
+      const scheduled = (res.results ?? []).filter((r) => r.outcome === 'scheduled').length;
+      toast.success(
+        res.dry_run
+          ? `Dry run complete: ${scheduled} of ${res.results?.length ?? 0} bookings fit`
+          : `Allocated ${scheduled} bookings`,
+      );
+      if (!res.dry_run) invalidateAll();
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : 'Allocate next failed'),
+  });
+
+  if (!clientEnabled || !healthQ.data?.demo_tools) return null;
+
+  const sliderValue = rainVal ?? geoSettingsQ.data?.rain_multiplier ?? 1.0;
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetContent side="right" className="space-y-5">
+      <SheetContent side="right" className="space-y-5 overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{t('seams.devDrawerTitle')}</DialogTitle>
-          <DialogDescription>{t('seams.devDrawerNote')}</DialogDescription>
+          <DialogTitle className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-primary" />
+            Demo Controls
+          </DialogTitle>
+          <DialogDescription>
+            Live simulation actions against the active backend (DEMO_TOOLS=true).
+          </DialogDescription>
         </DialogHeader>
-        <div className="space-y-3">
-          <Button variant="flat" disabled className="w-full justify-start gap-2 opacity-60">
-            <CloudRain className="h-4 w-4 text-info" />
-            {t('seams.simulateRainfall')}
+
+        <div className="space-y-2.5">
+          <Button
+            variant="flat"
+            className="w-full justify-start gap-2"
+            disabled={shuffleMut.isPending}
+            onClick={() => shuffleMut.mutate()}
+          >
+            <Shuffle className="h-4 w-4 text-primary" />
+            Shuffle fleet positions
           </Button>
-          <Button variant="flat" disabled className="w-full justify-start gap-2 opacity-60">
+          <Button
+            variant="flat"
+            className="w-full justify-start gap-2"
+            disabled={burstMut.isPending}
+            onClick={() => burstMut.mutate()}
+          >
+            <ListPlus className="h-4 w-4 text-info" />
+            Create 20 bookings burst
+          </Button>
+          <Button
+            variant="flat"
+            className="w-full justify-start gap-2"
+            disabled={breakMut.isPending}
+            onClick={() => breakMut.mutate()}
+          >
             <Wrench className="h-4 w-4 text-destructive" />
-            {t('seams.breakMachine')}
+            Break a random machine
           </Button>
+          <Button
+            variant="flat"
+            className="w-full justify-start gap-2"
+            disabled={dailyTasksMut.isPending}
+            onClick={() => dailyTasksMut.mutate()}
+          >
+            <CalendarCheck className="h-4 w-4 text-success" />
+            Run daily tasks
+          </Button>
+        </div>
+
+        <div className="rounded-2xl border border-border bg-muted/40 p-3.5 space-y-2">
+          <div className="flex items-center justify-between text-xs font-semibold">
+            <span className="flex items-center gap-1.5">
+              <CloudRain className="h-4 w-4 text-info" />
+              Rain multiplier
+            </span>
+            <span className="tabular-nums">{sliderValue.toFixed(1)}×</span>
+          </div>
+          <input
+            type="range"
+            min={1.0}
+            max={2.5}
+            step={0.1}
+            value={sliderValue}
+            onChange={(e) => setRainVal(Number(e.target.value))}
+            aria-label="Rain multiplier"
+            className="w-full accent-primary"
+          />
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] text-muted-foreground">
+              {lastRecomputeMs != null
+                ? `Recomputed in ${lastRecomputeMs.toFixed(2)} ms`
+                : 'Adjusts road travel times'}
+            </span>
+            <Button
+              size="sm"
+              variant="primary"
+              className="h-7 px-2.5 text-xs"
+              disabled={rainMut.isPending}
+              onClick={() => rainMut.mutate(sliderValue)}
+            >
+              Apply
+            </Button>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-border bg-muted/40 p-3.5 space-y-2">
+          <p className="text-xs font-semibold">FairQueue Allocate Next (top 5)</p>
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              variant="flat"
+              className="flex-1"
+              disabled={allocateMut.isPending}
+              onClick={() => allocateMut.mutate(true)}
+            >
+              Dry run
+            </Button>
+            <Button
+              size="sm"
+              variant="primary"
+              className="flex-1"
+              disabled={allocateMut.isPending}
+              onClick={() => allocateMut.mutate(false)}
+            >
+              Confirm
+            </Button>
+          </div>
         </div>
       </SheetContent>
     </Sheet>

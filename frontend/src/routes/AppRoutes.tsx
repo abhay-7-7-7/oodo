@@ -29,6 +29,8 @@ import { DuesPage, InvoiceDetailPage, InvoicesPage } from '@/features/billing/pa
 import { FinancePage } from '@/features/finance/FinancePage';
 import { ReportsPage } from '@/features/reports/ReportsPage';
 import { PublicReportPage } from '@/features/reports/PublicReportPage';
+import { PublicQueuePage } from '@/features/fairqueue/PublicQueuePage';
+import { FairQueueConfigPage } from '@/features/fairqueue/FairQueueConfigPage';
 import {
   AuditLogPage,
   GeoSettingsPage,
@@ -58,6 +60,7 @@ export function AppRoutes() {
       {/* Public Routes */}
       <Route path="/login" element={<LoginPage />} />
       <Route path="/r/:token" element={<PublicReportPage />} />
+      <Route path="/queue" element={<PublicQueuePage />} />
       <Route path="/__kit" element={<UiKitPage />} />
       <Route path="/403" element={<ForbiddenPage />} />
 
@@ -72,6 +75,7 @@ export function AppRoutes() {
             <Route path="/bookings" element={<BookingsPage />} />
             <Route path="/bookings/new" element={<BookingWizard />} />
             <Route path="/bookings/queue" element={<BookingQueuePage />} />
+            <Route path="/fairqueue/config" element={<FairQueueConfigPage />} />
             <Route path="/bookings/:id" element={<BookingDetailPage />} />
             <Route path="/schedule" element={<SchedulerPage />} />
             <Route path="/jobs" element={<JobsPage />} />

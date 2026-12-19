@@ -8,6 +8,8 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  Pie,
+  PieChart,
   ResponsiveContainer,
   Tooltip as RechartsTooltip,
   XAxis,
@@ -60,6 +62,8 @@ import { request, mutate, type Paginated } from '@/lib/api/client';
 import type {
   Booking,
   DashboardSummary,
+  FleetLocationKind,
+  GeoFleetResponse,
   MachineMetric,
   SharedReport,
   VillageDuesRow,
@@ -86,6 +90,7 @@ export function DashboardPage() {
   const navigate = useNavigate();
   const [period, setPeriod] = useState<'today' | 'week' | 'season'>('today');
   const [focusVillageId, setFocusVillageId] = useState<string | null>(null);
+  const [locationKindFilter, setLocationKindFilter] = useState<FleetLocationKind | null>(null);
   const [sortBy, setSortBy] = useState<'revenue' | 'hours' | 'utilisation_pct'>('revenue');
   const [shareOpen, setShareOpen] = useState(false);
   const [sharedLink, setSharedLink] = useState<SharedReport | null>(null);
@@ -103,6 +108,12 @@ export function DashboardPage() {
   const duesQ = useQuery({
     queryKey: ['dashboard-dues-village'],
     queryFn: () => request<VillageDuesRow[]>('/dashboard/dues-by-village'),
+  });
+
+  const fleetGeoQ = useQuery({
+    queryKey: ['geo-fleet'],
+    queryFn: () => request<GeoFleetResponse>('/geo/fleet'),
+    staleTime: 30_000,
   });
 
   const todayBookingsQ = useQuery({
@@ -150,6 +161,18 @@ export function DashboardPage() {
       })),
     [duesQ.data],
   );
+
+  const fleetRingData = useMemo(() => {
+    const counts = fleetGeoQ.data?.summary.by_location_kind ?? {};
+    const defs: Array<{ key: FleetLocationKind; label: string; color: string }> = [
+      { key: 'in_inventory', label: 'In Yard', color: '#6b7280' },
+      { key: 'deployed', label: 'Deployed', color: '#2d6a4f' },
+      { key: 'on_job', label: 'On Job', color: '#d97706' },
+      { key: 'broken', label: 'Broken', color: '#b84a39' },
+      { key: 'in_service', label: 'In Service', color: '#2563eb' },
+    ];
+    return defs.map((d) => ({ ...d, value: counts[d.key] ?? 0 })).filter((d) => d.value > 0);
+  }, [fleetGeoQ.data]);
 
   const summary = summaryQ.data;
   const totalBookings = summary
@@ -294,10 +317,110 @@ export function DashboardPage() {
               {t('dashboard.expandMap')}
             </Button>
           </div>
-          <GeoMap height={440} focusVillageId={focusVillageId} compact />
+          <GeoMap
+            height={440}
+            focusVillageId={focusVillageId}
+            locationKindFilter={locationKindFilter}
+            compact
+          />
+          {duesChartData.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 px-1 pt-1">
+              {duesChartData.map((row) => (
+                <button
+                  key={row.village_id}
+                  type="button"
+                  onClick={() =>
+                    setFocusVillageId((prev) => (prev === row.village_id ? null : row.village_id))
+                  }
+                  className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                    focusVillageId === row.village_id
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border bg-background/70 text-foreground hover:bg-muted'
+                  }`}
+                >
+                  {row.name} · {formatINRCompact(row.dues)}
+                </button>
+              ))}
+            </div>
+          )}
         </Card>
 
-        <Card variant="flat" className="rounded-[24px] border border-border/60 flex flex-col">
+        <div className="space-y-6 flex flex-col">
+          {/* Fleet at a glance ring chart */}
+          <Card variant="flat" className="rounded-[24px] border border-border/60">
+            <CardHeader className="pb-2">
+              <div className="flex items-center justify-between gap-2">
+                <CardTitle className="text-lg">Fleet at a glance</CardTitle>
+                {locationKindFilter && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 px-2 text-[11px]"
+                    onClick={() => setLocationKindFilter(null)}
+                  >
+                    Clear filter
+                  </Button>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Click a segment to filter machines on the map
+              </p>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="h-[160px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={fleetRingData}
+                      dataKey="value"
+                      nameKey="label"
+                      innerRadius={44}
+                      outerRadius={68}
+                      paddingAngle={3}
+                      onClick={(entry: { key?: FleetLocationKind }) => {
+                        if (!entry?.key) return;
+                        setLocationKindFilter((prev) => (prev === entry.key ? null : entry.key!));
+                      }}
+                      cursor="pointer"
+                    >
+                      {fleetRingData.map((entry) => (
+                        <Cell
+                          key={entry.key}
+                          fill={entry.color}
+                          opacity={locationKindFilter && locationKindFilter !== entry.key ? 0.35 : 1}
+                        />
+                      ))}
+                    </Pie>
+                    <RechartsTooltip />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {fleetRingData.map((seg) => (
+                  <button
+                    key={seg.key}
+                    type="button"
+                    onClick={() =>
+                      setLocationKindFilter((prev) => (prev === seg.key ? null : seg.key))
+                    }
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                      locationKindFilter === seg.key
+                        ? 'border-foreground bg-foreground text-background'
+                        : 'border-border bg-background/70 text-foreground hover:bg-muted'
+                    }`}
+                  >
+                    <span
+                      className="h-2 w-2 rounded-full"
+                      style={{ backgroundColor: seg.color }}
+                    />
+                    {seg.label}: {seg.value}
+                  </button>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card variant="flat" className="rounded-[24px] border border-border/60 flex flex-col flex-1">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-lg">
               <AlertTriangle className="h-5 w-5 text-warning" />
@@ -327,6 +450,7 @@ export function DashboardPage() {
             ))}
           </CardContent>
         </Card>
+        </div>
       </div>
 
       {/* Today's Schedule Strip */}

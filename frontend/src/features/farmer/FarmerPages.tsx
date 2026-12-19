@@ -37,6 +37,7 @@ import {
 import { mutate, request, type Paginated } from '@/lib/api/client';
 import type {
   Booking,
+  FairQueueEntry,
   Farmer,
   Field,
   Invoice,
@@ -77,6 +78,10 @@ export function FarmerHomePage() {
     queryKey: ['farmer-jobs', farmerId],
     queryFn: () => request<Paginated<Job>>(`/jobs?farmer_id=${farmerId}&status=completed&limit=10`),
     enabled: Boolean(farmerId),
+  });
+  const myPosQ = useQuery({
+    queryKey: ['fairqueue-my-position'],
+    queryFn: () => request<FairQueueEntry[]>('/fairqueue/my-position'),
   });
 
   const confirmMut = useMutation({
@@ -161,6 +166,34 @@ export function FarmerHomePage() {
           onClick={() => navigate('/farmer/bills')}
         />
       </div>
+
+      {/* FairQueue My Position Card */}
+      {(myPosQ.data?.length ?? 0) > 0 && (
+        <Card variant="flat" className="rounded-[24px] p-5 border border-primary/30 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-bold text-foreground">My Queue Position</p>
+            <Badge variant="primary">FairQueue</Badge>
+          </div>
+          {myPosQ.data!.map((pos) => (
+            <div
+              key={pos.booking_id}
+              className="rounded-xl bg-muted/50 px-3 py-2 text-xs space-y-1"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-primary tabular-nums">
+                  Rank #{pos.rank}
+                  {pos.queue_size ? ` of ${pos.queue_size}` : ''}
+                </span>
+                <div className="flex gap-1">
+                  {pos.flags?.starvation_guard && <Badge variant="warning">Priority boost</Badge>}
+                  {pos.flags?.at_risk && <Badge variant="destructive">Urgent</Badge>}
+                </div>
+              </div>
+              <p className="text-muted-foreground">{pos.explanation_hi || pos.explanation}</p>
+            </div>
+          ))}
+        </Card>
+      )}
 
       <Card variant="flat" className="rounded-[24px] p-5 border border-border/60 space-y-2">
         <p className="text-xs font-bold uppercase text-muted-foreground">{t('farmer.nextBooking')}</p>

@@ -10,9 +10,10 @@ import {
   useMapEvents,
 } from 'react-leaflet';
 import L from 'leaflet';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import {
   Compass,
   Minus,
@@ -21,13 +22,17 @@ import {
   Play,
   Plus,
   Route as RouteIcon,
+  WifiOff,
   X,
 } from 'lucide-react';
 import { Button, DatePicker, SegmentedControl, StatusBadge } from '@/components/ui';
-import { request, type Paginated } from '@/lib/api/client';
+import { mutate, request, type Paginated } from '@/lib/api/client';
 import type {
+  FleetLocationKind,
   GeoDayPlan,
   GeoFleetItem,
+  GeoFleetResponse,
+  GeoMetaResponse,
   GeoRoadCollection,
   GeoRouteResponse,
   GeoTravelMatrix,
@@ -35,18 +40,10 @@ import type {
   GeoVillageFeature,
   Machine,
 } from '@/lib/api/types';
-import {
-  INDORE_CENTER,
-  INDORE_DEFAULT_ZOOM,
-  interpolateLineString,
-  reachColor,
-  toLeafletLatLng,
-  toLeafletPath,
-} from '@/lib/geo';
+import { interpolateLineString, reachColor, toLeafletLatLng, toLeafletPath } from '@/lib/geo';
 import { formatINR } from '@/lib/money';
-import { minutesSinceMidnightIST, minutesToTimeLabel, todayIST } from '@/lib/dates';
+import { formatDateTimeIST, minutesSinceMidnightIST, minutesToTimeLabel, todayIST } from '@/lib/dates';
 import { useUiStore } from '@/lib/stores/uiStore';
-import { DEPOT_ID } from '@/mocks/seedData';
 import { cn } from '@/lib/utils';
 
 export type MapLayerMode = 'demand' | 'dues' | 'fleet' | 'roads' | 'reach';
@@ -55,6 +52,7 @@ export interface GeoMapProps {
   height?: string | number;
   initialLayer?: MapLayerMode;
   focusVillageId?: string | null;
+  locationKindFilter?: FleetLocationKind | null;
   showReplay?: boolean;
   showControls?: boolean;
   compact?: boolean;
@@ -67,20 +65,42 @@ export interface GeoMapProps {
   className?: string;
 }
 
+const FALLBACK_CENTER: [number, number] = [22.7179, 75.8333];
+const FALLBACK_ZOOM = 10;
+
+const KIND_COLOR: Record<string, string> = {
+  in_inventory: '#6b7280', // grey
+  deployed: '#2d6a4f', // green
+  on_job: '#d97706', // amber
+  broken: '#b84a39', // red
+  in_service: '#2563eb', // blue
+};
+
 const LIGHT_TILES = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
 const DARK_TILES = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
 
 function CustomMapController({
   focusCoords,
+  fitBounds,
   onZoomReady,
 }: {
   focusCoords: [number, number] | null;
+  fitBounds: [[number, number], [number, number]] | null;
   onZoomReady: (map: L.Map) => void;
 }) {
   const map = useMap();
+  const fittedRef = useRef(false);
+
   useEffect(() => {
     onZoomReady(map);
   }, [map, onZoomReady]);
+
+  useEffect(() => {
+    if (fitBounds && !fittedRef.current) {
+      fittedRef.current = true;
+      map.fitBounds(fitBounds, { padding: [36, 36], maxZoom: 11 });
+    }
+  }, [fitBounds, map]);
 
   useEffect(() => {
     if (focusCoords) {
@@ -151,25 +171,24 @@ function createVillageIcon(params: {
   });
 }
 
-function createFleetIcon(status: string, label: string): L.DivIcon {
-  const ring =
-    status === 'broken'
-      ? '#b84a39'
-      : status === 'on_job'
-        ? '#2d6a4f'
-        : status === 'in_service'
-          ? '#b7791f'
-          : '#2c7a7b';
+function createFleetIcon(
+  kindOrStatus: string,
+  label: string,
+  dimmed = false,
+  compactIcon = false,
+): L.DivIcon {
+  const ring = KIND_COLOR[kindOrStatus] ?? (kindOrStatus === 'available' ? '#2d6a4f' : '#6b7280');
+  const sz = compactIcon ? 22 : 28;
   const html = `
-    <div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%);">
+    <div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%);opacity:${dimmed ? 0.25 : 1};transition:opacity 0.2s ease;">
       <div style="
-        width:30px;height:30px;border-radius:9999px;
+        width:${sz}px;height:${sz}px;border-radius:9999px;
         background:#f7f4ec;border:3px solid ${ring};
         box-shadow:0 3px 10px rgba(0,0,0,0.28);
         display:flex;align-items:center;justify-content:center;
-        font-size:13px;font-weight:800;color:${ring};
+        font-size:${compactIcon ? 10 : 12}px;font-weight:800;color:${ring};
       ">🚜</div>
-      <span style="margin-top:2px;background:${ring};color:#fff;font-size:9px;font-weight:700;padding:0 5px;border-radius:999px;white-space:nowrap;">${label}</span>
+      <span style="margin-top:1px;background:${ring};color:#fff;font-size:8px;font-weight:700;padding:0 4px;border-radius:999px;white-space:nowrap;">${label}</span>
     </div>
   `;
   return L.divIcon({
@@ -180,10 +199,18 @@ function createFleetIcon(status: string, label: string): L.DivIcon {
   });
 }
 
+function offsetLatLng(lat: number, lng: number, index: number, total: number): [number, number] {
+  if (total <= 1) return [lat, lng + 0.022];
+  const radius = 0.026 + Math.floor(index / 6) * 0.014;
+  const angle = (2 * Math.PI * (index % 6)) / Math.min(6, total) - Math.PI / 4;
+  return [lat + Math.sin(angle) * radius * 0.85, lng + Math.cos(angle) * radius * 1.15];
+}
+
 export function GeoMap({
   height = 460,
   initialLayer = 'demand',
   focusVillageId,
+  locationKindFilter = null,
   showReplay = false,
   showControls = true,
   compact = false,
@@ -197,14 +224,20 @@ export function GeoMap({
 }: GeoMapProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const qc = useQueryClient();
   const theme = useUiStore((s) => s.theme);
   const mapRef = useRef<L.Map | null>(null);
+  const tileErrorsRef = useRef(0);
 
+  const [tilesUnavailable, setTilesUnavailable] = useState(
+    () => typeof navigator !== 'undefined' && navigator.onLine === false,
+  );
   const [layer, setLayer] = useState<MapLayerMode>(initialLayer);
   const [reachOriginId, setReachOriginId] = useState<string | null>(null);
   const [routeFromId, setRouteFromId] = useState<string | null>(null);
   const [routeToId, setRouteToId] = useState<string | null>(null);
   const [machineType, setMachineType] = useState<string>('tractor');
+  const [moveTargetByMachine, setMoveTargetByMachine] = useState<Record<string, string>>({});
 
   // Replay state
   const [replayOpen, setReplayOpen] = useState(false);
@@ -213,6 +246,12 @@ export function GeoMap({
   const [replayMinutes, setReplayMinutes] = useState<number>(360); // 06:00
   const [replayPlaying, setReplayPlaying] = useState(false);
   const [replaySpeed, setReplaySpeed] = useState<1 | 4 | 16>(4);
+
+  const metaQ = useQuery({
+    queryKey: ['geo-meta'],
+    queryFn: () => request<GeoMetaResponse>('/geo/meta'),
+    staleTime: 120_000,
+  });
 
   const villagesQ = useQuery({
     queryKey: ['geo-villages'],
@@ -228,10 +267,47 @@ export function GeoMap({
 
   const fleetQ = useQuery({
     queryKey: ['geo-fleet'],
-    queryFn: () => request<GeoFleetItem[]>('/geo/fleet'),
-    enabled: layer === 'fleet' || showReplay,
+    queryFn: () => request<GeoFleetResponse>('/geo/fleet'),
     staleTime: 30_000,
   });
+
+  const moveMachineMut = useMutation({
+    mutationFn: ({ machineId, villageId, note }: { machineId: string; villageId: string; note: string }) =>
+      mutate(`/machines/${machineId}/location`, 'PUT', { village_id: villageId, note }),
+    onSuccess: () => {
+      toast.success('Machine moved');
+      void qc.invalidateQueries({ queryKey: ['geo-fleet'] });
+      void qc.invalidateQueries({ queryKey: ['geo-villages'] });
+      void qc.invalidateQueries({ queryKey: ['machines'] });
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : 'Move failed'),
+  });
+
+  const depotId = metaQ.data?.depot?.id ?? villagesQ.data?.features.find((f) => f.properties.is_depot)?.properties.id ?? '';
+  const mapCenter: [number, number] = metaQ.data
+    ? [metaQ.data.center.lat, metaQ.data.center.lng]
+    : FALLBACK_CENTER;
+  const mapZoom = metaQ.data?.default_zoom ?? FALLBACK_ZOOM;
+  const mapBounds: [[number, number], [number, number]] | null = metaQ.data
+    ? [
+        [metaQ.data.bounds.south, metaQ.data.bounds.west],
+        [metaQ.data.bounds.north, metaQ.data.bounds.east],
+      ]
+    : null;
+
+  useEffect(() => {
+    const onOffline = () => setTilesUnavailable(true);
+    const onOnline = () => {
+      tileErrorsRef.current = 0;
+      setTilesUnavailable(false);
+    };
+    window.addEventListener('offline', onOffline);
+    window.addEventListener('online', onOnline);
+    return () => {
+      window.removeEventListener('offline', onOffline);
+      window.removeEventListener('online', onOnline);
+    };
+  }, []);
 
   const machinesQ = useQuery({
     queryKey: ['machines-replay'],
@@ -364,6 +440,23 @@ export function GeoMap({
 
   const villages = villagesQ.data?.features ?? [];
   const roads = roadsQ.data?.features ?? [];
+  const fleetMachines: GeoFleetItem[] = (fleetQ.data?.items ?? []).filter(
+    (it) => it.resource_type === 'machine' && it.geometry !== null,
+  );
+  const depotMachines = fleetMachines.filter(
+    (it) => (it.village_id ?? it.current_village_id) === depotId,
+  );
+  const villageFleetMap = useMemo(() => {
+    const map = new Map<string, GeoFleetItem[]>();
+    for (const item of fleetMachines) {
+      const vid = item.village_id ?? item.current_village_id;
+      if (!vid || vid === depotId) continue;
+      const list = map.get(vid) ?? [];
+      list.push(item);
+      map.set(vid, list);
+    }
+    return map;
+  }, [fleetMachines, depotId]);
 
   const getVillageVisual = (f: GeoVillageFeature) => {
     const p = f.properties;
@@ -399,24 +492,40 @@ export function GeoMap({
       className={cn(
         'relative dharti-map-frame',
         theme === 'dark' ? 'dharti-map-dark' : 'dharti-map-light',
+        tilesUnavailable && 'bg-gradient-to-br from-[#ece8de] to-[#dfd9c8] dark:from-[#1f2924] dark:to-[#17201c]',
         className,
       )}
       style={{ height }}
+      data-tiles-mode={tilesUnavailable ? 'offline' : 'online'}
     >
       <MapContainer
-        center={INDORE_CENTER}
-        zoom={INDORE_DEFAULT_ZOOM}
+        center={mapCenter}
+        zoom={mapZoom}
         zoomControl={false}
         scrollWheelZoom={!compact}
-        className="h-full w-full z-0"
+        className={cn(
+          'h-full w-full z-0',
+          tilesUnavailable && '!bg-[#ebe6da] dark:!bg-[#1b2420]',
+        )}
       >
-        <TileLayer
-          url={theme === 'dark' ? DARK_TILES : LIGHT_TILES}
-          attribution='&copy; OpenStreetMap contributors &copy; CARTO'
-        />
+        {!tilesUnavailable && (
+          <TileLayer
+            url={theme === 'dark' ? DARK_TILES : LIGHT_TILES}
+            attribution='&copy; OpenStreetMap contributors &copy; CARTO'
+            eventHandlers={{
+              tileerror: () => {
+                tileErrorsRef.current += 1;
+                if (tileErrorsRef.current >= 4) {
+                  setTilesUnavailable(true);
+                }
+              },
+            }}
+          />
+        )}
 
         <CustomMapController
           focusCoords={focusCoords}
+          fitBounds={mapBounds}
           onZoomReady={(map) => {
             mapRef.current = map;
           }}
@@ -479,13 +588,16 @@ export function GeoMap({
           const pos = toLeafletLatLng(feat.geometry.coordinates);
           const vis = getVillageVisual(feat);
           const selected = selectedRoadVillageIds.includes(p.id) || focusVillageId === p.id;
+          const badgeText = p.is_depot
+            ? `${depotMachines.length} in yard`
+            : vis.badge;
           const icon = createVillageIcon({
             size: vis.size,
             ringColor: vis.ring,
             fillColor: vis.fill,
             pulse: vis.pulse && !compact,
             isDepot: p.is_depot,
-            badgeText: vis.badge,
+            badgeText,
             selected,
           });
 
@@ -526,6 +638,24 @@ export function GeoMap({
                         </span>
                       )}
                     </div>
+                    {p.is_depot && (
+                      <div className="space-y-1.5 pt-1 text-[11px]">
+                        <p className="font-bold text-foreground">
+                          {depotMachines.length} in yard
+                        </p>
+                        <div className="max-h-36 overflow-y-auto space-y-1">
+                          {depotMachines.map((dm) => (
+                            <div
+                              key={dm.resource_id}
+                              className="flex items-center justify-between gap-2 rounded-lg bg-muted/60 px-2 py-1"
+                            >
+                              <span className="font-semibold">{dm.code ?? dm.label}</span>
+                              <StatusBadge status={dm.location_kind ?? dm.status} />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                     {!p.is_depot && (
                       <>
                         <div className="grid grid-cols-2 gap-1.5 text-[11px]">
@@ -547,6 +677,16 @@ export function GeoMap({
                               {formatINR(p.dues_total, { stripZeroDecimals: true })}
                             </span>
                           </div>
+                          <div className="rounded-lg bg-muted/60 px-2 py-1">
+                            <span className="text-muted-foreground block">Tools out</span>
+                            <span className="font-bold tabular-nums">{p.tools_out ?? 0}</span>
+                          </div>
+                          <div className="rounded-lg bg-muted/60 px-2 py-1">
+                            <span className="text-muted-foreground block">Machines here</span>
+                            <span className="font-bold tabular-nums">
+                              {(p.machines_here?.length ?? 0) > 0 ? p.machines_here!.join(', ') : '—'}
+                            </span>
+                          </div>
                         </div>
                         <div className="flex flex-wrap gap-1.5 pt-1">
                           <Button
@@ -562,8 +702,10 @@ export function GeoMap({
                             variant="flat"
                             className="h-7 text-[11px] px-2.5"
                             onClick={() => {
-                              setRouteFromId(DEPOT_ID);
-                              setRouteToId(p.id);
+                              if (depotId) {
+                                setRouteFromId(depotId);
+                                setRouteToId(p.id);
+                              }
                             }}
                           >
                             {t('map.routeFromDepot')}
@@ -603,33 +745,105 @@ export function GeoMap({
           />
         )}
 
-        {/* Fleet layer markers */}
-        {layer === 'fleet' &&
+        {/* Offset deployed/active machine icons around villages */}
+        {(layer === 'fleet' || Boolean(locationKindFilter) || !compact) &&
           !replayOpen &&
-          (fleetQ.data ?? []).map((item) => (
-            <Marker
-              key={item.resource_id}
-              position={toLeafletLatLng(item.geometry.coordinates)}
-              icon={createFleetIcon(item.status, item.label)}
-            >
-              <Popup minWidth={180}>
-                <div className="space-y-1.5 text-xs">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-sm">{item.label}</span>
-                    <StatusBadge status={item.status} />
-                  </div>
-                  <p className="text-muted-foreground">
-                    Location: <strong className="text-foreground">{item.current_village_name}</strong>
-                  </p>
-                  {item.next_job && (
-                    <p className="text-muted-foreground">
-                      Next: <strong className="text-foreground">{item.next_job.village_name}</strong>
-                    </p>
-                  )}
-                </div>
-              </Popup>
-            </Marker>
-          ))}
+          !pickCoordsMode &&
+          !roadPickMode &&
+          Array.from(villageFleetMap.entries()).flatMap(([vid, list]) => {
+            const vFeat = villages.find((vf) => vf.properties.id === vid);
+            if (!vFeat) return [];
+            const [baseLat, baseLng] = toLeafletLatLng(vFeat.geometry.coordinates);
+            return list.map((item, idx) => {
+              const pos = offsetLatLng(baseLat, baseLng, idx, list.length);
+              const kind = item.location_kind ?? 'deployed';
+              const dimmed = Boolean(locationKindFilter && locationKindFilter !== kind);
+              const moveTarget = moveTargetByMachine[item.resource_id] ?? depotId;
+              return (
+                <Marker
+                  key={item.resource_id}
+                  position={pos}
+                  icon={createFleetIcon(kind, item.code ?? item.label, dimmed, compact)}
+                >
+                  <Tooltip direction="top" offset={[0, -14]}>
+                    <div className="text-[11px] font-semibold">
+                      {item.code ?? item.label} · {item.type ?? item.machine_type}
+                      {item.since ? ` · since ${formatDateTimeIST(item.since)}` : ''}
+                      {item.next_job?.village_name ? ` · next: ${item.next_job.village_name}` : ''}
+                    </div>
+                  </Tooltip>
+                  <Popup minWidth={210}>
+                    <div className="space-y-2 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-sm">{item.code ?? item.label}</span>
+                        <StatusBadge status={kind} />
+                      </div>
+                      <p className="text-muted-foreground">
+                        At: <strong className="text-foreground">{item.village_name ?? item.current_village_name}</strong>
+                      </p>
+                      <div className="space-y-1">
+                        <label className="text-[10px] font-semibold uppercase text-muted-foreground block">
+                          Move machine
+                        </label>
+                        <div className="flex gap-1.5">
+                          <select
+                            value={moveTarget}
+                            onChange={(e) =>
+                              setMoveTargetByMachine((prev) => ({
+                                ...prev,
+                                [item.resource_id]: e.target.value,
+                              }))
+                            }
+                            aria-label={`Move target for ${item.code ?? item.label}`}
+                            className="h-7 flex-1 rounded-lg bg-input px-1.5 text-[11px]"
+                          >
+                            {villages.map((vf) => (
+                              <option key={vf.properties.id} value={vf.properties.id}>
+                                {vf.properties.is_depot ? `Return to yard (${vf.properties.name})` : vf.properties.name}
+                              </option>
+                            ))}
+                          </select>
+                          <Button
+                            size="sm"
+                            variant="primary"
+                            className="h-7 px-2 text-[11px]"
+                            disabled={moveMachineMut.isPending}
+                            onClick={() =>
+                              moveMachineMut.mutate({
+                                machineId: item.resource_id,
+                                villageId: moveTarget,
+                                note: 'Moved from map card',
+                              })
+                            }
+                          >
+                            Move
+                          </Button>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        <Button
+                          size="sm"
+                          variant="flat"
+                          className="h-7 px-2 text-[11px]"
+                          onClick={() => navigate('/fleet/breakdowns')}
+                        >
+                          Report breakdown
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="flat"
+                          className="h-7 px-2 text-[11px]"
+                          onClick={() => navigate('/bookings/queue')}
+                        >
+                          Schedule near here
+                        </Button>
+                      </div>
+                    </div>
+                  </Popup>
+                </Marker>
+              );
+            });
+          })}
 
         {/* Day Replay moving marker */}
         {replayState && (
@@ -649,8 +863,8 @@ export function GeoMap({
               value={layer}
               onChange={(val) => {
                 setLayer(val);
-                if (val === 'reach' && !reachOriginId) {
-                  setReachOriginId(DEPOT_ID);
+                if (val === 'reach' && !reachOriginId && depotId) {
+                  setReachOriginId(depotId);
                 }
               }}
               options={[
@@ -699,13 +913,24 @@ export function GeoMap({
         </button>
         <button
           type="button"
-          aria-label="Center on Indore"
-          onClick={() => mapRef.current?.flyTo(INDORE_CENTER, INDORE_DEFAULT_ZOOM)}
+          aria-label="Center on depot"
+          onClick={() => mapRef.current?.flyTo(mapCenter, mapZoom)}
           className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-card/95 text-primary shadow-neu-raised-sm hover:bg-muted"
         >
           <Compass className="h-4 w-4" />
         </button>
       </div>
+
+      {/* Offline / No-tiles fallback indicator */}
+      {tilesUnavailable && (
+        <div
+          className="pointer-events-auto absolute bottom-3 left-3 z-[401] inline-flex items-center gap-1.5 rounded-full border border-border bg-card/95 px-3 py-1 text-[11px] font-semibold text-muted-foreground shadow-neu-raised-sm"
+          role="status"
+        >
+          <WifiOff className="h-3.5 w-3.5 text-warning" />
+          <span>map tiles unavailable</span>
+        </div>
+      )}
 
       {/* Mode Hint Banner */}
       {(pickCoordsMode || roadPickMode) && (
@@ -744,6 +969,17 @@ export function GeoMap({
               {t('map.eta')}: <strong className="tabular-nums">{Math.round(routeQ.data.minutes)} min</strong>
             </span>
           </div>
+          {(routeQ.data.avoided_edges?.length ?? 0) > 0 && (
+            <div className="rounded-lg border border-warning/35 bg-warning/10 px-2 py-1 text-[11px] text-foreground">
+              {routeQ.data.avoided_edges!.map((ae, i) => (
+                <p key={i}>
+                  avoided: <strong>{ae.from_name ?? ''}-{ae.to_name ?? ''}</strong>{' '}
+                  {ae.note ? `(${ae.note})` : 'muddy track'}
+                  {ae.saved_minutes ? `, saved ${Math.round(ae.saved_minutes)} min` : ''}
+                </p>
+              ))}
+            </div>
+          )}
           <select
             value={machineType}
             onChange={(e) => setMachineType(e.target.value)}
