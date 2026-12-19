@@ -30,6 +30,7 @@ from app.modules.master.models import (
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from scripts.seed_agripulse import seed_agripulse
 from scripts.seed_fieldproof_demo import seed_fieldproof_demo
 from scripts.seed_fleet_positions import seed_fleet_positions
 from scripts.seed_geo import seed_geo_static
@@ -484,12 +485,14 @@ def seed(mode: str) -> None:
         _seed_fairqueue_defaults(db, services)
         fleet_summary = seed_fleet_positions(db, seed=42)
         fp_summary = seed_fieldproof_demo(db) if mode == "demo" else {"created_jobs": 0}
+        ag_summary = seed_agripulse(db, include_maintenance_history=(mode == "demo"))
         db.commit()
         geo_summary = seed_geo_static(db, rebuild=True)
     print(f"Seed complete (mode={mode}, target_farmers={total_farmers}).")
     print(f"Geo seed: {geo_summary}")
     print(f"Fleet positions: {fleet_summary}")
     print(f"FieldProof seed: {fp_summary}")
+    print(f"AgriPulse seed: {ag_summary}")
     print(
         "Staff logins: owner@dharti.test / manager@dharti.test / mechanic@dharti.test (Passw0rd!)"
     )

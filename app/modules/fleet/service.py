@@ -649,6 +649,7 @@ def report_breakdown(
         description=payload.description,
         reported_at=now,
         mechanic_id=payload.mechanic_id,
+        engine_hours_at_report=machine.engine_hours,
     )
     db.add(breakdown)
     db.flush()

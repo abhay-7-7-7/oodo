@@ -1,6 +1,18 @@
 """Central import of all SQLAlchemy models for Alembic metadata discovery."""
 
 from app.core.database import Base
+from app.modules.agripulse.models import (
+    AgriPulsePlan,
+    AgriPulseRule,
+    AgriPulseSetting,
+    DemandEstimate,
+    DemandTrigger,
+    RainfallForecast,
+    RainfallObservation,
+    RainfallScenario,
+    SimulationRun,
+    WeatherCache,
+)
 from app.modules.auth.models import User
 from app.modules.billing.models import Invoice, InvoiceLine, Payment, invoice_number_seq
 from app.modules.bookings.models import Booking, BookingAllocation
@@ -95,4 +107,14 @@ __all__ = [
     "Notification",
     "AuditLog",
     "ReportShare",
+    "RainfallObservation",
+    "RainfallForecast",
+    "RainfallScenario",
+    "SimulationRun",
+    "AgriPulseRule",
+    "DemandTrigger",
+    "DemandEstimate",
+    "AgriPulsePlan",
+    "WeatherCache",
+    "AgriPulseSetting",
 ]

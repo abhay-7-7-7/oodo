@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     queue_strategy: str = "fairqueue"
     allocation_strategy: str = "nearest"
     travel_provider: str = "graph"
+    agripulse_provider: str = "simulated"
     travel_buffer_minutes: int = 30
     business_timezone: str = "Asia/Kolkata"
     business_day_start_hour: int = 6

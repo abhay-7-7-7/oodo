@@ -156,6 +156,7 @@ class Breakdown(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     )
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    engine_hours_at_report: Mapped[Decimal | None] = mapped_column(Numeric(10, 2), nullable=True)
 
 
 class ServiceLog(Base, UUIDPrimaryKeyMixin, TimestampMixin):
