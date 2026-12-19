@@ -169,3 +169,9 @@ Set `TRAVEL_PROVIDER` in `.env` or environment:
 13. **Service throughput defaults:** `tractor_rotavator`: `1.00` acre/hr, `seed_drill`: `2.00` acre/hr, `combine_harvester`: `2.50` acre/hr, `straw_reaper`: `2.00` acre/hr, `small_tools`: `1.00`.
 14. **Minimum duration:** `ThroughputDurationEstimator` enforces a minimum estimate of 15 minutes (60 minutes fallback if area or throughput is zero).
 15. **Role matrix:** `owner` and `manager` have full admin access; `operator` can view own profile/payroll/jobs, start/downtime/photo/complete assigned jobs, log fuel, and report breakdowns; `mechanic` can report/resolve breakdowns, manage service logs and spare parts; `farmer` can read only own profile/fields/history/ledger/bookings/jobs/invoices/notifications and confirm/dispute their own completed jobs.
+
+## FieldProof (Evidence-Based Completion & Billing)
+- Append-only `evidence_files`, `job_records`, `job_events`, and `fieldproof_anchors` protected by PostgreSQL `BEFORE UPDATE OR DELETE` immutability triggers (migration `0008_fieldproof`).
+- Per-job SHA-256 hash chains, GPS Shoelace boundary area & anomaly flag engine (`app/algorithms/`), Decimal billing breakdown, and daily Merkle root anchors.
+- See [docs/FIELDPROOF.md](docs/FIELDPROOF.md) for the full design, thresholds, worked billing math, and honest threat model.
+- Run story demo: `make fieldproof-demo` (`python -m scripts.fieldproof_demo`).

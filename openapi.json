@@ -6560,6 +6560,919 @@
         }
       }
     },
+    "/api/v1/fieldproof/evidence": {
+      "post": {
+        "tags": [
+          "FieldProof"
+        ],
+        "summary": "Upload Evidence",
+        "operationId": "upload_evidence_api_v1_fieldproof_evidence_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_evidence_api_v1_fieldproof_evidence_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceUploadOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/fieldproof/jobs/{job_id}": {
+      "get": {
+        "tags": [
+          "FieldProof"
+        ],
+        "summary": "Get Job Fieldproof",
+        "operationId": "get_job_fieldproof_api_v1_fieldproof_jobs__job_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FieldProofJobDetailResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fieldproof/records/{record_id}": {
+      "get": {
+        "tags": [
+          "FieldProof"
+        ],
+        "summary": "Get Record",
+        "operationId": "get_record_api_v1_fieldproof_records__record_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Record Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobRecordOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fieldproof/jobs/{job_id}/timeline": {
+      "get": {
+        "tags": [
+          "FieldProof"
+        ],
+        "summary": "Get Timeline",
+        "operationId": "get_timeline_api_v1_fieldproof_jobs__job_id__timeline_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/JobEventOut"
+                  },
+                  "title": "Response Get Timeline Api V1 Fieldproof Jobs  Job Id  Timeline Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fieldproof/jobs/{job_id}/verify-chain": {
+      "get": {
+        "tags": [
+          "FieldProof"
+        ],
+        "summary": "Verify Chain",
+        "operationId": "verify_chain_api_v1_fieldproof_jobs__job_id__verify_chain_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChainVerifyOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fieldproof/jobs/{job_id}/diff": {
+      "get": {
+        "tags": [
+          "FieldProof"
+        ],
+        "summary": "Get Diff",
+        "operationId": "get_diff_api_v1_fieldproof_jobs__job_id__diff_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordDiffResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fieldproof/jobs/{job_id}/evidence-pack": {
+      "get": {
+        "tags": [
+          "FieldProof"
+        ],
+        "summary": "Get Evidence Pack",
+        "operationId": "get_evidence_pack_api_v1_fieldproof_jobs__job_id__evidence_pack_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Evidence Pack Api V1 Fieldproof Jobs  Job Id  Evidence Pack Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fieldproof/jobs/{job_id}/amend": {
+      "post": {
+        "tags": [
+          "FieldProof"
+        ],
+        "summary": "Amend Job",
+        "operationId": "amend_job_api_v1_fieldproof_jobs__job_id__amend_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobAmendRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobRecordOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fieldproof/records/{record_id}/review": {
+      "post": {
+        "tags": [
+          "FieldProof"
+        ],
+        "summary": "Review Record",
+        "operationId": "review_record_api_v1_fieldproof_records__record_id__review_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Record Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordReviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobVerificationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fieldproof/jobs/{job_id}/adjust-billing": {
+      "post": {
+        "tags": [
+          "FieldProof"
+        ],
+        "summary": "Adjust Billing",
+        "operationId": "adjust_billing_api_v1_fieldproof_jobs__job_id__adjust_billing_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdjustBillingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fieldproof/review-queue": {
+      "get": {
+        "tags": [
+          "FieldProof"
+        ],
+        "summary": "Review Queue",
+        "operationId": "review_queue_api_v1_fieldproof_review_queue_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedResponse_ReviewQueueItem_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fieldproof/stats": {
+      "get": {
+        "tags": [
+          "FieldProof"
+        ],
+        "summary": "Fieldproof Stats",
+        "operationId": "fieldproof_stats_api_v1_fieldproof_stats_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FieldProofStatsOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/fieldproof/anchors": {
+      "get": {
+        "tags": [
+          "FieldProof"
+        ],
+        "summary": "Get Anchor",
+        "operationId": "get_anchor_api_v1_fieldproof_anchors_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnchorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fieldproof/anchors/{anchor_date}/compute": {
+      "post": {
+        "tags": [
+          "FieldProof"
+        ],
+        "summary": "Compute Anchor",
+        "operationId": "compute_anchor_api_v1_fieldproof_anchors__anchor_date__compute_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "anchor_date",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Anchor Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnchorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fieldproof/jobs/{job_id}/proof": {
+      "get": {
+        "tags": [
+          "FieldProof"
+        ],
+        "summary": "Get Job Proof",
+        "operationId": "get_job_proof_api_v1_fieldproof_jobs__job_id__proof_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnchorProofResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fieldproof/verify-anchor": {
+      "get": {
+        "tags": [
+          "FieldProof"
+        ],
+        "summary": "Verify Anchor",
+        "operationId": "verify_anchor_api_v1_fieldproof_verify_anchor_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnchorVerifyResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/fieldproof/settings": {
+      "get": {
+        "tags": [
+          "FieldProof"
+        ],
+        "summary": "Get Settings",
+        "operationId": "get_settings_api_v1_fieldproof_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Get Settings Api V1 Fieldproof Settings Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "FieldProof"
+        ],
+        "summary": "Update Settings",
+        "operationId": "update_settings_api_v1_fieldproof_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FieldProofSettingsUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Update Settings Api V1 Fieldproof Settings Put"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/dev/demo/tamper": {
+      "post": {
+        "tags": [
+          "Demo Tools"
+        ],
+        "summary": "Dev Demo Tamper",
+        "operationId": "dev_demo_tamper_api_v1_dev_demo_tamper_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Dev Demo Tamper Api V1 Dev Demo Tamper Post"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/tool-rentals": {
       "get": {
         "tags": [
@@ -8365,6 +9278,20 @@
   },
   "components": {
     "schemas": {
+      "AdjustBillingRequest": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "AdjustBillingRequest"
+      },
       "AllocateNextItemResult": {
         "properties": {
           "booking_id": {
@@ -8579,6 +9506,240 @@
           "status"
         ],
         "title": "AllocationOut"
+      },
+      "AmendFieldsIn": {
+        "properties": {
+          "start_meter": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Meter"
+          },
+          "end_meter": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Meter"
+          },
+          "area_acres": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Acres"
+          },
+          "boundary_points": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boundary Points"
+          },
+          "gps_end": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gps End"
+          },
+          "evidence_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Ids"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "title": "AmendFieldsIn"
+      },
+      "AnchorOut": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "merkle_root": {
+            "type": "string",
+            "title": "Merkle Root"
+          },
+          "leaf_count": {
+            "type": "integer",
+            "title": "Leaf Count"
+          },
+          "leaves": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Leaves"
+          },
+          "computed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computed At"
+          },
+          "notified_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notified At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "merkle_root",
+          "leaf_count",
+          "leaves",
+          "computed_at"
+        ],
+        "title": "AnchorOut"
+      },
+      "AnchorProofResponse": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "leaf_hash": {
+            "type": "string",
+            "title": "Leaf Hash"
+          },
+          "merkle_root": {
+            "type": "string",
+            "title": "Merkle Root"
+          },
+          "proof": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Proof"
+          },
+          "valid": {
+            "type": "boolean",
+            "title": "Valid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "job_id",
+          "leaf_hash",
+          "merkle_root",
+          "proof",
+          "valid"
+        ],
+        "title": "AnchorProofResponse"
+      },
+      "AnchorVerifyResponse": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "stored_root": {
+            "type": "string",
+            "title": "Stored Root"
+          },
+          "recomputed_root": {
+            "type": "string",
+            "title": "Recomputed Root"
+          },
+          "valid": {
+            "type": "boolean",
+            "title": "Valid"
+          },
+          "leaf_count": {
+            "type": "integer",
+            "title": "Leaf Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "stored_root",
+          "recomputed_root",
+          "valid",
+          "leaf_count"
+        ],
+        "title": "AnchorVerifyResponse"
       },
       "AuditLogOut": {
         "properties": {
@@ -8823,6 +9984,103 @@
           "skills"
         ],
         "title": "AvailableOperatorOut"
+      },
+      "Body_upload_evidence_api_v1_fieldproof_evidence_post": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "meter_start",
+              "meter_end",
+              "field_after",
+              "other"
+            ],
+            "title": "Category",
+            "default": "field_after"
+          },
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lng": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lng"
+          },
+          "accuracy_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy M"
+          },
+          "captured_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captured At"
+          },
+          "client_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Sha256"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "file"
+        ],
+        "title": "Body_upload_evidence_api_v1_fieldproof_evidence_post"
       },
       "Body_upload_photo_api_v1_jobs__job_id__photos_post": {
         "properties": {
@@ -9623,6 +10881,103 @@
         ],
         "title": "BulkBookingItem"
       },
+      "CalcLinePreview": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "formula": {
+            "type": "string",
+            "title": "Formula"
+          },
+          "inputs": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Inputs"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "description",
+          "formula",
+          "inputs",
+          "amount"
+        ],
+        "title": "CalcLinePreview"
+      },
+      "CalcPreview": {
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/CalcLinePreview"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "total": {
+            "type": "string",
+            "title": "Total"
+          },
+          "is_preview": {
+            "type": "boolean",
+            "title": "Is Preview"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lines",
+          "total",
+          "is_preview"
+        ],
+        "title": "CalcPreview"
+      },
+      "ChainVerifyOut": {
+        "properties": {
+          "valid": {
+            "type": "boolean",
+            "title": "Valid"
+          },
+          "length": {
+            "type": "integer",
+            "title": "Length"
+          },
+          "head_hash": {
+            "type": "string",
+            "title": "Head Hash"
+          },
+          "broken_at_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broken At Seq"
+          },
+          "checked_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Checked At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "valid",
+          "length",
+          "head_hash",
+          "checked_at"
+        ],
+        "title": "ChainVerifyOut"
+      },
       "CheckFeasibilityRequest": {
         "properties": {
           "booking_id": {
@@ -9738,6 +11093,47 @@
           "results"
         ],
         "title": "CheckFeasibilityResponse"
+      },
+      "ConfirmationSummary": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "none",
+              "current",
+              "stale"
+            ],
+            "title": "State"
+          },
+          "at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "bound_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bound Hash"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "title": "ConfirmationSummary"
       },
       "DailyTasksResult": {
         "properties": {
@@ -10101,6 +11497,124 @@
           "total_balance"
         ],
         "title": "DueGroupItem"
+      },
+      "EvidenceUploadOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "mime": {
+            "type": "string",
+            "title": "Mime"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "gps_lat": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gps Lat"
+          },
+          "gps_lng": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gps Lng"
+          },
+          "gps_accuracy_m": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gps Accuracy M"
+          },
+          "captured_at_client": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captured At Client"
+          },
+          "uploaded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Uploaded At"
+          },
+          "duplicate_of_evidence_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duplicate Of Evidence Id"
+          },
+          "duplicate_of_job_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duplicate Of Job Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "job_id",
+          "category",
+          "sha256",
+          "size_bytes",
+          "mime",
+          "url",
+          "uploaded_at"
+        ],
+        "title": "EvidenceUploadOut"
       },
       "ExpenseCreate": {
         "properties": {
@@ -11795,6 +13309,120 @@
         ],
         "title": "FieldOut"
       },
+      "FieldProofJobDetailResponse": {
+        "properties": {
+          "job": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Job"
+          },
+          "current_record": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobRecordOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/JobRecordVersionSummary"
+            },
+            "type": "array",
+            "title": "Versions"
+          },
+          "verification": {
+            "$ref": "#/components/schemas/VerificationSummary"
+          },
+          "confirmation": {
+            "$ref": "#/components/schemas/ConfirmationSummary"
+          },
+          "chain": {
+            "$ref": "#/components/schemas/ChainVerifyOut"
+          },
+          "invoice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceBriefOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "calc": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CalcPreview"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "job",
+          "versions",
+          "verification",
+          "confirmation",
+          "chain"
+        ],
+        "title": "FieldProofJobDetailResponse"
+      },
+      "FieldProofSettingsUpdate": {
+        "properties": {
+          "values": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Values"
+          }
+        },
+        "type": "object",
+        "required": [
+          "values"
+        ],
+        "title": "FieldProofSettingsUpdate"
+      },
+      "FieldProofStatsOut": {
+        "properties": {
+          "chains_checked": {
+            "type": "integer",
+            "title": "Chains Checked"
+          },
+          "chains_valid": {
+            "type": "integer",
+            "title": "Chains Valid"
+          },
+          "flagged_by_code": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Flagged By Code"
+          },
+          "review_queue_size": {
+            "type": "integer",
+            "title": "Review Queue Size"
+          },
+          "jobs_verified_7d": {
+            "type": "integer",
+            "title": "Jobs Verified 7D"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chains_checked",
+          "chains_valid",
+          "flagged_by_code",
+          "review_queue_size",
+          "jobs_verified_7d"
+        ],
+        "title": "FieldProofStatsOut"
+      },
       "FieldUpdate": {
         "properties": {
           "village_id": {
@@ -12954,6 +14582,30 @@
         ],
         "title": "InboundRequestOut"
       },
+      "InvoiceBriefOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "total": {
+            "type": "string",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "total"
+        ],
+        "title": "InvoiceBriefOut"
+      },
       "InvoiceLineOut": {
         "properties": {
           "id": {
@@ -13082,6 +14734,42 @@
             ],
             "title": "Note"
           },
+          "fieldproof_record_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fieldproof Record Id"
+          },
+          "calc_breakdown": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calc Breakdown"
+          },
+          "replaced_by_invoice_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replaced By Invoice Id"
+          },
           "lines": {
             "items": {
               "$ref": "#/components/schemas/InvoiceLineOut"
@@ -13151,6 +14839,47 @@
         ],
         "title": "InvoiceVoidRequest"
       },
+      "JobAmendRequest": {
+        "properties": {
+          "fields": {
+            "$ref": "#/components/schemas/AmendFieldsIn"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "title": "Reason"
+          },
+          "client_record_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Record Id"
+          },
+          "client_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fields",
+          "reason"
+        ],
+        "title": "JobAmendRequest"
+      },
       "JobCompleteRequest": {
         "properties": {
           "end_meter": {
@@ -13176,6 +14905,81 @@
               }
             ],
             "title": "Area Done Acres"
+          },
+          "gps_end": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gps End"
+          },
+          "boundary_points": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boundary Points"
+          },
+          "evidence_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Ids"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "client_record_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Record Id"
+          },
+          "client_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client At"
           }
         },
         "type": "object",
@@ -13201,6 +15005,17 @@
               }
             ],
             "title": "Farmer Note"
+          },
+          "record_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Hash"
           }
         },
         "type": "object",
@@ -13308,6 +15123,100 @@
           "updated_at"
         ],
         "title": "JobDowntimeOut"
+      },
+      "JobEventOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "seq": {
+            "type": "integer",
+            "title": "Seq"
+          },
+          "event_type": {
+            "type": "string",
+            "title": "Event Type"
+          },
+          "actor_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Id"
+          },
+          "actor_role": {
+            "type": "string",
+            "title": "Actor Role"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "client_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client At"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Payload"
+          },
+          "record_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Id"
+          },
+          "prev_hash": {
+            "type": "string",
+            "title": "Prev Hash"
+          },
+          "hash": {
+            "type": "string",
+            "title": "Hash"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "job_id",
+          "seq",
+          "event_type",
+          "actor_id",
+          "actor_role",
+          "at",
+          "payload",
+          "prev_hash",
+          "hash"
+        ],
+        "title": "JobEventOut"
       },
       "JobOut": {
         "properties": {
@@ -13469,6 +15378,56 @@
             ],
             "title": "Billable Hours"
           },
+          "current_record_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Record Id"
+          },
+          "record_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Hash"
+          },
+          "flags": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flags"
+          },
+          "calc": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calc"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -13502,6 +15461,252 @@
           "updated_at"
         ],
         "title": "JobOut"
+      },
+      "JobRecordOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "recorded_by": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Recorded By"
+          },
+          "recorded_by_role": {
+            "type": "string",
+            "title": "Recorded By Role"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Recorded At"
+          },
+          "client_recorded_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Recorded At"
+          },
+          "client_record_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Record Id"
+          },
+          "start_meter": {
+            "type": "string",
+            "title": "Start Meter"
+          },
+          "end_meter": {
+            "type": "string",
+            "title": "End Meter"
+          },
+          "area_acres": {
+            "type": "string",
+            "title": "Area Acres"
+          },
+          "boundary_points": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boundary Points"
+          },
+          "gps_start": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gps Start"
+          },
+          "gps_end": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gps End"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Evidence Ids"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "supersedes_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes Id"
+          },
+          "flags": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Flags"
+          },
+          "derived": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Derived"
+          },
+          "content_hash": {
+            "type": "string",
+            "title": "Content Hash"
+          },
+          "prev_hash": {
+            "type": "string",
+            "title": "Prev Hash"
+          },
+          "hash": {
+            "type": "string",
+            "title": "Hash"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "job_id",
+          "version",
+          "kind",
+          "recorded_by",
+          "recorded_by_role",
+          "recorded_at",
+          "start_meter",
+          "end_meter",
+          "area_acres",
+          "evidence_ids",
+          "flags",
+          "derived",
+          "content_hash",
+          "prev_hash",
+          "hash"
+        ],
+        "title": "JobRecordOut"
+      },
+      "JobRecordVersionSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "recorded_by_role": {
+            "type": "string",
+            "title": "Recorded By Role"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Recorded At"
+          },
+          "hash": {
+            "type": "string",
+            "title": "Hash"
+          },
+          "flag_count": {
+            "type": "integer",
+            "title": "Flag Count"
+          },
+          "has_critical_flag": {
+            "type": "boolean",
+            "title": "Has Critical Flag"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "kind",
+          "recorded_by_role",
+          "recorded_at",
+          "hash",
+          "flag_count",
+          "has_critical_flag"
+        ],
+        "title": "JobRecordVersionSummary"
       },
       "JobResolveRequest": {
         "properties": {
@@ -13556,6 +15761,41 @@
               }
             ],
             "title": "Start Meter"
+          },
+          "gps": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gps"
+          },
+          "client_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client At"
+          },
+          "client_event_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Event Id"
           }
         },
         "type": "object",
@@ -15744,6 +17984,27 @@
         ],
         "title": "PaginatedResponse[OperatorOut]"
       },
+      "PaginatedResponse_ReviewQueueItem_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewQueueItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "PaginatedResponse[ReviewQueueItem]"
+      },
       "PaginatedResponse_ServiceLogOut_": {
         "properties": {
           "items": {
@@ -16182,6 +18443,73 @@
         ],
         "title": "RebuildMatrixResponse"
       },
+      "RecordDiffResponse": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "from_version": {
+            "type": "integer",
+            "title": "From Version"
+          },
+          "to_version": {
+            "type": "integer",
+            "title": "To Version"
+          },
+          "changes": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Changes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "from_version",
+          "to_version",
+          "changes"
+        ],
+        "title": "RecordDiffResponse"
+      },
+      "RecordReviewRequest": {
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "adjust",
+              "reject"
+            ],
+            "title": "Decision"
+          },
+          "adjusted": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StaffReviewAdjusted"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision",
+          "reason"
+        ],
+        "title": "RecordReviewRequest"
+      },
       "ReminderDueItem": {
         "properties": {
           "invoice_id": {
@@ -16386,6 +18714,84 @@
           "available_minutes_from_previous"
         ],
         "title": "ResourceFeasibilityResult"
+      },
+      "ReviewQueueItem": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "booking_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Booking Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "record_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Id"
+          },
+          "record_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Version"
+          },
+          "farmer_name": {
+            "type": "string",
+            "title": "Farmer Name"
+          },
+          "service_name": {
+            "type": "string",
+            "title": "Service Name"
+          },
+          "village_name": {
+            "type": "string",
+            "title": "Village Name"
+          },
+          "flags": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Flags"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "booking_id",
+          "status",
+          "farmer_name",
+          "service_name",
+          "village_name",
+          "flags",
+          "updated_at"
+        ],
+        "title": "ReviewQueueItem"
       },
       "RoadCreate": {
         "properties": {
@@ -17559,6 +19965,42 @@
         ],
         "title": "StaffLoginRequest"
       },
+      "StaffReviewAdjusted": {
+        "properties": {
+          "area_acres": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Acres"
+          },
+          "end_meter": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Meter"
+          }
+        },
+        "type": "object",
+        "title": "StaffReviewAdjusted"
+      },
       "SubsidyCreate": {
         "properties": {
           "machine_id": {
@@ -18343,6 +20785,65 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "VerificationSummary": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "awaiting_farmer",
+              "needs_review",
+              "disputed",
+              "verified"
+            ],
+            "title": "Status"
+          },
+          "verified_hours": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified Hours"
+          },
+          "verified_acres": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified Acres"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At"
+          },
+          "basis": {
+            "type": "string",
+            "title": "Basis"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "basis"
+        ],
+        "title": "VerificationSummary"
       },
       "VillageCoordinatesUpdate": {
         "properties": {

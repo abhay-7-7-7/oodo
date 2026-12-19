@@ -495,3 +495,23 @@ Additive endpoints & fields (zero breaking changes):
 3. `GET /api/v1/geo/villages`: each feature now includes `properties.is_depot` (`true` for Dharti Yard, `false` for the 7 farmer villages). `GET /api/v1/villages` excludes the depot.
 4. `GET /api/v1/geo/roads`: each feature now includes `condition_factor`, `note`, and `effective_minutes` (tractor).
 5. `GET /api/v1/geo/route` & `GET /api/v1/geo/day-plan`: now include `avoided_edges` listing any slower direct road skipped by Dijkstra (e.g. Betma→Mhow monsoon-damaged `kachha` track).
+
+---
+
+## FieldProof API Changes for the Frontend
+
+Additive endpoints & fields (existing `/jobs/{id}/start`, `/photos`, `/complete`, `/confirm` remain backward-compatible):
+1. **Extended job endpoints:**
+   - `POST /api/v1/jobs/{id}/start`: accepts optional `{ gps, client_at, client_event_id }`.
+   - `POST /api/v1/jobs/{id}/complete`: accepts optional `{ gps_end, boundary_points, evidence_ids, notes, client_record_id, client_at }`; idempotent on `client_record_id`; enforces `required_photo_categories` (`422 MISSING_REQUIRED_PHOTO`); returns `current_record_id`, `record_hash`, `flags[]`, and indicative `calc` bill preview.
+   - `POST /api/v1/jobs/{id}/confirm`: accepts optional `record_hash` (`409 STALE_RECORD` on mismatch). Accepting a record with a `critical` flag routes the job to `status: "needs_review"` instead of auto-invoicing.
+2. **Evidence & Audit Endpoints (`/api/v1/fieldproof`):**
+   - `POST /fieldproof/evidence` (multipart `job_id`, `category`, `file`, optional `lat`, `lng`, `accuracy_m`, `captured_at`, `client_sha256` -> `422 HASH_MISMATCH`)
+   - `GET /fieldproof/jobs/{id}` -> `{ job, current_record, versions, verification, confirmation, chain, invoice, calc }`
+   - `GET /fieldproof/records/{id}`, `GET /fieldproof/jobs/{id}/timeline`, `GET /fieldproof/jobs/{id}/verify-chain`, `GET /fieldproof/jobs/{id}/diff?from&to`, `GET /fieldproof/jobs/{id}/evidence-pack`
+   - `POST /fieldproof/jobs/{id}/amend` (`{ fields, reason, client_record_id }`) — voids & reissues unpaid invoices (`replaced_by_invoice_id`), rejects (`409 INVOICE_HAS_PAYMENTS`) if paid
+   - `POST /fieldproof/records/{id}/review` (`{ decision: "approve"|"adjust"|"reject", adjusted, reason }`)
+   - `POST /fieldproof/jobs/{id}/adjust-billing` (`owner`, creates debit/credit adjustment invoice)
+   - `GET /fieldproof/review-queue`, `GET /fieldproof/stats`, `GET/PUT /fieldproof/settings`
+   - `GET /fieldproof/anchors?date`, `POST /fieldproof/anchors/{date}/compute`, `GET /fieldproof/jobs/{id}/proof`, `GET /fieldproof/verify-anchor?date`
+   - `POST /dev/demo/tamper` (`owner` + `DEMO_TOOLS=true`) — creates throwaway demo job and tampers event 2 so `/verify-chain` fails at `seq=2`.
