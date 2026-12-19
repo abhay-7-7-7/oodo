@@ -175,3 +175,10 @@ Set `TRAVEL_PROVIDER` in `.env` or environment:
 - Per-job SHA-256 hash chains, GPS Shoelace boundary area & anomaly flag engine (`app/algorithms/`), Decimal billing breakdown, and daily Merkle root anchors.
 - See [docs/FIELDPROOF.md](docs/FIELDPROOF.md) for the full design, thresholds, worked billing math, and honest threat model.
 - Run story demo: `make fieldproof-demo` (`python -m scripts.fieldproof_demo`).
+
+## AgriPulse (Weather-Triggered Demand Intelligence)
+- Rule-based demand & capacity engine powered by pure algorithms under `app/algorithms/agripulse/` (`rainfall.py`, `demand.py`, `capacity.py`, `planner.py`, `maintenance.py`, `simulation.py`) and persisted via migration `0009_agripulse`.
+- Transparent `data_source` provenance (`simulated | manual | open_meteo | open_meteo_archive`), `is_assumption=true` behavioral parameter flags, `confidence="rule_based"` maintenance outlook, `RainfallUrgency` seam integration into FairQueue (`urgency_source`), and optional `auto_travel_adjust` in GeoRoute.
+- See [docs/AGRIPULSE.md](docs/AGRIPULSE.md) for exact formulas, worked examples, calibration rules, and Open-Meteo attribution.
+- Run Monsoon Onset simulation demo: `make agripulse-demo` (`python -m scripts.agripulse_demo`).
+- Optional one-time historical archive prefetch: `python -m scripts.agripulse_prefetch_replay`.

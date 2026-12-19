@@ -515,3 +515,50 @@ Additive endpoints & fields (existing `/jobs/{id}/start`, `/photos`, `/complete`
    - `GET /fieldproof/review-queue`, `GET /fieldproof/stats`, `GET/PUT /fieldproof/settings`
    - `GET /fieldproof/anchors?date`, `POST /fieldproof/anchors/{date}/compute`, `GET /fieldproof/jobs/{id}/proof`, `GET /fieldproof/verify-anchor?date`
    - `POST /dev/demo/tamper` (`owner` + `DEMO_TOOLS=true`) — creates throwaway demo job and tampers event 2 so `/verify-chain` fails at `seq=2`.
+
+---
+
+## AgriPulse API Changes for the Frontend
+
+Additive endpoints & fields (zero breaking changes; every weather payload includes `data_source` and configurable estimates mark `is_assumption: true`):
+
+1. **Modified existing endpoints:**
+   - `GET /api/v1/geo/villages`: each feature property now includes `rain: { today_mm, cumulative_mm, pct_of_threshold, status ("dry"|"building"|"warning"|"crossed"), data_source }`.
+   - `GET /api/v1/bookings/queue`, `GET /api/v1/fairqueue/queue`, `GET /api/v1/fairqueue/bookings/{id}/explain`, `POST /api/v1/fairqueue/simulate`: entries gain `urgency_source ("crop_window"|"rainfall_trigger")` and `factors.U.source`.
+   - `POST /api/v1/admin/run-daily-tasks`: returns optional `agripulse_triggers_created` and evaluates active AgriPulse rules (syncing Open-Meteo first when active provider is `open_meteo`).
+
+2. **Overview & Rainfall (`/api/v1/agripulse`):**
+   - `GET /agripulse/overview` (`staff`) -> `{ data_source, provider, attribution?, simulation: { active, run_id, sim_today, scenario_name }, season_start, villages: [...], open_triggers, last_evaluated_at, stale }`
+   - `GET /agripulse/rainfall?village_id&from&to` (`staff`) -> `{ data_source, attribution?, stale, observations, forecasts }`
+   - `POST /agripulse/rainfall` (`manager|owner`) `{ village_id, date, mm }` -> `201 RainfallObsOut`
+   - `POST /agripulse/rainfall/sync` (`manager|owner`) -> `{ provider, synced_villages, stale_villages, attribution }`
+
+3. **Scenarios & Simulation:**
+   - `GET /agripulse/scenarios` (`staff`) -> list built-in scenarios (`Monsoon onset`, `Heavy burst`, `Dry spell`, `Patchy`, `Replay real monsoon`)
+   - `GET /agripulse/simulation` (`staff`) -> `SimulationStatusOut`
+   - `POST /agripulse/simulation/start` (`manager|owner`) `{ scenario_id, sim_start_date?, seed? }` -> `EvaluateResponse`
+   - `POST /agripulse/simulation/advance` (`manager|owner`) `{ days: 1..7 }` -> `{ simulation, new_triggers }`
+   - `POST /agripulse/simulation/reset` (`manager|owner`) -> `SimulationStatusOut`
+   - `POST /agripulse/simulation/generate-demand` (`owner` + `DEMO_TOOLS=true`) `{ trigger_id, pct_of_expected }` -> `{ trigger_id, created_bookings, booking_ids }`
+
+4. **Triggers, Demand, Capacity & Plans:**
+   - `POST /agripulse/evaluate` (`manager|owner`) -> `EvaluateResponse`
+   - `GET /agripulse/triggers?status&kind&limit&offset` (`staff`) -> `{ items, total }`
+   - `GET /agripulse/triggers/{id}` (`staff`) -> `{ trigger, latest_estimate }`
+   - `GET /agripulse/demand?trigger_id&rule_id&village_ids` (`staff`) -> `DemandEstimateResponse` (`assumptions` annotated `is_assumption: true`)
+   - `GET /agripulse/capacity?service_id&from&to` (`staff`) -> `{ service_id, from_date, to_date, days: [{ units, bottleneck_pool, pool_sizes, efficiency, capacity_acres_day, committed_acres, remaining_capacity_acres }] }`
+   - `POST /agripulse/plans/preview` (`manager|owner`) `{ trigger_ids?, window_start?, window_end?, overrides? }` -> non-persisted what-if plan with shortages, bottlenecks, recommendations (`MOVE_MACHINE`, `PRE_SEASON_SERVICE`, `BRING_BACK_MACHINE`, `OPERATOR_COVER`, `EXTEND_SHIFT`, `CLUSTER_VILLAGES`, `SPARES_LOW`, `FARMER_OUTREACH`), and proposed allocations
+   - `POST /agripulse/plans` (`manager|owner`) -> `201 PlanOut` (`status: "draft"`)
+   - `GET /agripulse/plans` (`staff`) -> `{ items, total }`; `GET /agripulse/plans/{id}` (`staff`)
+   - `POST /agripulse/plans/{id}/approve` (`manager|owner`); `POST /agripulse/plans/{id}/discard` (`manager|owner`)
+   - `POST /agripulse/plans/{id}/recommendations/{rid}/apply` & `/dismiss { reason }` (`manager|owner`)
+   - `POST /agripulse/plans/{id}/apply-allocations { max? }` (`manager|owner`, requires `approved` plan, idempotent) -> `{ scheduled_count, skipped_count, already_scheduled_count, outcomes }`
+   - `POST /agripulse/triggers/{id}/notify-farmers { dry_run, village_ids?, max_per_village? }` (`manager|owner`) -> per-village counts & sample Hindi messages
+
+5. **Maintenance Outlook, Farmer Alerts, Rules & Settings:**
+   - `GET /agripulse/maintenance/outlook?window_start&window_end` (`staff`) -> `{ window_start, window_end, confidence: "rule_based", machines: [...] }`
+   - `GET /agripulse/maintenance/machines/{id}` (`staff`) -> `MaintenanceMachineOutlookOut`
+   - `GET /agripulse/my-alerts` (`farmer`) -> open triggers matching farmer's village & crops in Hindi with `"book_now"` CTA
+   - `GET/POST /agripulse/rules`, `PUT /agripulse/rules/{id}` (`owner` writes, `staff` reads)
+   - `GET/PUT /agripulse/settings` (`owner` writes, `staff` reads, audited)
+

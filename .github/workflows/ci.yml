@@ -60,7 +60,7 @@ jobs:
         run: alembic upgrade head
 
       - name: Run pure algorithm tests & coverage gate (>=95%)
-        run: pytest tests/test_fairqueue_algorithms.py tests/test_georoute_algorithms.py tests/test_geo_graph.py tests/test_fieldproof_algorithms.py --noconftest --cov=app/algorithms --cov-report=term-missing --cov-fail-under=95
+        run: pytest tests/test_fairqueue_algorithms.py tests/test_georoute_algorithms.py tests/test_geo_graph.py tests/test_fieldproof_algorithms.py tests/test_agripulse_algorithms.py --noconftest --cov=app/algorithms --cov-report=term-missing --cov-fail-under=95
 
       - name: Run full test suite
         run: pytest

@@ -1,4 +1,4 @@
-.PHONY: up down logs dev test lint seed seed-demo seed-season seed-geo geo-seed reset-demo openapi smoke geo-demo georoute-demo georoute-bench fairqueue-demo fairqueue-bench fieldproof-demo e2e
+.PHONY: up down logs dev test lint seed seed-demo seed-season seed-geo geo-seed reset-demo openapi smoke geo-demo georoute-demo georoute-bench fairqueue-demo fairqueue-bench fieldproof-demo agripulse-demo e2e
 
 up:
 	docker compose up --build -d
@@ -58,6 +58,9 @@ fairqueue-bench:
 
 fieldproof-demo:
 	python -m scripts.fieldproof_demo
+
+agripulse-demo:
+	python -m scripts.agripulse_demo
 
 e2e:
 	npm --prefix frontend run e2e:real
