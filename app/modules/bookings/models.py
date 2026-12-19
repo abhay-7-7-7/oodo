@@ -48,6 +48,9 @@ class Booking(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     )
     source: Mapped[str] = mapped_column(String(30), nullable=False, default="phone")
     requested_date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
+    deadline: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True, index=True
+    )
     preferred_window_start: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )

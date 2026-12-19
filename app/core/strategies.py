@@ -35,14 +35,73 @@ class ResourceSelection:
 
 
 class QueueStrategy(Protocol):
+    name: str
+
     def order(self, bookings: list[CandidateBooking]) -> list[CandidateBooking]: ...
 
 
 class FIFOQueueStrategy:
-    """Default queue ordering: first-in, first-out by created_at."""
+    """FIFO queue ordering: first-in, first-out by created_at."""
+
+    name: str = "fifo"
 
     def order(self, bookings: list[CandidateBooking]) -> list[CandidateBooking]:
         return sorted(bookings, key=lambda b: (b.created_at, str(b.id)))
+
+
+class FairQueueStrategy:
+    """FairQueue strategy marker; ranking uses app.modules.fairqueue.service.rank_pending_bookings."""
+
+    name: str = "fairqueue"
+
+    def order(self, bookings: list[CandidateBooking]) -> list[CandidateBooking]:
+        return sorted(bookings, key=lambda b: (b.created_at, str(b.id)))
+
+
+class UrgencyProvider(Protocol):
+    def compute_deadline(
+        self,
+        db: Session,
+        *,
+        crop: str,
+        service_id: UUID,
+        requested_date: Any,
+    ) -> datetime | None: ...
+
+
+class CropWindowUrgency:
+    """Default urgency deadline provider backed by crop_windows table."""
+
+    def compute_deadline(
+        self,
+        db: Session,
+        *,
+        crop: str,
+        service_id: UUID,
+        requested_date: Any,
+    ) -> datetime | None:
+        from datetime import UTC, time, timedelta
+
+        from sqlalchemy import select
+
+        from app.core.time_utils import get_business_tz
+        from app.modules.fairqueue.models import CropWindow
+
+        cw = db.scalar(
+            select(CropWindow).where(
+                CropWindow.crop == crop,
+                CropWindow.service_id == service_id,
+            )
+        )
+        if cw is None:
+            return None
+        end_hour = get_settings().business_day_end_hour
+        local_dt = datetime.combine(
+            requested_date + timedelta(days=int(cw.window_days)),
+            time(end_hour, 0),
+            tzinfo=get_business_tz(),
+        )
+        return local_dt.astimezone(UTC)
 
 
 class AllocationStrategy(Protocol):
@@ -284,6 +343,7 @@ class MockNotificationSender:
 @dataclass
 class Strategies:
     queue: QueueStrategy
+    urgency: UrgencyProvider
     allocation: AllocationStrategy
     travel_time: TravelTimeProvider
     duration: DurationEstimator
@@ -293,14 +353,21 @@ class Strategies:
 
 
 def build_default_strategies() -> Strategies:
-    provider_name = get_settings().travel_provider.strip().lower()
+    settings = get_settings()
+    provider_name = settings.travel_provider.strip().lower()
     if provider_name == "fixed":
         travel_provider: TravelTimeProvider = FixedTravelTimeProvider()
     else:
         travel_provider = GraphTravelTimeProvider()
 
+    queue_name = settings.queue_strategy.strip().lower()
+    queue_strategy: QueueStrategy = (
+        FIFOQueueStrategy() if queue_name == "fifo" else FairQueueStrategy()
+    )
+
     return Strategies(
-        queue=FIFOQueueStrategy(),
+        queue=queue_strategy,
+        urgency=CropWindowUrgency(),
         allocation=FirstAvailableAllocationStrategy(),
         travel_time=travel_provider,
         duration=ThroughputDurationEstimator(),

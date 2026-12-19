@@ -71,10 +71,10 @@ def get_booking_queue(
     strategies: Strategies = Depends(get_strategies),
     db: Session = Depends(get_db),
 ) -> PaginatedResponse[BookingOut]:
-    rows, total = service.get_booking_queue(
+    items, total = service.get_booking_queue(
         db, strategies, limit=pagination.limit, offset=pagination.offset
     )
-    return PaginatedResponse(items=[BookingOut.model_validate(r) for r in rows], total=total)
+    return PaginatedResponse(items=items, total=total)
 
 
 @router.post("/bookings/bulk", response_model=list[BookingOut], status_code=status.HTTP_201_CREATED)

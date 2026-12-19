@@ -4,6 +4,12 @@ from app.core.database import Base
 from app.modules.auth.models import User
 from app.modules.billing.models import Invoice, InvoiceLine, Payment, invoice_number_seq
 from app.modules.bookings.models import Booking, BookingAllocation
+from app.modules.fairqueue.models import (
+    CropWindow,
+    FairQueueConfig,
+    FairQueueDecision,
+    QueueOverride,
+)
 from app.modules.fleet.models import (
     Breakdown,
     FuelLog,
@@ -56,6 +62,10 @@ __all__ = [
     "SpeedProfile",
     "GeoSetting",
     "TravelTime",
+    "CropWindow",
+    "FairQueueConfig",
+    "QueueOverride",
+    "FairQueueDecision",
     "InboundRequest",
     "Booking",
     "BookingAllocation",

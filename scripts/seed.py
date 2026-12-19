@@ -447,6 +447,47 @@ def _seed_groups_and_farmers(
     db.flush()
 
 
+def _seed_fairqueue_defaults(db: Session, services: dict[str, Service]) -> None:
+    from app.algorithms.fairqueue_scoring import FairQueueParams, FairQueueWeights
+    from app.modules.fairqueue.models import CropWindow, FairQueueConfig
+
+    windows = [
+        ("soybean", "seed_drill", 5),
+        ("wheat", "seed_drill", 7),
+        ("soybean", "combine_harvester", 10),
+        ("wheat", "combine_harvester", 10),
+        ("soybean", "straw_reaper", 10),
+        ("wheat", "straw_reaper", 10),
+        ("soybean", "tractor_rotavator", 6),
+        ("wheat", "tractor_rotavator", 6),
+        ("other", "tractor_rotavator", 6),
+        ("other", "seed_drill", 7),
+        ("other", "combine_harvester", 10),
+        ("other", "straw_reaper", 10),
+    ]
+    for crop, svc_code, days in windows:
+        svc = services.get(svc_code)
+        if svc is None:
+            continue
+        exists = db.scalar(
+            select(CropWindow).where(CropWindow.crop == crop, CropWindow.service_id == svc.id)
+        )
+        if exists is None:
+            db.add(CropWindow(crop=crop, service_id=svc.id, window_days=days))
+
+    if db.scalar(select(FairQueueConfig).where(FairQueueConfig.is_active.is_(True))) is None:
+        db.add(
+            FairQueueConfig(
+                version=1,
+                weights=FairQueueWeights().as_dict(),
+                params=FairQueueParams().as_dict(),
+                is_active=True,
+                note="Initial default FairQueue configuration",
+            )
+        )
+    db.flush()
+
+
 def seed(mode: str) -> None:
     farmer_count = 20 if mode == "demo" else 1200
     with SessionLocal() as db:
@@ -456,6 +497,7 @@ def seed(mode: str) -> None:
         _seed_fleet(db)
         _seed_operators(db)
         _seed_groups_and_farmers(db, villages, services, farmer_count)
+        _seed_fairqueue_defaults(db, services)
         db.commit()
         from scripts.seed_geo import seed_geo
 

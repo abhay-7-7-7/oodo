@@ -1,5 +1,6 @@
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Any
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -14,6 +15,7 @@ class BookingCreate(BaseModel):
     group_id: UUID | None = None
     source: str = "phone"
     requested_date: date
+    deadline: datetime | None = None
     preferred_window_start: datetime | None = None
     preferred_window_end: datetime | None = None
     notes: str | None = None
@@ -35,6 +37,7 @@ class BulkBookingCreate(BaseModel):
 
 class BookingUpdate(BaseModel):
     requested_date: date | None = None
+    deadline: datetime | None = None
     preferred_window_start: datetime | None = None
     preferred_window_end: datetime | None = None
     notes: str | None = None
@@ -58,6 +61,7 @@ class BookingOut(ORMModel):
     group_id: UUID | None
     source: str
     requested_date: date
+    deadline: datetime | None = None
     preferred_window_start: datetime | None
     preferred_window_end: datetime | None
     area_acres: Decimal
@@ -68,6 +72,13 @@ class BookingOut(ORMModel):
     parent_booking_id: UUID | None
     created_at: datetime
     updated_at: datetime
+    # Additive optional FairQueue fields (populated on /bookings/queue)
+    score: float | None = None
+    rank: int | None = None
+    factors: dict[str, Any] | None = None
+    flags: dict[str, Any] | None = None
+    explanation: str | None = None
+    explanation_hi: str | None = None
 
 
 class AllocationOut(BaseModel):

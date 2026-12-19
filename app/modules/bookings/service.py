@@ -317,6 +317,16 @@ def create_booking_internal(
     est_minutes = strategies.duration.estimate_minutes(
         field.area_acres, service.throughput_acres_per_hour
     )
+    deadline_utc: datetime | None = (
+        ensure_utc(payload.deadline)
+        if payload.deadline is not None
+        else strategies.urgency.compute_deadline(
+            db,
+            crop=field.crop,
+            service_id=service.id,
+            requested_date=payload.requested_date,
+        )
+    )
     booking = Booking(
         farmer_id=farmer.id,
         field_id=field.id,
@@ -324,6 +334,7 @@ def create_booking_internal(
         group_id=payload.group_id if payload.group_id is not None else farmer.group_id,
         source=payload.source,
         requested_date=payload.requested_date,
+        deadline=deadline_utc,
         preferred_window_start=(
             ensure_utc(payload.preferred_window_start) if payload.preferred_window_start else None
         ),
@@ -454,7 +465,7 @@ def update_booking(db: Session, booking_id: UUID, payload: BookingUpdate, actor:
     data = payload.model_dump(exclude_unset=True)
     before = {k: getattr(booking, k) for k in data}
     for k, v in data.items():
-        if k in {"preferred_window_start", "preferred_window_end"} and v is not None:
+        if k in {"deadline", "preferred_window_start", "preferred_window_end"} and v is not None:
             v = ensure_utc(v)
         setattr(booking, k, v)
     write_audit(
@@ -497,7 +508,28 @@ def get_booking_queue(
     *,
     limit: int = 50,
     offset: int = 0,
-) -> tuple[list[Booking], int]:
+) -> tuple[list[BookingOut], int]:
+    if getattr(strategies.queue, "name", "fifo") == "fairqueue":
+        from app.modules.fairqueue.service import rank_pending_bookings
+
+        ranked, _cfg = rank_pending_bookings(db, strategies=strategies)
+        total = len(ranked)
+        page = ranked[offset : offset + limit]
+        items: list[BookingOut] = []
+        for entry in page:
+            booking = db.get(Booking, UUID(entry.booking_id))
+            if booking is None:
+                continue
+            out = BookingOut.model_validate(booking)
+            out.score = entry.score
+            out.rank = entry.rank
+            out.factors = {k: v.as_dict() for k, v in entry.factors.items()}
+            out.flags = entry.flags
+            out.explanation = entry.explanation
+            out.explanation_hi = entry.explanation_hi
+            items.append(out)
+        return items, total
+
     rows = db.scalars(select(Booking).where(Booking.status == "requested")).all()
     by_id = {b.id: b for b in rows}
     ordered_candidates = strategies.queue.order(
@@ -505,7 +537,8 @@ def get_booking_queue(
     )
     ordered = [by_id[c.id] for c in ordered_candidates]
     total = len(ordered)
-    return ordered[offset : offset + limit], total
+    page_rows = ordered[offset : offset + limit]
+    return [BookingOut.model_validate(r) for r in page_rows], total
 
 
 def _resolve_explicit_or_strategy_resources(
