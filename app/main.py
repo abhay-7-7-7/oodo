@@ -13,6 +13,7 @@ from app.modules.auth.router import router as auth_router
 from app.modules.billing.router import router as billing_router
 from app.modules.bookings.router import router as bookings_router
 from app.modules.fleet.router import router as fleet_router
+from app.modules.geo.router import router as geo_router
 from app.modules.intake.router import router as intake_router
 from app.modules.jobs.router import router as jobs_router
 from app.modules.master.router import router as master_router
@@ -55,6 +56,7 @@ def create_app() -> FastAPI:
     app.include_router(auth_router, prefix=prefix)
     app.include_router(master_router, prefix=prefix)
     app.include_router(fleet_router, prefix=prefix)
+    app.include_router(geo_router, prefix=prefix)
     app.include_router(intake_router, prefix=prefix)
     app.include_router(bookings_router, prefix=prefix)
     app.include_router(jobs_router, prefix=prefix)

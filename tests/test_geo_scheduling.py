@@ -1,157 +1,17 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime, time, timedelta
-from decimal import Decimal
 from uuid import UUID
 
-import pytest
 from app.core.exceptions import ResourceConflictError, TravelInfeasibleError
 from app.core.strategies import build_default_strategies
 from app.modules.bookings.models import Booking, BookingAllocation
 from app.modules.bookings.schemas import BookingScheduleRequest
 from app.modules.bookings.service import schedule_booking
 from app.modules.geo.graph import get_matrix_cache
-from app.modules.geo.models import Depot, GeoSetting, SpeedProfile, VillageRoad
-from app.modules.master.models import Field, Village
+from app.modules.geo.models import GeoSetting
 from sqlalchemy import func, select
 
 from tests.conftest import TestingSessionLocal, auth_header
-
-
-@pytest.fixture()
-def geo_fixture(db_session, seed_base):
-    """Add Depot, Village B (35 min tractor travel from A), Village C, roads, and speed profiles.
-
-    Math for tractor (18 km/h):
-      A <-> B: 8.75 km, village_road (1.2), rain 1.0
-               => (8.75 / 18) * 60 * 1.2 * 1.0 = 35.0 minutes!
-      Combine (12 km/h):
-               => (8.75 / 12) * 60 * 1.2 * 1.0 = 52.5 minutes!
-      Depot <-> A: 3.0 km, district_road (1.0) => 10.0 minutes (tractor), 15.0 (combine)
-      Depot <-> B: 6.0 km, district_road (1.0) => 20.0 minutes (tractor), 30.0 (combine)
-    """
-    village_a = seed_base["village"]
-    village_b = Village(
-        name="Depalpur",
-        district="Indore",
-        lat=Decimal("22.851100"),
-        lng=Decimal("75.545300"),
-        bigha_to_acre=Decimal("0.6250"),
-    )
-    village_c = Village(
-        name="Hatod",
-        district="Indore",
-        lat=Decimal("22.796600"),
-        lng=Decimal("75.736400"),
-        bigha_to_acre=Decimal("0.6250"),
-    )
-    db_session.add_all([village_b, village_c])
-    db_session.flush()
-
-    depot = Depot(
-        name="Dharti Yard",
-        village_id=village_a.id,
-        lat=village_a.lat,
-        lng=village_a.lng,
-    )
-    db_session.add(depot)
-
-    for mtype, speed in [
-        ("tractor", "18.00"),
-        ("rotavator", "18.00"),
-        ("seed_drill", "18.00"),
-        ("straw_reaper", "18.00"),
-        ("combine_harvester", "12.00"),
-        ("service_vehicle", "35.00"),
-    ]:
-        db_session.add(SpeedProfile(machine_type=mtype, speed_kmph=Decimal(speed)))
-
-    db_session.add(GeoSetting(key="rain_multiplier", value=1.0))
-    db_session.add(
-        GeoSetting(
-            key="road_type_factors",
-            value={
-                "kachha": 1.5,
-                "village_road": 1.2,
-                "district_road": 1.0,
-                "state_highway": 0.8,
-            },
-        )
-    )
-
-    a_id, b_id = (
-        (village_a.id, village_b.id)
-        if village_a.id < village_b.id
-        else (village_b.id, village_a.id)
-    )
-    a2_id, c_id = (
-        (village_a.id, village_c.id)
-        if village_a.id < village_c.id
-        else (village_c.id, village_a.id)
-    )
-    b2_id, c2_id = (
-        (village_b.id, village_c.id)
-        if village_b.id < village_c.id
-        else (village_c.id, village_b.id)
-    )
-
-    db_session.add_all(
-        [
-            VillageRoad(
-                village_a_id=a_id,
-                village_b_id=b_id,
-                distance_km=Decimal("8.750"),
-                road_type="village_road",
-            ),
-            VillageRoad(
-                village_a_id=a2_id,
-                village_b_id=c_id,
-                distance_km=Decimal("6.000"),
-                road_type="district_road",
-            ),
-            VillageRoad(
-                village_a_id=b2_id,
-                village_b_id=c2_id,
-                distance_km=Decimal("9.000"),
-                road_type="district_road",
-            ),
-        ]
-    )
-
-    field_b = Field(
-        farmer_id=seed_base["farmer"].id,
-        village_id=village_b.id,
-        name="Plot B",
-        area_acres=Decimal("1.0000"),
-        entered_value=Decimal("1.0000"),
-        entered_unit="acre",
-        crop="soybean",
-    )
-    field_c = Field(
-        farmer_id=seed_base["farmer"].id,
-        village_id=village_c.id,
-        name="Plot C",
-        area_acres=Decimal("1.0000"),
-        entered_value=Decimal("1.0000"),
-        entered_unit="acre",
-        crop="wheat",
-    )
-    # Also make field A 1 acre so rotavator duration is 60 min (e.g. 09:00 -> 10:00)
-    seed_base["field"].area_acres = Decimal("1.0000")
-    db_session.add_all([field_b, field_c])
-    db_session.commit()
-
-    get_matrix_cache().rebuild(db_session, commit=True)
-
-    return {
-        **seed_base,
-        "village_a": village_a,
-        "village_b": village_b,
-        "village_c": village_c,
-        "depot": depot,
-        "field_a": seed_base["field"],
-        "field_b": field_b,
-        "field_c": field_c,
-    }
 
 
 def _make_booking(client, owner_hdr, farmer_id, field_id, service_id, req_date: date):

@@ -683,6 +683,11 @@ def _enforce_travel_feasibility(
             failed_check = chk
 
     if failed_check is not None:
+        if failed_check.direction == "overlap":
+            raise ResourceConflictError(
+                message=failed_check.reason
+                or "One or more requested resources are already booked in this window"
+            )
         free_machines, free_ops, _ = _find_availability(
             db, service, start_utc, end_utc, strategies, village_id=target_village_id
         )
