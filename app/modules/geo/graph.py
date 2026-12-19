@@ -1,11 +1,10 @@
-"""Pure-Python weighted graph, Dijkstra (heapq), and in-memory travel matrix cache.
+"""Geo graph cache backed by pure algorithms in app.algorithms.{graph,dijkstra}.
 
 No external graph library is used in application code.
 """
 
 from __future__ import annotations
 
-import heapq
 import math
 import threading
 import time
@@ -16,6 +15,9 @@ from uuid import UUID
 
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
+
+from app.algorithms.dijkstra import all_pairs as dijkstra_all_pairs
+from app.algorithms.graph import WeightedGraph
 
 BASE_SPEED_KMPH = 18.0
 ROAD_TYPES = ("state_highway", "district_road", "village_road", "kachha")
@@ -58,132 +60,14 @@ def compute_edge_minutes(
     road_type: str,
     road_type_factors: dict[str, float],
     rain_multiplier: float,
+    condition_factor: float = 1.0,
 ) -> float:
-    """Compute edge travel time in minutes."""
+    """Edge weight in minutes: distance_km / speed * 60 * road_type_factor * condition_factor * rain_multiplier."""
     if distance_km <= 0.0:
         return 0.0
     factor = float(road_type_factors.get(road_type, 1.0))
     speed = max(0.1, float(speed_kmph))
-    return (distance_km / speed) * 60.0 * factor * float(rain_multiplier)
-
-
-@dataclass(frozen=True)
-class GraphEdge:
-    to: Any
-    weight: float
-    distance_km: float = 0.0
-    road_type: str = "district_road"
-
-
-class WeightedGraph:
-    """Adjacency-list weighted graph with pure-Python Dijkstra via heapq."""
-
-    def __init__(self) -> None:
-        self.adj: dict[Any, list[GraphEdge]] = {}
-
-    def add_node(self, node: Any) -> None:
-        self.adj.setdefault(node, [])
-
-    def add_edge(
-        self,
-        u: Any,
-        v: Any,
-        weight: float,
-        *,
-        distance_km: float = 0.0,
-        road_type: str = "district_road",
-        undirected: bool = True,
-    ) -> None:
-        if weight < 0:
-            raise ValueError("Dijkstra requires non-negative edge weights")
-        self.add_node(u)
-        self.add_node(v)
-        self.adj[u].append(
-            GraphEdge(to=v, weight=weight, distance_km=distance_km, road_type=road_type)
-        )
-        if undirected:
-            self.adj[v].append(
-                GraphEdge(to=u, weight=weight, distance_km=distance_km, road_type=road_type)
-            )
-
-    def nodes(self) -> list[Any]:
-        return list(self.adj.keys())
-
-    def dijkstra(self, source: Any) -> tuple[dict[Any, float], dict[Any, Any]]:
-        """Run Dijkstra from source. Returns (distances, predecessors)."""
-        if source not in self.adj:
-            return {}, {}
-        dist: dict[Any, float] = {source: 0.0}
-        prev: dict[Any, Any] = {}
-        heap: list[tuple[float, Any]] = [(0.0, source)]
-
-        while heap:
-            d, u = heapq.heappop(heap)
-            if d > dist.get(u, math.inf):
-                continue
-            for edge in self.adj[u]:
-                nd = d + edge.weight
-                if nd < dist.get(edge.to, math.inf):
-                    dist[edge.to] = nd
-                    prev[edge.to] = u
-                    heapq.heappush(heap, (nd, edge.to))
-        return dist, prev
-
-    def shortest_path(self, source: Any, target: Any) -> tuple[float, list[Any]] | None:
-        if source not in self.adj or target not in self.adj:
-            return None
-        if source == target:
-            return 0.0, [source]
-        dist, prev = self.dijkstra(source)
-        if target not in dist:
-            return None
-        path: list[Any] = []
-        cur: Any = target
-        while cur != source:
-            path.append(cur)
-            cur = prev[cur]
-        path.append(source)
-        path.reverse()
-        return dist[target], path
-
-    def all_pairs(self) -> dict[tuple[Any, Any], tuple[float, list[Any]]]:
-        """Compute all-pairs shortest paths by running Dijkstra from every node."""
-        results: dict[tuple[Any, Any], tuple[float, list[Any]]] = {}
-        for src in self.adj:
-            dist, prev = self.dijkstra(src)
-            for dst, d in dist.items():
-                if dst == src:
-                    results[(src, dst)] = (0.0, [src])
-                    continue
-                path: list[Any] = []
-                cur: Any = dst
-                while cur != src:
-                    path.append(cur)
-                    cur = prev[cur]
-                path.append(src)
-                path.reverse()
-                results[(src, dst)] = (d, path)
-        return results
-
-    def connected_components(self) -> list[list[Any]]:
-        """Return connected components of the graph."""
-        visited: set[Any] = set()
-        comps: list[list[Any]] = []
-        for node in self.adj:
-            if node in visited:
-                continue
-            stack = [node]
-            comp: list[Any] = []
-            visited.add(node)
-            while stack:
-                cur = stack.pop()
-                comp.append(cur)
-                for edge in self.adj[cur]:
-                    if edge.to not in visited:
-                        visited.add(edge.to)
-                        stack.append(edge.to)
-            comps.append(comp)
-        return comps
+    return (distance_km / speed) * 60.0 * factor * float(condition_factor) * float(rain_multiplier)
 
 
 @dataclass
@@ -200,6 +84,8 @@ class EdgeMeta:
     distance_km: float
     road_type: str
     base_minutes: float
+    condition_factor: float = 1.0
+    note: str | None = None
 
 
 @dataclass
@@ -259,6 +145,38 @@ class TravelMatrixSnapshot:
         mins = entry.base_minutes * (BASE_SPEED_KMPH / max(0.1, speed))
         return entry.distance_km, mins, list(entry.path)
 
+    def avoided_edges_for(
+        self,
+        from_id: UUID,
+        to_id: UUID,
+        chosen_minutes: float,
+        machine_type: str | None = None,
+    ) -> list[dict[str, Any]]:
+        """Return direct edge details when a direct road exists but is slower than the chosen path."""
+        direct = self.edges.get((from_id, to_id))
+        if direct is None:
+            return []
+        speed = self.speed_for(machine_type)
+        direct_mins = direct.base_minutes * (BASE_SPEED_KMPH / max(0.1, speed))
+        if direct_mins <= chosen_minutes + 1e-6:
+            return []
+        fm = self.nodes.get(from_id)
+        tm = self.nodes.get(to_id)
+        return [
+            {
+                "from_id": str(from_id),
+                "to_id": str(to_id),
+                "from_name": fm.name if fm else str(from_id),
+                "to_name": tm.name if tm else str(to_id),
+                "road_type": direct.road_type,
+                "distance_km": round(direct.distance_km, 3),
+                "condition_factor": direct.condition_factor,
+                "minutes": round(direct_mins, 2),
+                "note": direct.note,
+                "reason": "Direct edge is slower than the chosen path",
+            }
+        ]
+
 
 class TravelMatrixCache:
     """Thread-safe in-memory travel matrix cache backed by Postgres travel_times."""
@@ -314,13 +232,17 @@ class TravelMatrixCache:
         edges: dict[tuple[UUID, UUID], EdgeMeta] = {}
 
         villages = list(db.scalars(select(Village).order_by(Village.name.asc())).all())
+        primary_depot_id: UUID | None = None
         for v in villages:
+            is_dep = bool(getattr(v, "is_depot", False))
+            if is_dep and primary_depot_id is None:
+                primary_depot_id = v.id
             nodes[v.id] = NodeMeta(
                 id=v.id,
                 name=v.name,
                 lat=float(v.lat),
                 lng=float(v.lng),
-                is_depot=False,
+                is_depot=is_dep,
             )
             graph.add_node(v.id)
 
@@ -329,76 +251,80 @@ class TravelMatrixCache:
             if r.village_a_id not in nodes or r.village_b_id not in nodes:
                 continue
             dkm = float(r.distance_km)
-            mins = compute_edge_minutes(dkm, BASE_SPEED_KMPH, r.road_type, factors, rain)
+            cond = float(getattr(r, "condition_factor", 1.0) or 1.0)
+            note = getattr(r, "note", None)
+            mins = compute_edge_minutes(
+                dkm, BASE_SPEED_KMPH, r.road_type, factors, rain, condition_factor=cond
+            )
             graph.add_edge(
                 r.village_a_id,
                 r.village_b_id,
                 mins,
                 distance_km=dkm,
                 road_type=r.road_type,
+                condition_factor=cond,
+                note=note,
                 undirected=True,
             )
-            meta = EdgeMeta(distance_km=dkm, road_type=r.road_type, base_minutes=mins)
+            meta = EdgeMeta(
+                distance_km=dkm,
+                road_type=r.road_type,
+                base_minutes=mins,
+                condition_factor=cond,
+                note=note,
+            )
             edges[(r.village_a_id, r.village_b_id)] = meta
             edges[(r.village_b_id, r.village_a_id)] = meta
 
-        # Add depots as first-class graph nodes connected to linked village or 4 nearest villages
-        depots = list(db.scalars(select(Depot).order_by(Depot.created_at.asc())).all())
-        primary_depot_id: UUID | None = depots[0].id if depots else None
-        for depot in depots:
-            nodes[depot.id] = NodeMeta(
-                id=depot.id,
-                name=depot.name,
-                lat=float(depot.lat),
-                lng=float(depot.lng),
-                is_depot=True,
-            )
-            graph.add_node(depot.id)
-            if depot.village_id and depot.village_id in nodes:
-                vmeta = nodes[depot.village_id]
-                raw = haversine_km(float(depot.lat), float(depot.lng), vmeta.lat, vmeta.lng)
-                dkm = 0.0 if raw < 0.05 else round(raw * 1.3, 3)
-                mins = compute_edge_minutes(dkm, BASE_SPEED_KMPH, "district_road", factors, rain)
-                graph.add_edge(
-                    depot.id,
-                    depot.village_id,
-                    mins,
-                    distance_km=dkm,
-                    road_type="district_road",
-                    undirected=True,
-                )
-                meta = EdgeMeta(distance_km=dkm, road_type="district_road", base_minutes=mins)
-                edges[(depot.id, depot.village_id)] = meta
-                edges[(depot.village_id, depot.id)] = meta
-            elif villages:
-                dists = sorted(
-                    (
+        # Legacy depots table support when depot is not stored as a villages row
+        if primary_depot_id is None:
+            depots = list(db.scalars(select(Depot).order_by(Depot.created_at.asc())).all())
+            if depots:
+                depot = depots[0]
+                if depot.village_id and depot.village_id in nodes:
+                    primary_depot_id = depot.village_id
+                    nodes[depot.village_id].is_depot = True
+                else:
+                    primary_depot_id = depot.id
+                    nodes[depot.id] = NodeMeta(
+                        id=depot.id,
+                        name=depot.name,
+                        lat=float(depot.lat),
+                        lng=float(depot.lng),
+                        is_depot=True,
+                    )
+                    graph.add_node(depot.id)
+                    non_depots = [v for v in villages if not getattr(v, "is_depot", False)]
+                    dists = sorted(
                         (
-                            haversine_km(
-                                float(depot.lat), float(depot.lng), float(v.lat), float(v.lng)
-                            ),
-                            v.id,
+                            (
+                                haversine_km(
+                                    float(depot.lat), float(depot.lng), float(v.lat), float(v.lng)
+                                ),
+                                v.id,
+                            )
+                            for v in non_depots
+                        ),
+                        key=lambda item: item[0],
+                    )
+                    for raw, vid in dists[: min(4, len(dists))]:
+                        dkm = round(max(0.1, raw * 1.3), 3)
+                        mins = compute_edge_minutes(
+                            dkm, BASE_SPEED_KMPH, "district_road", factors, rain
                         )
-                        for v in villages
-                    ),
-                    key=lambda item: item[0],
-                )
-                for raw, vid in dists[: min(4, len(dists))]:
-                    dkm = round(max(0.1, raw * 1.3), 3)
-                    mins = compute_edge_minutes(
-                        dkm, BASE_SPEED_KMPH, "district_road", factors, rain
-                    )
-                    graph.add_edge(
-                        depot.id,
-                        vid,
-                        mins,
-                        distance_km=dkm,
-                        road_type="district_road",
-                        undirected=True,
-                    )
-                    meta = EdgeMeta(distance_km=dkm, road_type="district_road", base_minutes=mins)
-                    edges[(depot.id, vid)] = meta
-                    edges[(vid, depot.id)] = meta
+                        graph.add_edge(
+                            depot.id,
+                            vid,
+                            mins,
+                            distance_km=dkm,
+                            road_type="district_road",
+                            undirected=True,
+                        )
+                        meta = EdgeMeta(
+                            distance_km=dkm, road_type="district_road", base_minutes=mins
+                        )
+                        edges[(depot.id, vid)] = meta
+                        edges[(vid, depot.id)] = meta
 
         return nodes, edges, primary_depot_id, graph
 
@@ -443,16 +369,18 @@ class TravelMatrixCache:
         speeds, factors, rain = self._load_config(db)
         nodes, edges, depot_id, graph = self._build_nodes_and_edges(db, factors, rain)
 
-        # Determine next monotonic version
         db_max = db.scalar(select(TravelTime.version).order_by(TravelTime.version.desc()).limit(1))
         with self._lock:
             next_version = max(self._version_counter, int(db_max or 0)) + 1
 
-        all_paths = graph.all_pairs()
+        matrix, paths = dijkstra_all_pairs(graph)
         entries: dict[tuple[UUID, UUID], MatrixEntry] = {}
         db_rows: list[TravelTime] = []
 
-        for (src, dst), (mins, path) in all_paths.items():
+        for (src, dst), mins in matrix.items():
+            if math.isinf(mins):
+                continue
+            path = paths[(src, dst)]
             total_km = 0.0
             for i in range(len(path) - 1):
                 em = edges.get((path[i], path[i + 1]))

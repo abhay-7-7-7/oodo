@@ -1,5 +1,6 @@
 """Pure-Python algorithms and data structures for FairQueue (zero DB/web dependencies)."""
 
+from app.algorithms.dijkstra import all_pairs, dijkstra, shortest_path
 from app.algorithms.fairness_metrics import jain_index, percentile
 from app.algorithms.fairqueue_scoring import (
     BookingInputs,
@@ -20,9 +21,31 @@ from app.algorithms.fairqueue_scoring import (
     score_booking,
     validate_weights,
 )
+from app.algorithms.feasibility import (
+    InsertionResult,
+    LegViolation,
+    Stop,
+    earliest_feasible_start,
+    find_neighbors,
+    insertion_feasible,
+    validate_day_plan,
+)
+from app.algorithms.graph import EdgeData, WeightedGraph
 from app.algorithms.indexed_heap import IndexedMaxHeap, PriorityKey
 
 __all__ = [
+    "EdgeData",
+    "WeightedGraph",
+    "dijkstra",
+    "shortest_path",
+    "all_pairs",
+    "Stop",
+    "LegViolation",
+    "InsertionResult",
+    "find_neighbors",
+    "insertion_feasible",
+    "earliest_feasible_start",
+    "validate_day_plan",
     "IndexedMaxHeap",
     "PriorityKey",
     "FairQueueWeights",
