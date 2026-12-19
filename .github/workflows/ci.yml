@@ -64,3 +64,73 @@ jobs:
 
       - name: Run full test suite
         run: pytest
+
+      - name: Verify OpenAPI contract matches frontend
+        run: |
+          python -m scripts.export_openapi
+          diff -u openapi.json frontend/contracts/openapi.json
+
+  e2e-real:
+    runs-on: ubuntu-latest
+    needs: lint-and-test
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: dharti
+          POSTGRES_PASSWORD: dharti
+          POSTGRES_DB: dharti_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql+psycopg://dharti:dharti@localhost:5432/dharti_e2e
+      TEST_DATABASE_URL: postgresql+psycopg://dharti:dharti@localhost:5432/dharti_e2e
+      JWT_SECRET: ci-e2e-secret-key-not-for-production
+      DEV_FIXED_OTP: "123456"
+      DEMO_TOOLS: "true"
+      CORS_ORIGINS: http://localhost:3000
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install backend & frontend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install ".[dev]"
+          npm --prefix frontend ci
+          npx --prefix frontend playwright install --with-deps chromium
+
+      - name: Migrate & seed demo data on E2E Postgres
+        run: |
+          alembic upgrade head
+          python -m scripts.seed --demo
+
+      - name: Run real-backend Playwright E2E
+        run: |
+          uvicorn app.main:app --host 127.0.0.1 --port 8000 &
+          BE_PID=$!
+          VITE_USE_MOCKS=false VITE_API_URL=http://localhost:8000/api/v1 VITE_DEMO_TOOLS=true npm --prefix frontend run dev -- --host 127.0.0.1 --port 3000 &
+          FE_PID=$!
+          sleep 6
+          npm --prefix frontend run e2e:real
+          kill $BE_PID $FE_PID || true
