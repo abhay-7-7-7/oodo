@@ -1,12 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
   AlertTriangle,
-  Camera,
-  CheckCircle2,
   Clock,
   Fuel,
   Languages,
@@ -39,6 +37,11 @@ import { buildGeoMapsLink } from '@/lib/format';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { useUiStore } from '@/lib/stores/uiStore';
 import { TableSkeleton } from '@/components/shared/LayoutHelpers';
+import {
+  OperatorCompleteStepper,
+  OperatorPostSubmitSection,
+  OperatorStartStep,
+} from '@/features/fieldproof/OperatorJobFlowSection';
 
 export function OperatorTodayPage() {
   const { t } = useTranslation();
@@ -133,14 +136,10 @@ export function OperatorJobFlowPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const fileRef = useRef<HTMLInputElement>(null);
 
-  const [startMeter, setStartMeter] = useState('');
-  const [endMeter, setEndMeter] = useState('');
-  const [areaDone, setAreaDone] = useState('');
   const [dtOpen, setDtOpen] = useState(false);
   const [dtMinutes, setDtMinutes] = useState('20');
-  const [dtReason, setDtReason] = useState('Blade cleaning');
+  const [dtReason, setDtReason] = useState<'stuck' | 'breakdown' | 'weather' | 'other'>('stuck');
   const [brkOpen, setBrkOpen] = useState(false);
   const [brkDesc, setBrkDesc] = useState('');
   const [elapsedSec, setElapsedSec] = useState(0);
@@ -159,38 +158,6 @@ export function OperatorJobFlowPage() {
     return () => window.clearInterval(tmr);
   }, [job]);
 
-  useEffect(() => {
-    if (job) {
-      if (!startMeter) setStartMeter(String(job.start_meter ?? job.last_known_meter ?? '100'));
-      if (!areaDone) setAreaDone(String(job.area_done_acres ?? job.area_acres));
-      if (!endMeter && job.start_meter) {
-        setEndMeter(String((Number(job.start_meter) + 2).toFixed(1)));
-      }
-    }
-  }, [job, startMeter, areaDone, endMeter]);
-
-  const startMut = useMutation({
-    mutationFn: () => mutate(`/jobs/${id}/start`, 'POST', { start_meter: Number(startMeter) }),
-    onSuccess: () => {
-      toast.success('Job started!');
-      void qc.invalidateQueries({ queryKey: ['job', id] });
-      void qc.invalidateQueries({ queryKey: ['operator-jobs'] });
-    },
-    onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to start job'),
-  });
-
-  const photoMut = useMutation({
-    mutationFn: (file: File) => {
-      const fd = new FormData();
-      fd.append('file', file);
-      return request<Job>(`/jobs/${id}/photos`, { method: 'POST', formData: fd });
-    },
-    onSuccess: () => {
-      toast.success('Photo uploaded!');
-      void qc.invalidateQueries({ queryKey: ['job', id] });
-    },
-  });
-
   const dtMut = useMutation({
     mutationFn: () =>
       mutate(`/jobs/${id}/downtime`, 'POST', {
@@ -203,20 +170,6 @@ export function OperatorJobFlowPage() {
       void qc.invalidateQueries({ queryKey: ['job', id] });
       setDtOpen(false);
     },
-  });
-
-  const completeMut = useMutation({
-    mutationFn: () =>
-      mutate(`/jobs/${id}/complete`, 'POST', {
-        end_meter: Number(endMeter),
-        area_done_acres: Number(areaDone),
-      }),
-    onSuccess: () => {
-      toast.success('Job marked completed! Waiting for farmer confirmation.');
-      void qc.invalidateQueries({ queryKey: ['job', id] });
-      void qc.invalidateQueries({ queryKey: ['operator-jobs'] });
-    },
-    onError: (err) => toast.error(err instanceof Error ? err.message : 'Could not complete job'),
   });
 
   const breakdownMut = useMutation({
@@ -234,8 +187,7 @@ export function OperatorJobFlowPage() {
 
   if (jobQ.isLoading || !job) return <TableSkeleton rows={5} />;
 
-  const stepIdx =
-    job.status === 'assigned' ? 0 : job.status === 'started' ? 1 : 2;
+  const stepIdx = job.status === 'assigned' ? 0 : job.status === 'started' ? 1 : 2;
   const hrsStr = `${String(Math.floor(elapsedSec / 3600)).padStart(2, '0')}:${String(Math.floor((elapsedSec % 3600) / 60)).padStart(2, '0')}:${String(elapsedSec % 60).padStart(2, '0')}`;
 
   return (
@@ -260,31 +212,13 @@ export function OperatorJobFlowPage() {
       />
 
       {job.status === 'assigned' && (
-        <Card variant="flat" className="rounded-[24px] p-5 space-y-4 border border-border/60">
-          <FormField
-            label={t('jobs.startMeter')}
-            htmlFor="op-start-meter"
-            description={`Last known: ${job.last_known_meter ?? '—'} h`}
-            required
-          >
-            <Input
-              id="op-start-meter"
-              type="number"
-              step="0.1"
-              className="h-12 text-lg font-bold tabular-nums"
-              value={startMeter}
-              onChange={(e) => setStartMeter(e.target.value)}
-            />
-          </FormField>
-          <Button
-            variant="primary"
-            className="w-full h-12 text-base"
-            disabled={!startMeter || startMut.isPending}
-            onClick={() => startMut.mutate()}
-          >
-            <Play className="h-5 w-5 mr-2" /> {t('jobs.startJob')}
-          </Button>
-        </Card>
+        <OperatorStartStep
+          job={job}
+          onStarted={() => {
+            void qc.invalidateQueries({ queryKey: ['job', id] });
+            void qc.invalidateQueries({ queryKey: ['operator-jobs'] });
+          }}
+        />
       )}
 
       {job.status === 'started' && (
@@ -294,92 +228,26 @@ export function OperatorJobFlowPage() {
             <p className="font-mono text-3xl font-extrabold text-primary tabular-nums mt-1">{hrsStr}</p>
           </Card>
 
-          <div className="grid grid-cols-2 gap-2.5">
-            <Button variant="flat" className="h-12 gap-1.5" onClick={() => setDtOpen(true)}>
-              <Clock className="h-4 w-4 text-warning" /> {t('jobs.addDowntime')}
-            </Button>
-            <Button
-              variant="flat"
-              className="h-12 gap-1.5"
-              onClick={() => fileRef.current?.click()}
-            >
-              <Camera className="h-4 w-4 text-info" /> {t('jobs.addPhoto')} ({job.photos.length})
-            </Button>
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/*"
-              capture="environment"
-              aria-label="Upload job photo"
-              className="sr-only"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) photoMut.mutate(f);
-              }}
-            />
-          </div>
-
-          <Card variant="flat" className="rounded-[24px] p-5 space-y-4 border border-border/60">
-            <FormField label={t('jobs.endMeter')} htmlFor="op-end-meter" required>
-              <Input
-                id="op-end-meter"
-                type="number"
-                step="0.1"
-                className="h-12 text-lg font-bold tabular-nums"
-                value={endMeter}
-                onChange={(e) => setEndMeter(e.target.value)}
-              />
-            </FormField>
-            <FormField label={t('jobs.areaDone')} htmlFor="op-area-done" required>
-              <Input
-                id="op-area-done"
-                type="number"
-                step="0.1"
-                className="h-12 text-lg font-bold tabular-nums"
-                value={areaDone}
-                onChange={(e) => setAreaDone(e.target.value)}
-              />
-            </FormField>
-            {job.photos.length === 0 && (
-              <p className="text-xs font-semibold text-warning-dark dark:text-warning-light">
-                {t('jobs.photoRequired')}
-              </p>
-            )}
-            <Button
-              variant="success"
-              className="w-full h-12 text-base"
-              disabled={completeMut.isPending}
-              onClick={() => {
-                if (Number(endMeter) < Number(job.start_meter ?? 0)) {
-                  toast.error(t('jobs.meterValidation'));
-                  return;
-                }
-                if (job.photos.length === 0) {
-                  toast.error(t('jobs.photoRequired'));
-                  return;
-                }
-                completeMut.mutate();
-              }}
-            >
-              <CheckCircle2 className="h-5 w-5 mr-2" /> {t('jobs.completeJob')}
-            </Button>
-          </Card>
+          <OperatorCompleteStepper
+            job={job}
+            onOpenDowntime={() => setDtOpen(true)}
+            onCompleted={() => {
+              void qc.invalidateQueries({ queryKey: ['job', id] });
+              void qc.invalidateQueries({ queryKey: ['operator-jobs'] });
+            }}
+          />
         </div>
       )}
 
-      {['completed', 'confirmed', 'verified', 'disputed'].includes(job.status) && (
-        <Card variant="flat" className="rounded-[24px] p-6 text-center space-y-3 border border-border/60">
-          <CheckCircle2 className="h-12 w-12 mx-auto text-success" />
-          <h2 className="text-lg font-bold">
-            {job.status === 'verified' ? 'Job Verified!' : t('jobs.waitingConfirmation')}
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            {formatAcres(job.area_done_acres ?? job.area_acres)} · {job.billable_hours ?? '—'} h
-          </p>
-          <Button variant="flat" className="w-full h-11" onClick={() => navigate('/operator/today')}>
-            {t('common.back')}
-          </Button>
-        </Card>
+      {['completed', 'needs_review', 'confirmed', 'verified', 'disputed'].includes(job.status) && (
+        <OperatorPostSubmitSection
+          job={job}
+          onBack={() => navigate('/operator/today')}
+          onAmended={() => {
+            void qc.invalidateQueries({ queryKey: ['job', id] });
+            void qc.invalidateQueries({ queryKey: ['operator-jobs'] });
+          }}
+        />
       )}
 
       {/* Always visible breakdown + fuel shortcuts */}
@@ -399,7 +267,16 @@ export function OperatorJobFlowPage() {
             <Input type="number" className="h-11" value={dtMinutes} onChange={(e) => setDtMinutes(e.target.value)} />
           </FormField>
           <FormField label={t('common.reason')}>
-            <Input className="h-11" value={dtReason} onChange={(e) => setDtReason(e.target.value)} />
+            <select
+              value={dtReason}
+              onChange={(e) => setDtReason(e.target.value as 'stuck' | 'breakdown' | 'weather' | 'other')}
+              className="h-11 w-full rounded-xl bg-input px-3 text-sm"
+            >
+              <option value="stuck">Stuck in mud</option>
+              <option value="breakdown">Breakdown</option>
+              <option value="weather">Weather</option>
+              <option value="other">Other</option>
+            </select>
           </FormField>
           <Button variant="primary" className="w-full h-12" onClick={() => dtMut.mutate()}>
             {t('common.save')}
