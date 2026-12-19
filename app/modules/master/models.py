@@ -24,6 +24,7 @@ class Village(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     lat: Mapped[Decimal] = mapped_column(Numeric(9, 6), nullable=False)
     lng: Mapped[Decimal] = mapped_column(Numeric(9, 6), nullable=False)
     bigha_to_acre: Mapped[Decimal] = mapped_column(Numeric(8, 4), nullable=False)
+    is_depot: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, index=True)
 
 
 class FarmerGroup(Base, UUIDPrimaryKeyMixin, TimestampMixin):

@@ -1,8 +1,8 @@
-"""Seed script for Dharti Agri Rentals.
+"""Seed script for Dharti Agri Rentals (7 static villages + 1 depot).
 
 Usage:
-    python -m scripts.seed --demo    # 20 farmers, full fleet/tools/villages/services
-    python -m scripts.seed --season  # 1,200 farmers, full fleet/tools/villages/services
+    python -m scripts.seed --demo    # 28 farmers across the 7 static villages + full fleet
+    python -m scripts.seed --season  # 1,200 farmers distributed across the 7 static villages
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from app.core.database import SessionLocal
 from app.core.security import hash_password
 from app.modules.auth.models import User, UserRole
 from app.modules.fleet.models import Machine, Operator, SparePart, ToolItem
+from app.modules.geo.static_loader import load_static_geo
 from app.modules.master.models import (
     Farmer,
     FarmerGroup,
@@ -29,49 +30,7 @@ from app.modules.master.models import (
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-# 40 plausible villages around Indore, MP (approximate coordinates and bigha factors)
-INDORE_VILLAGES: list[tuple[str, str, str, str, str]] = [
-    ("Sanwer", "Indore", "22.977600", "75.829200", "0.6250"),
-    ("Depalpur", "Indore", "22.851100", "75.545300", "0.6250"),
-    ("Hatod", "Indore", "22.796600", "75.736400", "0.6250"),
-    ("Mhow", "Indore", "22.552500", "75.756500", "0.6250"),
-    ("Rau", "Indore", "22.633100", "75.815200", "0.6250"),
-    ("Betma", "Indore", "22.690400", "75.614300", "0.6000"),
-    ("Simrol", "Indore", "22.521000", "75.908000", "0.6250"),
-    ("Kampel", "Indore", "22.671000", "76.002000", "0.6250"),
-    ("Kshipra", "Indore", "22.845000", "75.981000", "0.6250"),
-    ("Pithampur", "Dhar", "22.601200", "75.696800", "0.5800"),
-    ("Dharampuri", "Indore", "22.820000", "75.790000", "0.6250"),
-    ("Ajnod", "Indore", "23.021000", "75.741000", "0.6250"),
-    ("Chandrawatiganj", "Indore", "22.976000", "75.709000", "0.6250"),
-    ("Dharmakund", "Indore", "22.912000", "75.845000", "0.6250"),
-    ("Mangliya", "Indore", "22.801000", "75.932000", "0.6250"),
-    ("Khudel", "Indore", "22.692000", "76.038000", "0.6250"),
-    ("Double Chowki", "Indore", "22.648000", "76.091000", "0.6250"),
-    ("Badgonda", "Indore", "22.512000", "75.724000", "0.6000"),
-    ("Manpur", "Indore", "22.433000", "75.619000", "0.6000"),
-    ("Gautampura", "Indore", "22.989000", "75.524000", "0.6250"),
-    ("Chambal", "Indore", "22.885000", "75.589000", "0.6250"),
-    ("Rangwasa", "Indore", "22.681000", "75.774000", "0.6250"),
-    ("Tejaji Nagar", "Indore", "22.652000", "75.899000", "0.6250"),
-    ("Lasudiya", "Indore", "22.778000", "75.908000", "0.6250"),
-    ("Palda", "Indore", "22.699000", "75.901000", "0.6250"),
-    ("Bardari", "Indore", "22.852000", "75.845000", "0.6250"),
-    ("Dhabli", "Indore", "22.752000", "75.961000", "0.6250"),
-    ("Paliya", "Indore", "22.828000", "75.714000", "0.6250"),
-    ("Dakacha", "Indore", "22.881000", "75.926000", "0.6250"),
-    ("Jamli", "Indore", "22.567000", "75.712000", "0.6000"),
-    ("Kajlana", "Indore", "22.931000", "75.769000", "0.6250"),
-    ("Kudana", "Indore", "22.961000", "75.884000", "0.6250"),
-    ("Tillor Khurd", "Indore", "22.605000", "75.964000", "0.6250"),
-    ("Tillor Buzurg", "Indore", "22.618000", "75.982000", "0.6250"),
-    ("Gokulpur", "Indore", "22.905000", "75.641000", "0.6250"),
-    ("Atawada", "Indore", "22.874000", "75.502000", "0.6000"),
-    ("Ujjaini", "Dewas", "22.741000", "76.098000", "0.6500"),
-    ("Barlai", "Indore", "22.838000", "75.969000", "0.6250"),
-    ("Bicholi", "Indore", "22.705000", "75.944000", "0.6250"),
-    ("Harsola", "Indore", "22.575000", "75.822000", "0.6250"),
-]
+from scripts.seed_geo import seed_geo_static
 
 FIRST_NAMES_HI = [
     "रामेश",
@@ -154,8 +113,7 @@ def _seed_staff(db: Session) -> None:
         ),
     ]
     for email, phone, name, role in staff:
-        existing = db.scalar(select(User).where(User.email == email))
-        if existing is None:
+        if db.scalar(select(User).where(User.email == email)) is None:
             db.add(
                 User(
                     role=role,
@@ -168,24 +126,6 @@ def _seed_staff(db: Session) -> None:
                 )
             )
     db.flush()
-
-
-def _seed_villages(db: Session) -> list[Village]:
-    villages: list[Village] = []
-    for name, district, lat, lng, factor in INDORE_VILLAGES:
-        v = db.scalar(select(Village).where(Village.name == name, Village.district == district))
-        if v is None:
-            v = Village(
-                name=name,
-                district=district,
-                lat=Decimal(lat),
-                lng=Decimal(lng),
-                bigha_to_acre=Decimal(factor),
-            )
-            db.add(v)
-        villages.append(v)
-    db.flush()
-    return villages
 
 
 def _seed_services(db: Session) -> dict[str, Service]:
@@ -350,101 +290,137 @@ def _seed_operators(db: Session) -> list[Operator]:
 
 def _seed_groups_and_farmers(
     db: Session,
-    villages: list[Village],
     services: dict[str, Service],
-    farmer_count: int,
-) -> None:
+    mode: str,
+) -> int:
+    geo = load_static_geo()
     rng = random.Random(101)
 
-    g1 = db.scalar(select(FarmerGroup).where(FarmerGroup.name == "Sanwer Sarpanch Group"))
-    if g1 is None:
-        g1 = FarmerGroup(name="Sanwer Sarpanch Group", village_id=villages[0].id)
-        db.add(g1)
+    villages_by_code: dict[str, Village] = {}
+    for vn in geo.villages:
+        row = db.scalar(select(Village).where(Village.name == vn.name))
+        if row is not None:
+            villages_by_code[vn.code] = row
+
+    sanwer = villages_by_code["sanwer"]
+    depalpur = villages_by_code["depalpur"]
+
+    g_sanwer = db.scalar(select(FarmerGroup).where(FarmerGroup.name == "Sanwer Kisan Samuh"))
+    if g_sanwer is None:
+        g_sanwer = FarmerGroup(name="Sanwer Kisan Samuh", village_id=sanwer.id)
+        db.add(g_sanwer)
         db.flush()
         db.add(
             GroupRate(
-                group_id=g1.id,
+                group_id=g_sanwer.id,
                 service_id=services["tractor_rotavator"].id,
                 rate=Decimal("900.00"),
             )
         )
         db.add(
             GroupRate(
-                group_id=g1.id,
+                group_id=g_sanwer.id,
                 service_id=services["combine_harvester"].id,
                 rate=Decimal("1850.00"),
             )
         )
 
-    g2 = db.scalar(select(FarmerGroup).where(FarmerGroup.name == "Depalpur Kisan Samuh"))
-    if g2 is None:
-        g2 = FarmerGroup(name="Depalpur Kisan Samuh", village_id=villages[1].id)
-        db.add(g2)
+    g_depalpur = db.scalar(select(FarmerGroup).where(FarmerGroup.name == "Depalpur Krishak Mandal"))
+    if g_depalpur is None:
+        g_depalpur = FarmerGroup(name="Depalpur Krishak Mandal", village_id=depalpur.id)
+        db.add(g_depalpur)
         db.flush()
         db.add(
             GroupRate(
-                group_id=g2.id,
+                group_id=g_depalpur.id,
                 service_id=services["seed_drill"].id,
                 rate=Decimal("820.00"),
             )
         )
-
     db.flush()
 
-    for i in range(1, farmer_count + 1):
-        phone = f"+9198261{i:05d}"
-        if db.scalar(select(User).where(User.phone == phone)) is not None:
-            continue
-        name = f"{rng.choice(FIRST_NAMES_HI)} {rng.choice(LAST_NAMES_HI)}"
-        village = villages[(i - 1) % len(villages)]
-        group_id = g1.id if i <= 8 else (g2.id if 9 <= i <= 16 else None)
+    # Exact farmer allocation plan per village
+    plan: list[tuple[str, int]] = []
+    if mode == "demo":
+        for vn in geo.villages:
+            plan.append((vn.code, vn.demo_farmers))
+    else:
+        total_target = 1200
+        assigned = 0
+        for idx, vn in enumerate(geo.villages):
+            if idx == len(geo.villages) - 1:
+                cnt = total_target - assigned
+            else:
+                cnt = round(total_target * vn.season_pct / 100)
+                assigned += cnt
+            plan.append((vn.code, cnt))
 
-        user = User(
-            role=UserRole.FARMER.value,
-            name=name,
-            phone=phone,
-            language="hi",
-            is_active=True,
-        )
-        db.add(user)
-        db.flush()
+    farmer_seq = 0
+    sanwer_assigned = 0
+    depalpur_assigned = 0
+    for vcode, count in plan:
+        village = villages_by_code[vcode]
+        for _ in range(count):
+            farmer_seq += 1
+            phone = f"+9198261{farmer_seq:05d}"
+            if db.scalar(select(User).where(User.phone == phone)) is not None:
+                continue
+            name = f"{rng.choice(FIRST_NAMES_HI)} {rng.choice(LAST_NAMES_HI)}"
 
-        farmer = Farmer(
-            user_id=user.id,
-            village_id=village.id,
-            group_id=group_id,
-            created_via="phone" if i % 2 == 0 else "walk_in",
-        )
-        db.add(farmer)
-        db.flush()
+            group_id = None
+            if vcode == "sanwer" and (mode == "demo" or sanwer_assigned < 8):
+                group_id = g_sanwer.id
+                sanwer_assigned += 1
+            elif vcode == "depalpur" and (mode == "demo" or depalpur_assigned < 6):
+                group_id = g_depalpur.id
+                depalpur_assigned += 1
 
-        if i == 1 and g1.sarpanch_farmer_id is None:
-            g1.sarpanch_farmer_id = farmer.id
-        if i == 9 and g2.sarpanch_farmer_id is None:
-            g2.sarpanch_farmer_id = farmer.id
-
-        # 1-2 fields per farmer
-        num_fields = 1 if i > 5 else 2
-        for fidx in range(num_fields):
-            use_bigha = (i + fidx) % 2 == 0
-            entered_val = Decimal(str(rng.randint(2, 12)))
-            unit = "bigha" if use_bigha else "acre"
-            area_acres = (
-                entered_val * village.bigha_to_acre if use_bigha else entered_val
-            ).quantize(Decimal("0.0001"))
-            crop = "soybean" if (i + fidx) % 2 == 0 else "wheat"
-            db.add(
-                Field(
-                    farmer_id=farmer.id,
-                    village_id=village.id,
-                    name=f"खेत {fidx + 1}",
-                    area_acres=area_acres,
-                    entered_value=entered_val.quantize(Decimal("0.0001")),
-                    entered_unit=unit,
-                    crop=crop,
-                )
+            user = User(
+                role=UserRole.FARMER.value,
+                name=name,
+                phone=phone,
+                language="hi",
+                is_active=True,
             )
+            db.add(user)
+            db.flush()
+
+            farmer = Farmer(
+                user_id=user.id,
+                village_id=village.id,
+                group_id=group_id,
+                created_via="phone" if farmer_seq % 2 == 0 else "walk_in",
+            )
+            db.add(farmer)
+            db.flush()
+
+            if vcode == "sanwer" and g_sanwer.sarpanch_farmer_id is None:
+                g_sanwer.sarpanch_farmer_id = farmer.id
+            if vcode == "depalpur" and g_depalpur.sarpanch_farmer_id is None:
+                g_depalpur.sarpanch_farmer_id = farmer.id
+
+            num_fields = 1 if farmer_seq > 5 else 2
+            for fidx in range(num_fields):
+                use_bigha = (farmer_seq + fidx) % 2 == 0
+                entered_val = Decimal(str(rng.randint(2, 12)))
+                unit = "bigha" if use_bigha else "acre"
+                area_acres = (
+                    entered_val * village.bigha_to_acre if use_bigha else entered_val
+                ).quantize(Decimal("0.0001"))
+                crop = "soybean" if (farmer_seq + fidx) % 2 == 0 else "wheat"
+                db.add(
+                    Field(
+                        farmer_id=farmer.id,
+                        village_id=village.id,
+                        name=f"खेत {fidx + 1}",
+                        area_acres=area_acres,
+                        entered_value=entered_val.quantize(Decimal("0.0001")),
+                        entered_unit=unit,
+                        crop=crop,
+                    )
+                )
     db.flush()
+    return farmer_seq
 
 
 def _seed_fairqueue_defaults(db: Session, services: dict[str, Service]) -> None:
@@ -482,27 +458,24 @@ def _seed_fairqueue_defaults(db: Session, services: dict[str, Service]) -> None:
                 weights=FairQueueWeights().as_dict(),
                 params=FairQueueParams().as_dict(),
                 is_active=True,
-                note="Initial default FairQueue configuration",
+                note="Initial default FairQueue configuration (D_max=180 for 7-village graph)",
             )
         )
     db.flush()
 
 
 def seed(mode: str) -> None:
-    farmer_count = 20 if mode == "demo" else 1200
     with SessionLocal() as db:
         _seed_staff(db)
-        villages = _seed_villages(db)
+        geo_summary = seed_geo_static(db, rebuild=False)
         services = _seed_services(db)
         _seed_fleet(db)
         _seed_operators(db)
-        _seed_groups_and_farmers(db, villages, services, farmer_count)
+        total_farmers = _seed_groups_and_farmers(db, services, mode)
         _seed_fairqueue_defaults(db, services)
         db.commit()
-        from scripts.seed_geo import seed_geo
-
-        geo_summary = seed_geo(db, source="haversine", rebuild=True)
-    print(f"Seed complete (mode={mode}, target_farmers={farmer_count}).")
+        geo_summary = seed_geo_static(db, rebuild=True)
+    print(f"Seed complete (mode={mode}, target_farmers={total_farmers}).")
     print(f"Geo seed: {geo_summary}")
     print(
         "Staff logins: owner@dharti.test / manager@dharti.test / mechanic@dharti.test (Passw0rd!)"
@@ -514,8 +487,8 @@ def seed(mode: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Seed Dharti Agri Rentals database")
     group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument("--demo", action="store_true", help="Seed 20 farmers + full fleet")
-    group.add_argument("--season", action="store_true", help="Seed 1,200 farmers + full fleet")
+    group.add_argument("--demo", action="store_true", help="Seed 28 farmers across 7 villages")
+    group.add_argument("--season", action="store_true", help="Seed 1,200 farmers across 7 villages")
     args = parser.parse_args()
     seed("demo" if args.demo else "season")
 

@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     dev_fixed_otp: str = "123456"
 
     queue_strategy: str = "fairqueue"
+    allocation_strategy: str = "nearest"
     travel_provider: str = "graph"
     travel_buffer_minutes: int = 30
     business_timezone: str = "Asia/Kolkata"

@@ -1,8 +1,13 @@
-"""Idempotent deterministic geo seeder for Dharti Agri Rentals.
+"""Idempotent geo seeder for Dharti Agri Rentals.
+
+Default mode loads the single-source-of-truth 7 villages + 1 depot from
+``data/geo_static.json``, validates bounds/connectivity/duplicates, computes
+distances as ``haversine * 1.3``, and rebuilds the travel matrix.
 
 Usage:
-    python -m scripts.seed_geo                 # haversine * 1.3 winding factor
-    python -m scripts.seed_geo --source osrm   # optional OSRM with local cache & fallback
+    python -m scripts.seed_geo                 # load data/geo_static.json (default)
+    python -m scripts.seed_geo --generate      # legacy k=4 kNN generator for scaling
+    python -m scripts.seed_geo --generate --source osrm
 """
 
 from __future__ import annotations
@@ -16,33 +21,164 @@ from pathlib import Path
 from uuid import UUID
 
 import app.models  # noqa: F401
+from app.algorithms.graph import WeightedGraph
 from app.core.database import SessionLocal
 from app.modules.geo.graph import (
     DEFAULT_RAIN_MULTIPLIER,
     DEFAULT_ROAD_TYPE_FACTORS,
     DEFAULT_SPEED_PROFILES,
-    WeightedGraph,
     canonical_pair,
     get_matrix_cache,
     haversine_km,
 )
 from app.modules.geo.models import Depot, GeoSetting, SpeedProfile, VillageRoad
+from app.modules.geo.static_loader import DEFAULT_STATIC_GEO_PATH, load_static_geo
 from app.modules.master.models import Village
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 logger = logging.getLogger("dharti.seed_geo")
 
-INDORE_DEPOT_NAME = "Dharti Main Yard (Indore)"
-INDORE_DEPOT_LAT = Decimal("22.719600")
-INDORE_DEPOT_LNG = Decimal("75.857700")
 OSRM_CACHE_PATH = Path("data/osrm_cache.json")
 WINDING_FACTOR = 1.3
 KNN_K = 4
 
 
+def _ensure_defaults(db: Session) -> None:
+    for mtype, (speed, notes) in DEFAULT_SPEED_PROFILES.items():
+        if db.get(SpeedProfile, mtype) is None:
+            db.add(
+                SpeedProfile(
+                    machine_type=mtype,
+                    speed_kmph=Decimal(f"{speed:.2f}"),
+                    notes=notes,
+                )
+            )
+    if db.get(GeoSetting, "rain_multiplier") is None:
+        db.add(GeoSetting(key="rain_multiplier", value=DEFAULT_RAIN_MULTIPLIER))
+    if db.get(GeoSetting, "road_type_factors") is None:
+        db.add(GeoSetting(key="road_type_factors", value=DEFAULT_ROAD_TYPE_FACTORS))
+    db.flush()
+
+
+def seed_geo_static(
+    db: Session,
+    *,
+    path: Path = DEFAULT_STATIC_GEO_PATH,
+    rebuild: bool = True,
+) -> dict[str, int]:
+    """Load and validate ONLY ``data/geo_static.json`` idempotently."""
+    data = load_static_geo(path)
+    _ensure_defaults(db)
+
+    code_to_village: dict[str, Village] = {}
+
+    # Upsert depot as a special villages row (is_depot=True) and mirror in depots table
+    dep = data.depot
+    depot_village = db.scalar(select(Village).where(Village.name == dep.name))
+    if depot_village is None:
+        depot_village = Village(
+            name=dep.name,
+            district=dep.district,
+            lat=Decimal(f"{dep.lat:.6f}"),
+            lng=Decimal(f"{dep.lng:.6f}"),
+            bigha_to_acre=Decimal(f"{dep.bigha_to_acre:.4f}"),
+            is_depot=True,
+        )
+        db.add(depot_village)
+        db.flush()
+    else:
+        depot_village.is_depot = True
+        depot_village.lat = Decimal(f"{dep.lat:.6f}")
+        depot_village.lng = Decimal(f"{dep.lng:.6f}")
+    code_to_village[dep.code] = depot_village
+
+    depot_row = db.scalar(select(Depot).where(Depot.name == dep.name))
+    if depot_row is None:
+        db.add(
+            Depot(
+                name=dep.name,
+                village_id=depot_village.id,
+                lat=Decimal(f"{dep.lat:.6f}"),
+                lng=Decimal(f"{dep.lng:.6f}"),
+            )
+        )
+    else:
+        depot_row.village_id = depot_village.id
+        depot_row.lat = Decimal(f"{dep.lat:.6f}")
+        depot_row.lng = Decimal(f"{dep.lng:.6f}")
+
+    # Upsert the 7 villages (preserve existing bigha_to_acre if village already exists!)
+    for vn in data.villages:
+        row = db.scalar(select(Village).where(Village.name == vn.name))
+        if row is None:
+            row = Village(
+                name=vn.name,
+                district=vn.district,
+                lat=Decimal(f"{vn.lat:.6f}"),
+                lng=Decimal(f"{vn.lng:.6f}"),
+                bigha_to_acre=Decimal(f"{vn.bigha_to_acre:.4f}"),
+                is_depot=False,
+            )
+            db.add(row)
+            db.flush()
+        else:
+            row.lat = Decimal(f"{vn.lat:.6f}")
+            row.lng = Decimal(f"{vn.lng:.6f}")
+            row.is_depot = False
+        code_to_village[vn.code] = row
+
+    db.flush()
+
+    # Upsert the 11 static undirected roads
+    added_roads = 0
+    for sr in data.roads:
+        va = code_to_village[sr.from_code]
+        vb = code_to_village[sr.to_code]
+        a_id, b_id = canonical_pair(va.id, vb.id)
+        existing = db.scalar(
+            select(VillageRoad).where(
+                VillageRoad.village_a_id == a_id,
+                VillageRoad.village_b_id == b_id,
+            )
+        )
+        if existing is None:
+            db.add(
+                VillageRoad(
+                    village_a_id=a_id,
+                    village_b_id=b_id,
+                    distance_km=Decimal(f"{sr.distance_km:.3f}"),
+                    road_type=sr.road_type,
+                    condition_factor=Decimal(f"{sr.condition_factor:.3f}"),
+                    note=sr.note,
+                    is_active=True,
+                )
+            )
+            added_roads += 1
+        else:
+            existing.distance_km = Decimal(f"{sr.distance_km:.3f}")
+            existing.road_type = sr.road_type
+            existing.condition_factor = Decimal(f"{sr.condition_factor:.3f}")
+            existing.note = sr.note
+            existing.is_active = True
+
+    db.flush()
+    version = 0
+    if rebuild:
+        snap, _ms = get_matrix_cache().rebuild(db, commit=False)
+        version = snap.version
+    db.commit()
+    return {
+        "depot": 1,
+        "villages": len(data.villages),
+        "roads_added": added_roads,
+        "total_roads": len(data.roads),
+        "matrix_version": version,
+    }
+
+
+# --- Legacy kNN generator (behind explicit --generate flag only) ---
 def _deterministic_road_type(a: Village, b: Village, distance_km: float) -> str:
-    """Assign road type deterministically from distance and pair hash."""
     if distance_km >= 22.0:
         return "state_highway"
     key = f"{min(a.name, b.name)}|{max(a.name, b.name)}".encode()
@@ -119,7 +255,6 @@ def generate_knn_connected_roads(
     by_id = {v.id: v for v in villages}
     osrm_cache = _load_osrm_cache() if source == "osrm" else {}
     pairs: dict[tuple[UUID, UUID], tuple[float, str]] = {}
-
     if len(villages) <= 1:
         return [], osrm_cache
 
@@ -146,7 +281,6 @@ def generate_knn_connected_roads(
             pairs[(a_id, b_id)] = (dkm, rtype)
             graph.add_edge(a_id, b_id, dkm, distance_km=dkm, road_type=rtype, undirected=True)
 
-    # Guarantee graph connectivity using shortest bridging edges between components
     while True:
         comps = graph.connected_components()
         if len(comps) <= 1:
@@ -175,38 +309,17 @@ def generate_knn_connected_roads(
     return edges, osrm_cache
 
 
-def seed_geo(db: Session, *, source: str = "haversine", rebuild: bool = True) -> dict[str, int]:
-    # 1. Depot near Indore
-    depot = db.scalar(select(Depot).where(Depot.name == INDORE_DEPOT_NAME))
-    if depot is None:
-        depot = Depot(
-            name=INDORE_DEPOT_NAME,
-            village_id=None,
-            lat=INDORE_DEPOT_LAT,
-            lng=INDORE_DEPOT_LNG,
-        )
-        db.add(depot)
+def seed_geo(
+    db: Session,
+    *,
+    generate: bool = False,
+    source: str = "haversine",
+    rebuild: bool = True,
+) -> dict[str, int]:
+    if not generate:
+        return seed_geo_static(db, rebuild=rebuild)
 
-    # 2. Speed profiles
-    for mtype, (speed, notes) in DEFAULT_SPEED_PROFILES.items():
-        if db.get(SpeedProfile, mtype) is None:
-            db.add(
-                SpeedProfile(
-                    machine_type=mtype,
-                    speed_kmph=Decimal(f"{speed:.2f}"),
-                    notes=notes,
-                )
-            )
-
-    # 3. Geo settings
-    if db.get(GeoSetting, "rain_multiplier") is None:
-        db.add(GeoSetting(key="rain_multiplier", value=DEFAULT_RAIN_MULTIPLIER))
-    if db.get(GeoSetting, "road_type_factors") is None:
-        db.add(GeoSetting(key="road_type_factors", value=DEFAULT_ROAD_TYPE_FACTORS))
-
-    db.flush()
-
-    # 4. Village roads (k=4 kNN + connectivity bridge edges)
+    _ensure_defaults(db)
     villages = list(db.scalars(select(Village).order_by(Village.name.asc())).all())
     existing_pairs = {
         canonical_pair(r.village_a_id, r.village_b_id)
@@ -215,8 +328,7 @@ def seed_geo(db: Session, *, source: str = "haversine", rebuild: bool = True) ->
     roads_to_add, osrm_cache = generate_knn_connected_roads(villages, k=KNN_K, source=source)
     if source == "osrm" and osrm_cache:
         _save_osrm_cache(osrm_cache)
-
-    added_roads = 0
+    added = 0
     for a_id, b_id, dkm, rtype in roads_to_add:
         if (a_id, b_id) in existing_pairs:
             continue
@@ -226,11 +338,11 @@ def seed_geo(db: Session, *, source: str = "haversine", rebuild: bool = True) ->
                 village_b_id=b_id,
                 distance_km=Decimal(f"{dkm:.3f}"),
                 road_type=rtype,
+                condition_factor=Decimal("1.000"),
                 is_active=True,
             )
         )
-        added_roads += 1
-
+        added += 1
     db.flush()
     version = 0
     if rebuild:
@@ -239,24 +351,29 @@ def seed_geo(db: Session, *, source: str = "haversine", rebuild: bool = True) ->
     db.commit()
     return {
         "villages": len(villages),
-        "roads_added": added_roads,
-        "total_roads": len(existing_pairs) + added_roads,
+        "roads_added": added,
+        "total_roads": len(existing_pairs) + added,
         "matrix_version": version,
     }
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Seed GeoRoute depot, roads, and travel matrix")
+    parser = argparse.ArgumentParser(description="Seed GeoRoute depot, villages, roads, and matrix")
+    parser.add_argument(
+        "--generate",
+        action="store_true",
+        help="Use legacy k=4 kNN road generator instead of data/geo_static.json",
+    )
     parser.add_argument(
         "--source",
         choices=["haversine", "osrm"],
         default="haversine",
-        help="Distance source (default: haversine * 1.3)",
+        help="Distance source for --generate mode (default: haversine * 1.3)",
     )
     args = parser.parse_args()
     with SessionLocal() as db:
-        result = seed_geo(db, source=args.source, rebuild=True)
-    print(f"Geo seed complete (source={args.source}): {result}")
+        result = seed_geo(db, generate=args.generate, source=args.source, rebuild=True)
+    print(f"Geo seed complete (generate={args.generate}): {result}")
 
 
 if __name__ == "__main__":

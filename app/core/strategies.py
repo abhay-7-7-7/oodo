@@ -105,6 +105,8 @@ class CropWindowUrgency:
 
 
 class AllocationStrategy(Protocol):
+    name: str
+
     def select(
         self,
         requirements: list[tuple[str, int]],
@@ -115,7 +117,9 @@ class AllocationStrategy(Protocol):
 
 
 class FirstAvailableAllocationStrategy:
-    """Default allocation: pick the first eligible free machine set and operator."""
+    """Default legacy allocation: pick the first eligible free machine set and operator."""
+
+    name: str = "first"
 
     def select(
         self,
@@ -138,6 +142,20 @@ class FirstAvailableAllocationStrategy:
             selected_operator = available_operators[0]
 
         return ResourceSelection(machine_ids=selected_machines, operator_id=selected_operator)
+
+
+class GeoAllocationStrategy(FirstAvailableAllocationStrategy):
+    """Travel-aware allocation marker: picks smallest incoming travel, then lighter day load, then code."""
+
+    name: str = "nearest"
+
+    def rank_candidates(
+        self,
+        candidates: list[tuple[UUID, float, int, str]],
+    ) -> list[UUID]:
+        """Sort ``(resource_id, incoming_travel_minutes, day_load_count, code_or_name)``."""
+        ordered = sorted(candidates, key=lambda c: (c[1], c[2], c[3]))
+        return [c[0] for c in ordered]
 
 
 class TravelTimeProvider(Protocol):
@@ -365,10 +383,15 @@ def build_default_strategies() -> Strategies:
         FIFOQueueStrategy() if queue_name == "fifo" else FairQueueStrategy()
     )
 
+    alloc_name = settings.allocation_strategy.strip().lower()
+    alloc_strategy: AllocationStrategy = (
+        FirstAvailableAllocationStrategy() if alloc_name == "first" else GeoAllocationStrategy()
+    )
+
     return Strategies(
         queue=queue_strategy,
         urgency=CropWindowUrgency(),
-        allocation=FirstAvailableAllocationStrategy(),
+        allocation=alloc_strategy,
         travel_time=travel_provider,
         duration=ThroughputDurationEstimator(),
         events=LoggingEventPublisher(),

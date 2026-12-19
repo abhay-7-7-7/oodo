@@ -75,9 +75,13 @@ def ensure_farmer_access(db: Session, current_user: User, farmer_id: UUID) -> Fa
 
 # --- Villages ---
 def list_villages(db: Session, limit: int, offset: int) -> tuple[list[Village], int]:
-    total = db.scalar(select(func.count(Village.id))) or 0
+    total = db.scalar(select(func.count(Village.id)).where(Village.is_depot.is_(False))) or 0
     rows = db.scalars(
-        select(Village).order_by(Village.name.asc()).limit(limit).offset(offset)
+        select(Village)
+        .where(Village.is_depot.is_(False))
+        .order_by(Village.name.asc())
+        .limit(limit)
+        .offset(offset)
     ).all()
     return list(rows), total
 

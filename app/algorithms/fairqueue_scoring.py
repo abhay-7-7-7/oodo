@@ -40,7 +40,7 @@ class FairQueueParams:
     w_max_hours: float = 72.0  # 3 days
     g_min_size: int = 5
     g_ref: int = 20
-    d_max_minutes: float = 90.0
+    d_max_minutes: float = 180.0
     starvation_hours: float = 96.0
     max_overrides_per_day: int = 3
     monsoon_start_month: int = 6
@@ -79,7 +79,7 @@ class FairQueueParams:
             w_max_hours=float(data.get("w_max_hours", 72.0)),
             g_min_size=int(data.get("g_min_size", 5)),
             g_ref=int(data.get("g_ref", 20)),
-            d_max_minutes=float(data.get("d_max_minutes", 90.0)),
+            d_max_minutes=float(data.get("d_max_minutes", 180.0)),
             starvation_hours=float(data.get("starvation_hours", 96.0)),
             max_overrides_per_day=int(data.get("max_overrides_per_day", 3)),
             monsoon_start_month=int(data.get("monsoon_start_month", 6)),

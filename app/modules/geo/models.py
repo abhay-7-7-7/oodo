@@ -39,6 +39,7 @@ class VillageRoad(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         UniqueConstraint("village_a_id", "village_b_id", name="uq_village_roads_pair"),
         CheckConstraint("village_a_id < village_b_id", name="ck_village_roads_canonical_order"),
         CheckConstraint("distance_km > 0", name="ck_village_roads_positive_distance"),
+        CheckConstraint("condition_factor >= 1", name="ck_village_roads_condition_factor"),
     )
 
     village_a_id: Mapped[UUID] = mapped_column(
@@ -55,6 +56,10 @@ class VillageRoad(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     )
     distance_km: Mapped[Decimal] = mapped_column(Numeric(8, 3), nullable=False)
     road_type: Mapped[str] = mapped_column(String(30), nullable=False, default="district_road")
+    condition_factor: Mapped[Decimal] = mapped_column(
+        Numeric(6, 3), nullable=False, default=Decimal("1.000")
+    )
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, index=True)
 
 

@@ -32,6 +32,7 @@ class VillageOut(ORMModel):
     lat: Decimal
     lng: Decimal
     bigha_to_acre: Decimal
+    is_depot: bool = False
     created_at: datetime
     updated_at: datetime
 
