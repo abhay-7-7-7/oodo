@@ -92,8 +92,9 @@ def test_rau_1000_to_mhow_1015_and_nearest_allocation(client, db_session, static
     svc_rot = static_geo_env["services"]["rotavator"]
 
     # Add a second tractor/rotavator/operator so depot alternative exists
-    tr2 = Machine(code="TR-02", type="tractor", status="available")
-    rt2 = Machine(code="RT-02", type="rotavator", status="available")
+    depot_vid = static_geo_env["depot"].id
+    tr2 = Machine(code="TR-02", type="tractor", status="available", current_village_id=depot_vid)
+    rt2 = Machine(code="RT-02", type="rotavator", status="available", current_village_id=depot_vid)
     db_session.add_all([tr2, rt2])
     from app.modules.auth.models import User, UserRole
 

@@ -28,6 +28,7 @@ from app.modules.fleet.schemas import (
     BreakdownResolveRequest,
     FuelLogCreate,
     MachineCreate,
+    MachineLocationUpdate,
     MachineServiceDueItem,
     MachineUpdate,
     OperatorCreate,
@@ -59,6 +60,7 @@ def _operator_to_out(op: Operator, user: User) -> OperatorOut:
         shift_end=op.shift_end,
         works_days=list(op.works_days or []),
         is_active=op.is_active,
+        home_village_id=op.home_village_id,
         created_at=op.created_at,
         updated_at=op.updated_at,
     )
@@ -94,10 +96,33 @@ def get_machine(db: Session, machine_id: UUID) -> Machine:
     return machine
 
 
+def _resolve_default_village_id(db: Session) -> UUID:
+    from app.modules.master.models import Village
+
+    depot = db.scalar(
+        select(Village).where(Village.is_depot.is_(True)).order_by(Village.name.asc())
+    )
+    if depot is not None:
+        return depot.id
+    first_v = db.scalar(select(Village).order_by(Village.name.asc()))
+    if first_v is None:
+        raise ValidationAppError("No village or depot exists to assign machine location")
+    return first_v.id
+
+
 def create_machine(db: Session, payload: MachineCreate, actor: User) -> Machine:
     if db.scalar(select(Machine).where(Machine.code == payload.code)):
         raise ConflictError(f"Machine code '{payload.code}' already exists")
-    machine = Machine(**payload.model_dump())
+    data = payload.model_dump()
+    if data.get("current_village_id") is None:
+        data["current_village_id"] = _resolve_default_village_id(db)
+    else:
+        from app.modules.master.models import Village
+
+        if db.get(Village, data["current_village_id"]) is None:
+            raise NotFoundError("Village not found")
+    data["location_updated_at"] = now_utc()
+    machine = Machine(**data)
     db.add(machine)
     db.flush()
     write_audit(
@@ -106,10 +131,60 @@ def create_machine(db: Session, payload: MachineCreate, actor: User) -> Machine:
         entity="machine",
         entity_id=machine.id,
         action="created",
-        after=payload.model_dump(),
+        after=data,
     )
     db.commit()
     db.refresh(machine)
+    return machine
+
+
+def update_machine_location(
+    db: Session,
+    machine_id: UUID,
+    payload: MachineLocationUpdate,
+    actor: User,
+    strategies: Strategies,
+) -> Machine:
+    from app.modules.master.models import Village
+
+    machine = get_machine(db, machine_id)
+    village = db.get(Village, payload.village_id)
+    if village is None:
+        raise NotFoundError("Village not found")
+
+    before = {
+        "current_village_id": machine.current_village_id,
+        "location_note": machine.location_note,
+    }
+    machine.current_village_id = village.id
+    machine.location_note = payload.note
+    machine.location_updated_at = now_utc()
+    write_audit(
+        db,
+        actor_id=actor.id,
+        entity="machine",
+        entity_id=machine.id,
+        action="location_updated",
+        before=before,
+        after={
+            "current_village_id": village.id,
+            "village_name": village.name,
+            "location_note": payload.note,
+        },
+        reason=payload.note,
+    )
+    db.commit()
+    db.refresh(machine)
+    strategies.events.publish(
+        "machine_location_updated",
+        {
+            "machine_id": str(machine.id),
+            "machine_code": machine.code,
+            "village_id": str(village.id),
+            "village_name": village.name,
+            "note": payload.note,
+        },
+    )
     return machine
 
 
@@ -213,6 +288,7 @@ def create_operator(db: Session, payload: OperatorCreate, actor: User) -> Operat
         shift_end=payload.shift_end,
         works_days=payload.works_days,
         is_active=payload.is_active,
+        home_village_id=payload.home_village_id,
     )
     db.add(op)
     db.flush()
@@ -257,6 +333,8 @@ def update_operator(
     if "is_active" in data and data["is_active"] is not None:
         op.is_active = data["is_active"]
         user.is_active = data["is_active"]
+    if "home_village_id" in data:
+        op.home_village_id = data["home_village_id"]
 
     write_audit(
         db,

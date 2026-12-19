@@ -1914,6 +1914,64 @@
         }
       }
     },
+    "/api/v1/machines/{machine_id}/location": {
+      "put": {
+        "tags": [
+          "Fleet & Fuel"
+        ],
+        "summary": "Update Machine Location",
+        "operationId": "update_machine_location_api_v1_machines__machine_id__location_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "machine_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Machine Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MachineLocationUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MachineOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/operators": {
       "get": {
         "tags": [
@@ -3729,11 +3787,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/FleetLocationItem"
-                  },
-                  "title": "Response Geo Fleet Api V1 Geo Fleet Get"
+                  "$ref": "#/components/schemas/FleetResponse"
                 }
               }
             }
@@ -3749,6 +3803,120 @@
             }
           }
         }
+      }
+    },
+    "/api/v1/geo/nearest-machines": {
+      "get": {
+        "tags": [
+          "GeoRoute"
+        ],
+        "summary": "Geo Nearest Machines",
+        "operationId": "geo_nearest_machines_api_v1_geo_nearest_machines_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "village_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Village Id"
+            }
+          },
+          {
+            "name": "service_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Service Id"
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "title": "Start"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NearestMachinesResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/geo/fleet/shuffle": {
+      "post": {
+        "tags": [
+          "GeoRoute"
+        ],
+        "summary": "Geo Fleet Shuffle",
+        "operationId": "geo_fleet_shuffle_api_v1_geo_fleet_shuffle_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FleetShuffleRequest",
+                "default": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetShuffleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/v1/geo/day-plan": {
@@ -4075,6 +4243,54 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RebuildMatrixResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/dev/demo/booking-burst": {
+      "post": {
+        "tags": [
+          "Demo Tools"
+        ],
+        "summary": "Dev Demo Booking Burst",
+        "operationId": "dev_demo_booking_burst_api_v1_dev_demo_booking_burst_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingBurstRequest",
+                "default": {
+                  "n": 20
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingBurstResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -8128,7 +8344,14 @@
               "application/json": {
                 "schema": {
                   "additionalProperties": {
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
                   },
                   "type": "object",
                   "title": "Response Health Api V1 Health Get"
@@ -8615,6 +8838,53 @@
           "file"
         ],
         "title": "Body_upload_photo_api_v1_jobs__job_id__photos_post"
+      },
+      "BookingBurstRequest": {
+        "properties": {
+          "n": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "N",
+            "default": 20
+          },
+          "service_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Id"
+          }
+        },
+        "type": "object",
+        "title": "BookingBurstRequest"
+      },
+      "BookingBurstResponse": {
+        "properties": {
+          "created": {
+            "type": "integer",
+            "title": "Created"
+          },
+          "booking_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Booking Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "created",
+          "booking_ids"
+        ],
+        "title": "BookingBurstResponse"
       },
       "BookingCancelRequest": {
         "properties": {
@@ -11649,6 +11919,28 @@
             "type": "string",
             "title": "Label"
           },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          },
           "machine_type": {
             "anyOf": [
               {
@@ -11663,6 +11955,41 @@
           "status": {
             "type": "string",
             "title": "Status"
+          },
+          "location_kind": {
+            "type": "string",
+            "enum": [
+              "in_inventory",
+              "deployed",
+              "on_job",
+              "broken",
+              "in_service"
+            ],
+            "title": "Location Kind",
+            "default": "in_inventory"
+          },
+          "village_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Village Id"
+          },
+          "village_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Village Name"
           },
           "current_village_id": {
             "anyOf": [
@@ -11686,6 +12013,30 @@
               }
             ],
             "title": "Current Village Name"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since"
+          },
+          "current_job": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Job"
           },
           "next_job": {
             "anyOf": [
@@ -11718,6 +12069,112 @@
           "status"
         ],
         "title": "FleetLocationItem"
+      },
+      "FleetResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FleetLocationItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/FleetSummary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "summary"
+        ],
+        "title": "FleetResponse"
+      },
+      "FleetShuffleRequest": {
+        "properties": {
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          }
+        },
+        "type": "object",
+        "title": "FleetShuffleRequest"
+      },
+      "FleetShuffleResponse": {
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "title": "Seed"
+          },
+          "machines_updated": {
+            "type": "integer",
+            "title": "Machines Updated"
+          },
+          "operators_updated": {
+            "type": "integer",
+            "title": "Operators Updated"
+          },
+          "fleet": {
+            "$ref": "#/components/schemas/FleetResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seed",
+          "machines_updated",
+          "operators_updated",
+          "fleet"
+        ],
+        "title": "FleetShuffleResponse"
+      },
+      "FleetSummary": {
+        "properties": {
+          "total_machines": {
+            "type": "integer",
+            "title": "Total Machines"
+          },
+          "total_operators": {
+            "type": "integer",
+            "title": "Total Operators"
+          },
+          "by_village": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "By Village"
+          },
+          "by_type": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "By Type"
+          },
+          "by_location_kind": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "By Location Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_machines",
+          "total_operators",
+          "by_village",
+          "by_type",
+          "by_location_kind"
+        ],
+        "title": "FleetSummary"
       },
       "FuelLogCreate": {
         "properties": {
@@ -12032,6 +12489,28 @@
             },
             "type": "object",
             "title": "Road Type Factors"
+          },
+          "elapsed_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elapsed Ms"
+          },
+          "graph_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Graph Version"
           }
         },
         "type": "object",
@@ -13531,6 +14010,29 @@
               }
             ],
             "title": "Notes"
+          },
+          "current_village_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Village Id"
+          },
+          "location_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Note"
           }
         },
         "type": "object",
@@ -13589,6 +14091,31 @@
         ],
         "title": "MachineDashboardItem"
       },
+      "MachineLocationUpdate": {
+        "properties": {
+          "village_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Village Id"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "village_id"
+        ],
+        "title": "MachineLocationUpdate"
+      },
       "MachineOut": {
         "properties": {
           "id": {
@@ -13642,6 +14169,41 @@
               }
             ],
             "title": "Notes"
+          },
+          "current_village_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Village Id"
+          },
+          "location_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Note"
+          },
+          "location_updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Updated At"
           },
           "created_at": {
             "type": "string",
@@ -13827,6 +14389,29 @@
               }
             ],
             "title": "Notes"
+          },
+          "current_village_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Village Id"
+          },
+          "location_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Note"
           }
         },
         "type": "object",
@@ -13866,6 +14451,159 @@
           "rows"
         ],
         "title": "MatrixTableResponse"
+      },
+      "NearestMachineItem": {
+        "properties": {
+          "machine_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Machine Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "current_village_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Village Id"
+          },
+          "current_village_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Village Name"
+          },
+          "origin_village_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin Village Id"
+          },
+          "origin_village_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin Village Name"
+          },
+          "travel_minutes": {
+            "type": "number",
+            "title": "Travel Minutes"
+          },
+          "feasible": {
+            "type": "boolean",
+            "title": "Feasible"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "earliest_feasible_start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earliest Feasible Start"
+          },
+          "is_nearest": {
+            "type": "boolean",
+            "title": "Is Nearest",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "machine_id",
+          "code",
+          "type",
+          "status",
+          "travel_minutes",
+          "feasible"
+        ],
+        "title": "NearestMachineItem"
+      },
+      "NearestMachinesResponse": {
+        "properties": {
+          "village_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Village Id"
+          },
+          "service_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Service Id"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NearestMachineItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "village_id",
+          "service_id",
+          "start",
+          "end",
+          "items"
+        ],
+        "title": "NearestMachinesResponse"
       },
       "NotificationOut": {
         "properties": {
@@ -14106,6 +14844,18 @@
             "type": "boolean",
             "title": "Is Active",
             "default": true
+          },
+          "home_village_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Home Village Id"
           }
         },
         "type": "object",
@@ -14253,6 +15003,18 @@
           "is_active": {
             "type": "boolean",
             "title": "Is Active"
+          },
+          "home_village_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Home Village Id"
           },
           "created_at": {
             "type": "string",
@@ -14495,6 +15257,18 @@
               }
             ],
             "title": "Is Active"
+          },
+          "home_village_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Home Village Id"
           }
         },
         "type": "object",

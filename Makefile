@@ -1,4 +1,4 @@
-.PHONY: up down logs test lint seed seed-demo seed-season seed-geo geo-seed reset-demo openapi smoke geo-demo georoute-demo georoute-bench fairqueue-demo fairqueue-bench
+.PHONY: up down logs dev test lint seed seed-demo seed-season seed-geo geo-seed reset-demo openapi smoke geo-demo georoute-demo georoute-bench fairqueue-demo fairqueue-bench e2e
 
 up:
 	docker compose up --build -d
@@ -8,6 +8,9 @@ down:
 
 logs:
 	docker compose logs -f api
+
+dev:
+	python -m scripts.dev
 
 lint:
 	ruff check app scripts tests
@@ -19,7 +22,7 @@ test:
 seed: seed-demo
 
 seed-demo:
-	python -m scripts.seed --demo
+	python -m scripts.reset_demo_data --yes --mode demo
 
 seed-season:
 	python -m scripts.seed --season
@@ -52,3 +55,6 @@ fairqueue-demo:
 
 fairqueue-bench:
 	python -m scripts.fairqueue_benchmark
+
+e2e:
+	npm --prefix frontend run e2e:real

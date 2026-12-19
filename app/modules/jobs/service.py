@@ -91,6 +91,52 @@ def get_job(db: Session, current_user: User, job_id: UUID) -> Job:
     return job
 
 
+def _move_job_machines_to_booking_village(
+    db: Session,
+    *,
+    job: Job,
+    booking: Booking,
+    actor_id: UUID,
+    reason: str,
+) -> None:
+    from app.modules.bookings.models import BookingAllocation
+
+    field = db.get(Field, booking.field_id)
+    if field is None:
+        return
+    machine_ids: set[UUID] = set()
+    if job.primary_machine_id is not None:
+        machine_ids.add(job.primary_machine_id)
+    alloc_machine_ids = db.scalars(
+        select(BookingAllocation.resource_id).where(
+            BookingAllocation.booking_id == booking.id,
+            BookingAllocation.resource_type == "machine",
+            BookingAllocation.status == "active",
+        )
+    ).all()
+    machine_ids.update(alloc_machine_ids)
+    now = now_utc()
+    for mid in sorted(machine_ids, key=str):
+        m = db.get(Machine, mid)
+        if m is None:
+            continue
+        prev_vid = m.current_village_id
+        m.current_village_id = field.village_id
+        m.location_note = reason
+        m.location_updated_at = now
+        if prev_vid != field.village_id:
+            write_audit(
+                db,
+                actor_id=actor_id,
+                entity="machine",
+                entity_id=m.id,
+                action="location_moved_by_job",
+                before={"current_village_id": prev_vid},
+                after={"current_village_id": field.village_id, "job_id": job.id},
+                reason=reason,
+            )
+
+
 def start_job(db: Session, job_id: UUID, payload: JobStartRequest, actor: User) -> Job:
     job = db.get(Job, job_id)
     if job is None:
@@ -108,6 +154,13 @@ def start_job(db: Session, job_id: UUID, payload: JobStartRequest, actor: User) 
     job.started_at = now_utc()
     job.start_meter = payload.start_meter.quantize(TWO_PLACES, rounding=ROUND_HALF_UP)
     job.status = "started"
+    _move_job_machines_to_booking_village(
+        db,
+        job=job,
+        booking=booking,
+        actor_id=actor.id,
+        reason=f"Job {job.id} started",
+    )
     transition_booking_status(db, booking, "in_progress", actor.id, reason="Job started")
     write_audit(
         db,
@@ -246,6 +299,13 @@ def complete_job(
                 TWO_PLACES, rounding=ROUND_HALF_UP
             )
 
+    _move_job_machines_to_booking_village(
+        db,
+        job=job,
+        booking=booking,
+        actor_id=actor.id,
+        reason=f"Job {job.id} completed",
+    )
     transition_booking_status(db, booking, "completed", actor.id, reason="Job completed")
 
     # Notify farmer in Hindi to confirm

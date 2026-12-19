@@ -88,12 +88,79 @@ class FleetLocationItem(BaseModel):
     resource_type: Literal["machine", "operator"]
     resource_id: UUID
     label: str
+    code: str | None = None
+    type: str | None = None
     machine_type: str | None = None
+    status: str
+    location_kind: Literal["in_inventory", "deployed", "on_job", "broken", "in_service"] = (
+        "in_inventory"
+    )
+    village_id: UUID | None = None
+    village_name: str | None = None
+    current_village_id: UUID | None = None
+    current_village_name: str | None = None
+    since: dt.datetime | None = None
+    current_job: dict[str, Any] | None = None
+    next_job: dict[str, Any] | None = None
+    geometry: GeoPoint | None = None
+
+
+class FleetSummary(BaseModel):
+    total_machines: int
+    total_operators: int
+    by_village: dict[str, int]
+    by_type: dict[str, int]
+    by_location_kind: dict[str, int]
+
+
+class FleetResponse(BaseModel):
+    items: list[FleetLocationItem]
+    summary: FleetSummary
+
+
+class NearestMachineItem(BaseModel):
+    machine_id: UUID
+    code: str
+    type: str
     status: str
     current_village_id: UUID | None = None
     current_village_name: str | None = None
-    next_job: dict[str, Any] | None = None
-    geometry: GeoPoint | None = None
+    origin_village_id: UUID | None = None
+    origin_village_name: str | None = None
+    travel_minutes: float
+    feasible: bool
+    reason: str | None = None
+    earliest_feasible_start: dt.datetime | None = None
+    is_nearest: bool = False
+
+
+class NearestMachinesResponse(BaseModel):
+    village_id: UUID
+    service_id: UUID
+    start: dt.datetime
+    end: dt.datetime
+    items: list[NearestMachineItem]
+
+
+class FleetShuffleRequest(BaseModel):
+    seed: int | None = None
+
+
+class FleetShuffleResponse(BaseModel):
+    seed: int
+    machines_updated: int
+    operators_updated: int
+    fleet: FleetResponse
+
+
+class BookingBurstRequest(BaseModel):
+    n: int = Field(default=20, ge=1, le=50)
+    service_id: UUID | None = None
+
+
+class BookingBurstResponse(BaseModel):
+    created: int
+    booking_ids: list[UUID]
 
 
 class DayPlanStop(BaseModel):
@@ -220,6 +287,8 @@ class SpeedProfilesUpdateRequest(BaseModel):
 class GeoSettingsOut(BaseModel):
     rain_multiplier: float
     road_type_factors: dict[str, float]
+    elapsed_ms: float | None = None
+    graph_version: int | None = None
 
 
 class GeoSettingsUpdate(BaseModel):

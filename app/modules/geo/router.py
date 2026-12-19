@@ -7,18 +7,23 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.deps import ADMIN_ROLES, STAFF_ROLES, get_strategies, require_roles
 from app.core.strategies import Strategies
-from app.modules.auth.models import User
+from app.modules.auth.models import User, UserRole
 from app.modules.geo import service
 from app.modules.geo.schemas import (
+    BookingBurstRequest,
+    BookingBurstResponse,
     CheckFeasibilityRequest,
     CheckFeasibilityResponse,
     DayPlanResponse,
-    FleetLocationItem,
+    FleetResponse,
+    FleetShuffleRequest,
+    FleetShuffleResponse,
     GeoFeatureCollection,
     GeoMetaResponse,
     GeoSettingsOut,
     GeoSettingsUpdate,
     MatrixTableResponse,
+    NearestMachinesResponse,
     RebuildMatrixResponse,
     RoadCreate,
     RoadOut,
@@ -32,6 +37,7 @@ from app.modules.geo.schemas import (
 from app.modules.master.schemas import VillageOut
 
 router = APIRouter(prefix="/geo", tags=["GeoRoute"])
+demo_router = APIRouter(prefix="/dev/demo", tags=["Demo Tools"])
 
 
 @router.get("/meta", response_model=GeoMetaResponse)
@@ -134,13 +140,50 @@ def geo_bookings(
     return service.get_bookings_geojson(db, status=booking_status, target_date=target_date)
 
 
-@router.get("/fleet", response_model=list[FleetLocationItem])
+@router.get("/fleet", response_model=FleetResponse)
 def geo_fleet(
     at: dt.datetime | None = Query(default=None),
     _user: User = Depends(require_roles(*STAFF_ROLES)),
     db: Session = Depends(get_db),
-) -> list[FleetLocationItem]:
+) -> FleetResponse:
     return service.get_fleet_locations(db, at=at)
+
+
+@router.get("/nearest-machines", response_model=NearestMachinesResponse)
+def geo_nearest_machines(
+    village_id: UUID = Query(),
+    service_id: UUID = Query(),
+    start: dt.datetime = Query(),
+    _user: User = Depends(require_roles(*STAFF_ROLES)),
+    strategies: Strategies = Depends(get_strategies),
+    db: Session = Depends(get_db),
+) -> NearestMachinesResponse:
+    return service.get_nearest_machines(
+        db,
+        village_id=village_id,
+        service_id=service_id,
+        start=start,
+        strategies=strategies,
+    )
+
+
+@router.post("/fleet/shuffle", response_model=FleetShuffleResponse)
+def geo_fleet_shuffle(
+    payload: FleetShuffleRequest = FleetShuffleRequest(),
+    actor: User = Depends(require_roles(UserRole.OWNER)),
+    db: Session = Depends(get_db),
+) -> FleetShuffleResponse:
+    return service.shuffle_fleet(db, payload, actor)
+
+
+@demo_router.post("/booking-burst", response_model=BookingBurstResponse)
+def dev_demo_booking_burst(
+    payload: BookingBurstRequest = BookingBurstRequest(),
+    actor: User = Depends(require_roles(UserRole.OWNER)),
+    strategies: Strategies = Depends(get_strategies),
+    db: Session = Depends(get_db),
+) -> BookingBurstResponse:
+    return service.demo_booking_burst(db, payload, actor, strategies)
 
 
 @router.get("/day-plan", response_model=DayPlanResponse)

@@ -26,6 +26,7 @@ from app.modules.fleet.schemas import (
     FuelLogCreate,
     FuelLogOut,
     MachineCreate,
+    MachineLocationUpdate,
     MachineOut,
     MachineServiceDueItem,
     MachineUpdate,
@@ -103,6 +104,19 @@ def update_machine(
     db: Session = Depends(get_db),
 ) -> MachineOut:
     return MachineOut.model_validate(service.update_machine(db, machine_id, payload, actor))
+
+
+@router.put("/machines/{machine_id}/location", response_model=MachineOut)
+def update_machine_location(
+    machine_id: UUID,
+    payload: MachineLocationUpdate,
+    actor: User = Depends(require_roles(*ADMIN_ROLES)),
+    strategies: Strategies = Depends(get_strategies),
+    db: Session = Depends(get_db),
+) -> MachineOut:
+    return MachineOut.model_validate(
+        service.update_machine_location(db, machine_id, payload, actor, strategies)
+    )
 
 
 # --- Operators ---

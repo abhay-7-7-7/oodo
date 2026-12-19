@@ -30,6 +30,7 @@ from app.modules.master.models import (
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from scripts.seed_fleet_positions import seed_fleet_positions
 from scripts.seed_geo import seed_geo_static
 
 FIRST_NAMES_HI = [
@@ -198,6 +199,12 @@ def _seed_services(db: Session) -> dict[str, Service]:
 
 
 def _seed_fleet(db: Session) -> None:
+    depot = db.scalar(
+        select(Village).where(Village.is_depot.is_(True)).order_by(Village.name.asc())
+    )
+    if depot is None:
+        depot = db.scalar(select(Village).order_by(Village.name.asc()))
+    default_vid = depot.id if depot is not None else None
     fleet_specs = [
         ("TR", "tractor", 8, Decimal("250.00")),
         ("RT", "rotavator", 8, Decimal("200.00")),
@@ -221,6 +228,7 @@ def _seed_fleet(db: Session) -> None:
                         service_interval_hours=interval,
                         last_service_at_hours=last,
                         purchase_date=date(2023, rng.randint(1, 12), rng.randint(1, 28)),
+                        current_village_id=default_vid,
                     )
                 )
 
@@ -473,10 +481,12 @@ def seed(mode: str) -> None:
         _seed_operators(db)
         total_farmers = _seed_groups_and_farmers(db, services, mode)
         _seed_fairqueue_defaults(db, services)
+        fleet_summary = seed_fleet_positions(db, seed=42)
         db.commit()
         geo_summary = seed_geo_static(db, rebuild=True)
     print(f"Seed complete (mode={mode}, target_farmers={total_farmers}).")
     print(f"Geo seed: {geo_summary}")
+    print(f"Fleet positions: {fleet_summary}")
     print(
         "Staff logins: owner@dharti.test / manager@dharti.test / mechanic@dharti.test (Passw0rd!)"
     )

@@ -18,6 +18,8 @@ class MachineCreate(BaseModel):
     last_service_at_hours: Decimal = Field(ge=0, default=Decimal("0.00"))
     purchase_date: date | None = None
     notes: str | None = None
+    current_village_id: UUID | None = None
+    location_note: str | None = None
 
 
 class MachineUpdate(BaseModel):
@@ -30,6 +32,8 @@ class MachineUpdate(BaseModel):
     last_service_at_hours: Decimal | None = Field(default=None, ge=0)
     purchase_date: date | None = None
     notes: str | None = None
+    current_village_id: UUID | None = None
+    location_note: str | None = None
 
 
 class MachineOut(ORMModel):
@@ -42,8 +46,16 @@ class MachineOut(ORMModel):
     last_service_at_hours: Decimal
     purchase_date: date | None
     notes: str | None
+    current_village_id: UUID | None = None
+    location_note: str | None = None
+    location_updated_at: datetime | None = None
     created_at: datetime
     updated_at: datetime
+
+
+class MachineLocationUpdate(BaseModel):
+    village_id: UUID
+    note: str | None = None
 
 
 class MachineServiceDueItem(BaseModel):
@@ -70,6 +82,7 @@ class OperatorCreate(BaseModel):
     shift_end: time = Field(default=time(20, 0))
     works_days: list[int] = Field(default_factory=lambda: [0, 1, 2, 3, 4, 5, 6])
     is_active: bool = True
+    home_village_id: UUID | None = None
 
 
 class OperatorUpdate(BaseModel):
@@ -80,6 +93,7 @@ class OperatorUpdate(BaseModel):
     shift_end: time | None = None
     works_days: list[int] | None = None
     is_active: bool | None = None
+    home_village_id: UUID | None = None
 
 
 class OperatorOut(ORMModel):
@@ -93,6 +107,7 @@ class OperatorOut(ORMModel):
     shift_end: time
     works_days: list[int]
     is_active: bool
+    home_village_id: UUID | None = None
     created_at: datetime
     updated_at: datetime
 

@@ -14,6 +14,7 @@ from app.modules.billing.router import router as billing_router
 from app.modules.bookings.router import router as bookings_router
 from app.modules.fairqueue.router import router as fairqueue_router
 from app.modules.fleet.router import router as fleet_router
+from app.modules.geo.router import demo_router as demo_router
 from app.modules.geo.router import router as geo_router
 from app.modules.intake.router import router as intake_router
 from app.modules.jobs.router import router as jobs_router
@@ -58,6 +59,7 @@ def create_app() -> FastAPI:
     app.include_router(master_router, prefix=prefix)
     app.include_router(fleet_router, prefix=prefix)
     app.include_router(geo_router, prefix=prefix)
+    app.include_router(demo_router, prefix=prefix)
     app.include_router(intake_router, prefix=prefix)
     app.include_router(bookings_router, prefix=prefix)
     app.include_router(fairqueue_router, prefix=prefix)
@@ -69,10 +71,10 @@ def create_app() -> FastAPI:
     app.include_router(notifications_router, prefix=prefix)
 
     @app.get(f"{prefix}/health", tags=["Health"])
-    def health() -> dict[str, str]:
+    def health() -> dict[str, str | bool]:
         with engine.connect() as conn:
             conn.execute(text("SELECT 1"))
-        return {"status": "ok", "database": "ok"}
+        return {"status": "ok", "database": "ok", "demo_tools": bool(settings.demo_tools)}
 
     return app
 

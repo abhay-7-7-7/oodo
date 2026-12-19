@@ -16,11 +16,18 @@ from tests.conftest import auth_header
 def _setup_20_bookings(db_session, seed_base):
     # Ensure 8 tractors, 8 rotavators, 8 operators exist
     existing_tr = db_session.query(Machine).filter(Machine.type == "tractor").count()
+    vid = seed_base["village"].id
     for i in range(existing_tr + 1, 9):
-        db_session.add(Machine(code=f"TR-{i:02d}", type="tractor", status="available"))
+        db_session.add(
+            Machine(code=f"TR-{i:02d}", type="tractor", status="available", current_village_id=vid)
+        )
     existing_rt = db_session.query(Machine).filter(Machine.type == "rotavator").count()
     for i in range(existing_rt + 1, 9):
-        db_session.add(Machine(code=f"RT-{i:02d}", type="rotavator", status="available"))
+        db_session.add(
+            Machine(
+                code=f"RT-{i:02d}", type="rotavator", status="available", current_village_id=vid
+            )
+        )
     existing_op = db_session.query(Operator).count()
     for i in range(existing_op + 1, 9):
         u = User(role=UserRole.OPERATOR.value, name=f"Op {i}", phone=f"+9199000002{i:02d}")

@@ -41,6 +41,7 @@ class Settings(BaseSettings):
     small_tool_daily_rate: Decimal = Decimal("300.00")
     small_tool_deposit: Decimal = Decimal("1000.00")
     subsidy_default_claim_pct: Decimal = Decimal("40.00")
+    demo_tools: bool = False
 
     @field_validator("cors_origins")
     @classmethod

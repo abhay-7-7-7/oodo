@@ -38,6 +38,16 @@ class Machine(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     )
     purchase_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    current_village_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("villages.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
+    location_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    location_updated_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
 
 class Operator(Base, UUIDPrimaryKeyMixin, TimestampMixin):
@@ -60,6 +70,12 @@ class Operator(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         ARRAY(Integer), nullable=False, default=lambda: [0, 1, 2, 3, 4, 5, 6]
     )
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    home_village_id: Mapped[UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("villages.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
 
 
 class OperatorLeave(Base, UUIDPrimaryKeyMixin, TimestampMixin):

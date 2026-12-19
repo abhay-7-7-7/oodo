@@ -30,18 +30,26 @@ from app.modules.geo.graph import (
 )
 from app.modules.geo.models import GeoSetting, SpeedProfile, VillageRoad
 from app.modules.geo.schemas import (
+    BookingBurstRequest,
+    BookingBurstResponse,
     CheckFeasibilityRequest,
     CheckFeasibilityResponse,
     DayPlanLeg,
     DayPlanResponse,
     DayPlanStop,
     FleetLocationItem,
+    FleetResponse,
+    FleetShuffleRequest,
+    FleetShuffleResponse,
+    FleetSummary,
     GeoFeature,
     GeoFeatureCollection,
     GeoLineString,
     GeoPoint,
     GeoSettingsOut,
     GeoSettingsUpdate,
+    NearestMachineItem,
+    NearestMachinesResponse,
     RebuildMatrixResponse,
     ResourceFeasibilityResult,
     RoadCreate,
@@ -88,6 +96,20 @@ def get_villages_geojson(db: Session) -> GeoFeatureCollection:
             .group_by(Farmer.village_id)
         ).all()
     )
+    from app.modules.tools.models import ToolRental
+
+    tools_out_counts = dict(
+        db.execute(
+            select(Farmer.village_id, func.count(ToolRental.id))
+            .join(ToolRental, ToolRental.farmer_id == Farmer.id)
+            .where(ToolRental.returned_at.is_(None))
+            .group_by(Farmer.village_id)
+        ).all()
+    )
+    machines_here_map: dict[UUID, list[str]] = {}
+    for m in db.scalars(select(Machine).order_by(Machine.code.asc())).all():
+        if m.current_village_id is not None:
+            machines_here_map.setdefault(m.current_village_id, []).append(m.code)
 
     features = [
         GeoFeature(
@@ -102,6 +124,8 @@ def get_villages_geojson(db: Session) -> GeoFeatureCollection:
                 "dues_total": f"{Decimal(str(dues_totals.get(v.id, 0))):.2f}",
                 "bigha_to_acre": str(v.bigha_to_acre),
                 "is_depot": bool(getattr(v, "is_depot", False)),
+                "tools_out": int(tools_out_counts.get(v.id, 0)),
+                "machines_here": machines_here_map.get(v.id, []),
             },
         )
         for v in villages
@@ -363,7 +387,7 @@ def get_bookings_geojson(
     return GeoFeatureCollection(features=features)
 
 
-def get_fleet_locations(db: Session, at: datetime | None = None) -> list[FleetLocationItem]:
+def get_fleet_locations(db: Session, at: datetime | None = None) -> FleetResponse:
     ref_time = ensure_utc(at) if at is not None else now_utc()
     snap = get_matrix_cache().get_snapshot(db)
     depot_node = snap.nodes.get(snap.depot_id) if snap.depot_id else None
@@ -373,16 +397,23 @@ def get_fleet_locations(db: Session, at: datetime | None = None) -> list[FleetLo
         resource_type: str,
         label: str,
         status: str,
+        *,
+        code: str | None = None,
         machine_type: str | None = None,
+        parked_village_id: UUID | None = None,
+        since: datetime | None = None,
     ) -> FleetLocationItem:
-        last_alloc = db.scalar(
+        active_now = db.scalar(
             select(BookingAllocation)
+            .join(Booking, BookingAllocation.booking_id == Booking.id)
             .where(
                 BookingAllocation.resource_id == resource_id,
                 BookingAllocation.status == "active",
                 func.lower(BookingAllocation.during) <= ref_time,
+                func.upper(BookingAllocation.during) > ref_time,
+                Booking.status == "in_progress",
             )
-            .order_by(func.upper(BookingAllocation.during).desc())
+            .order_by(func.lower(BookingAllocation.during).asc())
             .limit(1)
         )
         next_alloc = db.scalar(
@@ -397,10 +428,23 @@ def get_fleet_locations(db: Session, at: datetime | None = None) -> list[FleetLo
         )
 
         cur_node = None
-        if last_alloc is not None and last_alloc.village_id is not None:
-            cur_node = snap.nodes.get(last_alloc.village_id)
+        if active_now is not None and active_now.village_id is not None:
+            cur_node = snap.nodes.get(active_now.village_id)
+        if cur_node is None and parked_village_id is not None:
+            cur_node = snap.nodes.get(parked_village_id)
         if cur_node is None:
             cur_node = depot_node
+
+        current_job_info = None
+        if active_now is not None:
+            cm = snap.nodes.get(active_now.village_id) if active_now.village_id else None
+            current_job_info = {
+                "booking_id": str(active_now.booking_id),
+                "village_id": str(active_now.village_id) if active_now.village_id else None,
+                "village_name": cm.name if cm else None,
+                "start": active_now.during.lower.isoformat(),
+                "end": active_now.during.upper.isoformat(),
+            }
 
         next_job_info = None
         if next_alloc is not None:
@@ -413,27 +457,287 @@ def get_fleet_locations(db: Session, at: datetime | None = None) -> list[FleetLo
                 "end": next_alloc.during.upper.isoformat(),
             }
 
+        if status == "broken":
+            location_kind = "broken"
+        elif status == "in_service":
+            location_kind = "in_service"
+        elif active_now is not None:
+            location_kind = "on_job"
+        elif cur_node is not None and cur_node.is_depot:
+            location_kind = "in_inventory"
+        else:
+            location_kind = "deployed"
+
+        vid = cur_node.id if cur_node else None
+        vname = cur_node.name if cur_node else None
+
         return FleetLocationItem(
             resource_type=resource_type,  # type: ignore[arg-type]
             resource_id=resource_id,
             label=label,
+            code=code or label,
+            type=machine_type or resource_type,
             machine_type=machine_type,
             status=status,
-            current_village_id=cur_node.id if cur_node else None,
-            current_village_name=cur_node.name if cur_node else None,
+            location_kind=location_kind,  # type: ignore[arg-type]
+            village_id=vid,
+            village_name=vname,
+            current_village_id=vid,
+            current_village_name=vname,
+            since=since,
+            current_job=current_job_info,
             next_job=next_job_info,
             geometry=GeoPoint(coordinates=[cur_node.lng, cur_node.lat]) if cur_node else None,
         )
 
     items: list[FleetLocationItem] = []
-    for m in db.scalars(select(Machine).order_by(Machine.code.asc())).all():
-        items.append(_build_item(m.id, "machine", m.code, m.status, machine_type=m.type))
-    for op, u in db.execute(
-        select(Operator, User).join(User, Operator.user_id == User.id).order_by(User.name.asc())
-    ).all():
+    by_village: dict[str, int] = {}
+    by_type: dict[str, int] = {}
+    by_location_kind: dict[str, int] = {
+        "in_inventory": 0,
+        "deployed": 0,
+        "on_job": 0,
+        "broken": 0,
+        "in_service": 0,
+    }
+
+    machines = list(db.scalars(select(Machine).order_by(Machine.code.asc())).all())
+    for m in machines:
+        item = _build_item(
+            m.id,
+            "machine",
+            m.code,
+            m.status,
+            code=m.code,
+            machine_type=m.type,
+            parked_village_id=m.current_village_id,
+            since=m.location_updated_at or m.updated_at,
+        )
+        items.append(item)
+        vkey = item.village_name or "Unknown"
+        by_village[vkey] = by_village.get(vkey, 0) + 1
+        by_type[m.type] = by_type.get(m.type, 0) + 1
+        by_location_kind[item.location_kind] = by_location_kind.get(item.location_kind, 0) + 1
+
+    op_rows = list(
+        db.execute(
+            select(Operator, User).join(User, Operator.user_id == User.id).order_by(User.name.asc())
+        ).all()
+    )
+    for op, u in op_rows:
         status = "active" if op.is_active else "inactive"
-        items.append(_build_item(op.id, "operator", u.name, status))
-    return items
+        items.append(
+            _build_item(
+                op.id,
+                "operator",
+                u.name,
+                status,
+                parked_village_id=op.home_village_id,
+                since=op.updated_at,
+            )
+        )
+
+    return FleetResponse(
+        items=items,
+        summary=FleetSummary(
+            total_machines=len(machines),
+            total_operators=len(op_rows),
+            by_village=by_village,
+            by_type=by_type,
+            by_location_kind=by_location_kind,
+        ),
+    )
+
+
+def get_nearest_machines(
+    db: Session,
+    *,
+    village_id: UUID,
+    service_id: UUID,
+    start: datetime,
+    strategies: Strategies,
+) -> NearestMachinesResponse:
+    if db.get(Village, village_id) is None:
+        raise NotFoundError("Village not found")
+    service = db.scalar(
+        select(Service).options(selectinload(Service.requirements)).where(Service.id == service_id)
+    )
+    if service is None:
+        raise NotFoundError("Service not found")
+    start_utc = ensure_utc(start)
+    end_utc = start_utc + timedelta(minutes=60)
+    snap = get_matrix_cache().get_snapshot(db)
+
+    req_types = {r.machine_type for r in service.requirements}
+    stmt = select(Machine).order_by(Machine.code.asc())
+    if req_types:
+        stmt = stmt.where(Machine.type.in_(req_types))
+    machines = list(db.scalars(stmt).all())
+
+    rows: list[NearestMachineItem] = []
+    for m in machines:
+        cur_meta = snap.nodes.get(m.current_village_id) if m.current_village_id else None
+        if m.status != "available":
+            rows.append(
+                NearestMachineItem(
+                    machine_id=m.id,
+                    code=m.code,
+                    type=m.type,
+                    status=m.status,
+                    current_village_id=m.current_village_id,
+                    current_village_name=cur_meta.name if cur_meta else None,
+                    origin_village_id=m.current_village_id,
+                    origin_village_name=cur_meta.name if cur_meta else None,
+                    travel_minutes=0.0,
+                    feasible=False,
+                    reason=f"Machine status is '{m.status}'",
+                    earliest_feasible_start=None,
+                    is_nearest=False,
+                )
+            )
+            continue
+        chk = check_resource_travel(
+            db,
+            resource_id=m.id,
+            resource_type="machine",
+            resource_label=m.code,
+            speed_machine_type=m.type,
+            target_village_id=village_id,
+            start_utc=start_utc,
+            end_utc=end_utc,
+            strategies=strategies,
+        )
+        orig_meta = snap.nodes.get(chk.previous_village_id) if chk.previous_village_id else None
+        rows.append(
+            NearestMachineItem(
+                machine_id=m.id,
+                code=m.code,
+                type=m.type,
+                status=m.status,
+                current_village_id=m.current_village_id,
+                current_village_name=cur_meta.name if cur_meta else None,
+                origin_village_id=chk.previous_village_id,
+                origin_village_name=orig_meta.name if orig_meta else None,
+                travel_minutes=round(chk.travel_minutes_from_previous, 2),
+                feasible=chk.feasible,
+                reason=chk.reason,
+                earliest_feasible_start=chk.earliest_feasible_start,
+                is_nearest=False,
+            )
+        )
+
+    rows.sort(key=lambda r: (0 if r.feasible else 1, r.travel_minutes, r.code))
+    for r in rows:
+        if r.feasible:
+            r.is_nearest = True
+            break
+
+    return NearestMachinesResponse(
+        village_id=village_id,
+        service_id=service_id,
+        start=start_utc,
+        end=end_utc,
+        items=rows,
+    )
+
+
+def shuffle_fleet(
+    db: Session,
+    payload: FleetShuffleRequest,
+    actor: User,
+) -> FleetShuffleResponse:
+    from scripts.seed_fleet_positions import seed_fleet_positions
+
+    from app.core.exceptions import ForbiddenError
+
+    if not get_settings().demo_tools:
+        raise ForbiddenError("Demo tools are disabled", code="DEMO_TOOLS_DISABLED")
+
+    seed_val = payload.seed if payload.seed is not None else int(now_utc().timestamp()) % 100000
+    summary = seed_fleet_positions(db, seed=seed_val, seed_tool_rentals=False, preserve_broken=True)
+    write_audit(
+        db,
+        actor_id=actor.id,
+        entity="fleet",
+        entity_id="all",
+        action="demo_shuffled",
+        after={"seed": seed_val, **summary},
+    )
+    db.commit()
+    return FleetShuffleResponse(
+        seed=seed_val,
+        machines_updated=summary["machines_updated"],
+        operators_updated=summary["operators_updated"],
+        fleet=get_fleet_locations(db),
+    )
+
+
+def demo_booking_burst(
+    db: Session,
+    payload: BookingBurstRequest,
+    actor: User,
+    strategies: Strategies,
+) -> BookingBurstResponse:
+    import random
+
+    from app.core.exceptions import ForbiddenError
+    from app.core.time_utils import today_business
+    from app.modules.bookings.schemas import BookingCreate
+    from app.modules.bookings.service import create_booking_internal
+
+    if not get_settings().demo_tools:
+        raise ForbiddenError("Demo tools are disabled", code="DEMO_TOOLS_DISABLED")
+
+    farmers = list(db.scalars(select(Farmer).order_by(Farmer.created_at.asc())).all())
+    if not farmers:
+        raise ValidationAppError("No farmers exist in database; seed demo data first")
+    if payload.service_id is not None:
+        svc = db.get(Service, payload.service_id)
+        if svc is None:
+            raise NotFoundError("Service not found")
+        services = [svc]
+    else:
+        services = list(
+            db.scalars(
+                select(Service).where(Service.active.is_(True), Service.code != "small_tools")
+            ).all()
+        )
+        if not services:
+            raise ValidationAppError("No active machinery services available")
+
+    fields_by_farmer: dict[UUID, list[Field]] = {}
+    for f in db.scalars(select(Field)).all():
+        fields_by_farmer.setdefault(f.farmer_id, []).append(f)
+    eligible_farmers = [fr for fr in farmers if fields_by_farmer.get(fr.id)]
+    if not eligible_farmers:
+        raise ValidationAppError("No farmers with fields found")
+
+    rng = random.Random(int(now_utc().timestamp() * 1000) % 1_000_000)
+    today = today_business()
+    created_ids: list[UUID] = []
+    for i in range(payload.n):
+        farmer = eligible_farmers[i % len(eligible_farmers)]
+        field = rng.choice(fields_by_farmer[farmer.id])
+        svc = services[0] if len(services) == 1 else rng.choice(services)
+        req_date = today + timedelta(days=rng.randint(0, 4))
+        b = create_booking_internal(
+            db,
+            BookingCreate(
+                farmer_id=farmer.id,
+                field_id=field.id,
+                service_id=svc.id,
+                group_id=farmer.group_id,
+                source="demo_burst",
+                requested_date=req_date,
+                notes=f"Demo burst booking #{i + 1}",
+            ),
+            actor=actor,
+            strategies=strategies,
+            commit=False,
+        )
+        created_ids.append(b.id)
+    db.commit()
+    return BookingBurstResponse(created=len(created_ids), booking_ids=created_ids)
 
 
 def get_day_plan(db: Session, target_date: date, resource_id: UUID) -> DayPlanResponse:
@@ -450,12 +754,14 @@ def get_day_plan(db: Session, target_date: date, resource_id: UUID) -> DayPlanRe
         resource_label = machine.code
         speed_type = machine.type
         shift_start = time(settings.business_day_start_hour, 0)
+        initial_origin_id = machine.current_village_id or snap.depot_id
     else:
         op_user = db.get(User, operator.user_id)
         resource_type = "operator"
         resource_label = op_user.name if op_user else str(operator.id)
         speed_type = "tractor"
         shift_start = operator.shift_start
+        initial_origin_id = operator.home_village_id or snap.depot_id
 
     day_start_utc, day_end_utc = business_day_bounds_utc(target_date)
     allocs = list(
@@ -477,7 +783,7 @@ def get_day_plan(db: Session, target_date: date, resource_id: UUID) -> DayPlanRe
     total_idle = 0.0
     has_infeasible = False
 
-    prev_node_id = snap.depot_id
+    prev_node_id = initial_origin_id
     prev_end_utc = datetime.combine(target_date, shift_start, tzinfo=get_business_tz()).astimezone(
         day_start_utc.tzinfo
     )
@@ -905,9 +1211,12 @@ def update_geo_settings(db: Session, payload: GeoSettingsUpdate, actor: User) ->
     )
     db.flush()
     get_matrix_cache().invalidate()
-    get_matrix_cache().rebuild(db, commit=False)
+    snap, elapsed_ms = get_matrix_cache().rebuild(db, commit=False)
     db.commit()
-    return get_geo_settings(db)
+    out = get_geo_settings(db)
+    out.elapsed_ms = elapsed_ms
+    out.graph_version = snap.version
+    return out
 
 
 def rebuild_matrix(db: Session) -> RebuildMatrixResponse:

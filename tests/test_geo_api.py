@@ -125,7 +125,8 @@ def test_geo_endpoints_geojson_and_roles(client, geo_fixture):
 
     fleet = client.get("/api/v1/geo/fleet", headers=owner_hdr)
     assert fleet.status_code == 200
-    assert len(fleet.json()) >= 2
+    assert len(fleet.json()["items"]) >= 2
+    assert fleet.json()["summary"]["total_machines"] >= 1
 
     dp = client.get(
         "/api/v1/geo/day-plan",

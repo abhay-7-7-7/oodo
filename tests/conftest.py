@@ -224,16 +224,40 @@ def seed_base(db_session):
 
     db_session.add(GroupRate(group_id=group.id, service_id=svc_rot.id, rate=Decimal("850.00")))
 
-    tr1 = Machine(code="TR-01", type="tractor", status="available", engine_hours=Decimal("100.00"))
-    rt1 = Machine(code="RT-01", type="rotavator", status="available", engine_hours=Decimal("50.00"))
+    tr1 = Machine(
+        code="TR-01",
+        type="tractor",
+        status="available",
+        engine_hours=Decimal("100.00"),
+        current_village_id=village.id,
+    )
+    rt1 = Machine(
+        code="RT-01",
+        type="rotavator",
+        status="available",
+        engine_hours=Decimal("50.00"),
+        current_village_id=village.id,
+    )
     sd1 = Machine(
-        code="SD-01", type="seed_drill", status="available", engine_hours=Decimal("20.00")
+        code="SD-01",
+        type="seed_drill",
+        status="available",
+        engine_hours=Decimal("20.00"),
+        current_village_id=village.id,
     )
     ch1 = Machine(
-        code="CH-01", type="combine_harvester", status="available", engine_hours=Decimal("200.00")
+        code="CH-01",
+        type="combine_harvester",
+        status="available",
+        engine_hours=Decimal("200.00"),
+        current_village_id=village.id,
     )
     sr1 = Machine(
-        code="SR-01", type="straw_reaper", status="available", engine_hours=Decimal("40.00")
+        code="SR-01",
+        type="straw_reaper",
+        status="available",
+        engine_hours=Decimal("40.00"),
+        current_village_id=village.id,
     )
     db_session.add_all([tr1, rt1, sd1, ch1, sr1])
 

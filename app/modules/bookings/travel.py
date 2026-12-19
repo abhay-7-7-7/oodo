@@ -169,6 +169,14 @@ def check_resource_travel(
         origin_end = prev_alloc.during.upper
     else:
         origin_id = depot_id
+        if resource_type == "machine":
+            m_row = db.get(Machine, resource_id)
+            if m_row is not None and getattr(m_row, "current_village_id", None) is not None:
+                origin_id = m_row.current_village_id
+        elif resource_type == "operator":
+            op_row = db.get(Operator, resource_id)
+            if op_row is not None and getattr(op_row, "home_village_id", None) is not None:
+                origin_id = op_row.home_village_id
         origin_end = _day_shift_start_utc(start_utc, shift_start=shift_start)
 
     travel_prev = strategies.travel_time.travel_minutes(
