@@ -19,6 +19,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { Button } from '@/components/ui';
+import { ServerStatusBanner } from '@/components/shared/ServerStatusBanner';
 import { useUiStore } from '@/lib/stores/uiStore';
 import { cn } from '@/lib/utils';
 
@@ -80,6 +81,7 @@ export function OperatorShell() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <MobileTopBar title={`${t('app.name')} · ${t('roles.operator')}`} showOfflineSlot />
+      <ServerStatusBanner />
       <main className="flex-1 px-4 py-4 pb-24 max-w-2xl w-full mx-auto">
         <Outlet />
       </main>
@@ -123,6 +125,7 @@ export function FarmerShell() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <MobileTopBar title={`${t('app.name')} · ${t('roles.farmer')}`} />
+      <ServerStatusBanner />
       <main className="flex-1 px-4 py-4 pb-24 max-w-2xl w-full mx-auto">
         <Outlet />
       </main>

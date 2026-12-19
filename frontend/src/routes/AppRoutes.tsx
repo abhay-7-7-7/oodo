@@ -1,4 +1,6 @@
+import { Suspense, lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { Skeleton } from '@/components/ui';
 import { ForbiddenPage, NotFoundPage, RequireRole } from '@/app/RouteGuards';
 import { StaffShell } from '@/app/shells/StaffShell';
 import { FarmerShell, OperatorShell } from '@/app/shells/MobileShells';
@@ -6,6 +8,10 @@ import { LoginPage } from '@/features/auth/LoginPage';
 import { UiKitPage } from '@/features/kit/UiKitPage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { ActivityPage } from '@/features/activity/ActivityPage';
+
+const DemoSplitPage = lazy(() =>
+  import('@/features/demo/DemoSplitPage').then((m) => ({ default: m.DemoSplitPage })),
+);
 import { MapPage } from '@/features/map/pages/MapPage';
 import { InboxPage } from '@/features/inbox/InboxPage';
 import { BookingsPage } from '@/features/bookings/pages/BookingsPage';
@@ -82,6 +88,14 @@ export function AppRoutes() {
           <Route element={<RequireRole allowed={['owner', 'manager']} />}>
             <Route path="/" element={<DashboardPage />} />
             <Route path="/activity" element={<ActivityPage />} />
+            <Route
+              path="/demo"
+              element={
+                <Suspense fallback={<Skeleton className="h-96 w-full rounded-3xl" />}>
+                  <DemoSplitPage />
+                </Suspense>
+              }
+            />
             <Route path="/features" element={<FeatureDirectoryPage />} />
             <Route path="/agripulse" element={<AgriPulseCommandPage />} />
             <Route path="/agripulse/plans" element={<AgriPulsePlanPage />} />

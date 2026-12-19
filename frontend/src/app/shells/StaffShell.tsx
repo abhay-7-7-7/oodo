@@ -34,6 +34,7 @@ import {
   Settings,
   ShieldAlert,
   SlidersHorizontal,
+  Smartphone,
   Sparkles,
   Sun,
   Tractor,
@@ -65,10 +66,11 @@ import {
 import { useAuthStore } from '@/lib/stores/authStore';
 import { useUiStore } from '@/lib/stores/uiStore';
 import { request, type Paginated } from '@/lib/api/client';
-import type { AgriPulseOverviewResponse, NotificationItem } from '@/lib/api/types';
+import type { AgriPulseOverviewResponse, HealthResponse, NotificationItem } from '@/lib/api/types';
 import { initials } from '@/lib/format';
 import { CommandPalette } from '@/components/shared/CommandPalette';
 import { DevDemoDrawer } from '@/components/shared/DevDemoDrawer';
+import { ServerStatusBanner } from '@/components/shared/ServerStatusBanner';
 import { BookingImpactDrawer } from '@/features/bookings/components/BookingImpactDrawer';
 import { cn } from '@/lib/utils';
 
@@ -78,6 +80,7 @@ interface NavItemDef {
   label?: string;
   icon: React.ReactNode;
   mechanicAllowed?: boolean;
+  demoOnly?: boolean;
   end?: boolean;
   badgeKey?: 'agripulse_triggers';
 }
@@ -94,6 +97,7 @@ const NAV_GROUPS: NavGroupDef[] = [
     items: [
       { to: '/', labelKey: 'nav.dashboard', icon: <LayoutDashboard className="h-4 w-4" />, end: true },
       { to: '/activity', label: 'Live Activity', icon: <Activity className="h-4 w-4" /> },
+      { to: '/demo', label: 'Demo Split Screen', icon: <Smartphone className="h-4 w-4" />, demoOnly: true },
       { to: '/features', label: 'All Features', icon: <Compass className="h-4 w-4" /> },
       { to: '/map', label: 'GeoRoute Map', icon: <MapIcon className="h-4 w-4" /> },
     ],
@@ -179,7 +183,16 @@ const NAV_GROUPS: NavGroupDef[] = [
 function SidebarNavContent({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
+  const offlineDemoActive = useUiStore((s) => s.offlineDemoActive);
   const isMechanic = user?.role === 'mechanic';
+
+  const healthQ = useQuery({
+    queryKey: ['health'],
+    queryFn: () => request<HealthResponse>('/health', { skipAuth: true }),
+    staleTime: 60_000,
+    retry: 0,
+  });
+  const showDemo = Boolean(healthQ.data?.demo_tools) || offlineDemoActive;
 
   const agriOverviewQ = useQuery({
     queryKey: ['agripulse', 'overview'],
@@ -189,11 +202,12 @@ function SidebarNavContent({ onNavigate }: { onNavigate?: () => void }) {
   });
   const openTriggersCount = agriOverviewQ.data?.open_triggers ?? 0;
 
-  const groups = isMechanic
-    ? NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => i.mechanicAllowed) })).filter(
-        (g) => g.items.length > 0,
-      )
-    : NAV_GROUPS;
+  const groups = NAV_GROUPS.map((g) => ({
+    ...g,
+    items: g.items.filter(
+      (i) => (!isMechanic || i.mechanicAllowed) && (!i.demoOnly || showDemo),
+    ),
+  })).filter((g) => g.items.length > 0);
 
   return (
     <SidebarContent className="space-y-4 py-3 px-2 overflow-y-auto">
@@ -463,6 +477,8 @@ export function StaffShell() {
             </DropdownMenu>
           </div>
         </header>
+
+        <ServerStatusBanner />
 
         <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
           <Outlet />
