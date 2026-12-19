@@ -1,0 +1,238 @@
+"""Extensibility seams with simple, deterministic default implementations.
+
+Later intelligence features can swap these implementations without changing
+service logic. Do not put clever logic here.
+"""
+
+from __future__ import annotations
+
+import logging
+import math
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from decimal import Decimal
+from pathlib import Path
+from typing import Any, Protocol
+from uuid import UUID, uuid4
+
+from sqlalchemy.orm import Session
+
+from app.core.config import get_settings
+
+logger = logging.getLogger("dharti.events")
+
+
+@dataclass(frozen=True)
+class CandidateBooking:
+    id: UUID
+    created_at: datetime
+
+
+@dataclass(frozen=True)
+class ResourceSelection:
+    machine_ids: list[UUID]
+    operator_id: UUID | None
+
+
+class QueueStrategy(Protocol):
+    def order(self, bookings: list[CandidateBooking]) -> list[CandidateBooking]: ...
+
+
+class FIFOQueueStrategy:
+    """Default queue ordering: first-in, first-out by created_at."""
+
+    def order(self, bookings: list[CandidateBooking]) -> list[CandidateBooking]:
+        return sorted(bookings, key=lambda b: (b.created_at, str(b.id)))
+
+
+class AllocationStrategy(Protocol):
+    def select(
+        self,
+        requirements: list[tuple[str, int]],
+        available_machines_by_type: dict[str, list[UUID]],
+        available_operators: list[UUID],
+        needs_operator: bool,
+    ) -> ResourceSelection | None: ...
+
+
+class FirstAvailableAllocationStrategy:
+    """Default allocation: pick the first eligible free machine set and operator."""
+
+    def select(
+        self,
+        requirements: list[tuple[str, int]],
+        available_machines_by_type: dict[str, list[UUID]],
+        available_operators: list[UUID],
+        needs_operator: bool,
+    ) -> ResourceSelection | None:
+        selected_machines: list[UUID] = []
+        for machine_type, qty in requirements:
+            candidates = available_machines_by_type.get(machine_type, [])
+            if len(candidates) < qty:
+                return None
+            selected_machines.extend(candidates[:qty])
+
+        selected_operator: UUID | None = None
+        if needs_operator:
+            if not available_operators:
+                return None
+            selected_operator = available_operators[0]
+
+        return ResourceSelection(machine_ids=selected_machines, operator_id=selected_operator)
+
+
+class TravelTimeProvider(Protocol):
+    def buffer_after(
+        self,
+        village_id: UUID | None = None,
+        service_id: UUID | None = None,
+    ) -> timedelta: ...
+
+
+class FixedBufferTravelTimeProvider:
+    """Default travel buffer: fixed number of minutes from settings."""
+
+    def __init__(self, minutes: int | None = None) -> None:
+        self._minutes = minutes if minutes is not None else get_settings().travel_buffer_minutes
+
+    def buffer_after(
+        self,
+        village_id: UUID | None = None,
+        service_id: UUID | None = None,
+    ) -> timedelta:
+        return timedelta(minutes=self._minutes)
+
+
+class DurationEstimator(Protocol):
+    def estimate_minutes(
+        self,
+        area_acres: Decimal,
+        throughput_acres_per_hour: Decimal,
+    ) -> int: ...
+
+
+class ThroughputDurationEstimator:
+    """Default duration estimator: area / throughput_acres_per_hour, rounded up."""
+
+    def estimate_minutes(
+        self,
+        area_acres: Decimal,
+        throughput_acres_per_hour: Decimal,
+    ) -> int:
+        if throughput_acres_per_hour <= 0 or area_acres <= 0:
+            return 60
+        hours = float(area_acres) / float(throughput_acres_per_hour)
+        return max(15, int(math.ceil(hours * 60)))
+
+
+class EventPublisher(Protocol):
+    def publish(self, event_name: str, payload: dict[str, Any]) -> None: ...
+
+
+class LoggingEventPublisher:
+    """Default event publisher: no-op that logs the event."""
+
+    def publish(self, event_name: str, payload: dict[str, Any]) -> None:
+        logger.info("event=%s payload=%s", event_name, payload)
+
+
+class StorageBackend(Protocol):
+    def save(self, filename: str, content: bytes, subdir: str = "jobs") -> str: ...
+
+
+class LocalDiskStorageBackend:
+    """Default storage backend: writes files to local disk served at /media."""
+
+    def __init__(self, root: str | None = None, url_prefix: str | None = None) -> None:
+        settings = get_settings()
+        self.root = Path(root or settings.media_root)
+        self.url_prefix = (url_prefix or settings.media_url_prefix).rstrip("/")
+
+    def save(self, filename: str, content: bytes, subdir: str = "jobs") -> str:
+        safe_ext = Path(filename).suffix.lower() or ".bin"
+        safe_name = f"{uuid4().hex}{safe_ext}"
+        target_dir = self.root / subdir
+        target_dir.mkdir(parents=True, exist_ok=True)
+        target_path = target_dir / safe_name
+        target_path.write_bytes(content)
+        return f"{self.url_prefix}/{subdir}/{safe_name}"
+
+
+class NotificationSender(Protocol):
+    def send(
+        self,
+        db: Session,
+        *,
+        channel: str,
+        template_key: str,
+        body: str,
+        language: str = "hi",
+        farmer_id: UUID | None = None,
+        user_id: UUID | None = None,
+        related_type: str | None = None,
+        related_id: UUID | None = None,
+    ) -> Any: ...
+
+
+class MockNotificationSender:
+    """Default notification sender: stores notification row and marks it sent."""
+
+    def send(
+        self,
+        db: Session,
+        *,
+        channel: str,
+        template_key: str,
+        body: str,
+        language: str = "hi",
+        farmer_id: UUID | None = None,
+        user_id: UUID | None = None,
+        related_type: str | None = None,
+        related_id: UUID | None = None,
+    ) -> Any:
+        from app.modules.notifications.models import Notification
+
+        notif = Notification(
+            farmer_id=farmer_id,
+            user_id=user_id,
+            channel=channel,
+            template_key=template_key,
+            language=language,
+            body=body,
+            status="sent",
+            related_type=related_type,
+            related_id=related_id,
+        )
+        db.add(notif)
+        db.flush()
+        logger.info(
+            "notification_sent channel=%s template=%s farmer_id=%s user_id=%s",
+            channel,
+            template_key,
+            farmer_id,
+            user_id,
+        )
+        return notif
+
+
+@dataclass
+class Strategies:
+    queue: QueueStrategy
+    allocation: AllocationStrategy
+    travel_time: TravelTimeProvider
+    duration: DurationEstimator
+    events: EventPublisher
+    storage: StorageBackend
+    notifications: NotificationSender
+
+
+def build_default_strategies() -> Strategies:
+    return Strategies(
+        queue=FIFOQueueStrategy(),
+        allocation=FirstAvailableAllocationStrategy(),
+        travel_time=FixedBufferTravelTimeProvider(),
+        duration=ThroughputDurationEstimator(),
+        events=LoggingEventPublisher(),
+        storage=LocalDiskStorageBackend(),
+        notifications=MockNotificationSender(),
+    )

@@ -1,0 +1,4 @@
+CREATE EXTENSION IF NOT EXISTS btree_gist;
+CREATE DATABASE dharti_test;
+\c dharti_test
+CREATE EXTENSION IF NOT EXISTS btree_gist;
