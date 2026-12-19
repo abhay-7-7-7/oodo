@@ -886,6 +886,7 @@ export function createFieldProofHandlers(db: MockDb) {
         reason: body.reason,
         clientRecordId: body.client_record_id ?? null,
       });
+      job.status = 'completed';
       appendMockEvent(job.id, 'record_amended', job.operator_id ?? 'op-1', 'operator', {
         version: rec.version,
         reason: body.reason,

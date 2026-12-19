@@ -58,7 +58,8 @@ VITE_DEV_OTP=123456
 - `/inbox` — Missed call / WhatsApp / walk-in intake inbox with convert-to-booking
 - `/bookings`, `/bookings/new`, `/bookings/queue`, `/bookings/:id` — Full booking lifecycle
 - `/schedule` — Day-view dispatch scheduler with drag-and-drop, feasibility check & `TRAVEL_INFEASIBLE` conflict resolution dialog
-- `/jobs`, `/jobs/:id` — Staff job tracking, photos, downtime & dispute resolution
+- `/jobs`, `/jobs/:id` — Staff job tracking, photos, downtime, dispute resolution & FieldProof `?tab=evidence` (hash chain verify, gallery w/ duplicate links, Leaflet boundary map, timeline/diffs, JSON/print evidence pack, local Merkle proof verifier)
+- `/evidence/review` — FieldProof Review Queue for `needs_review` and `disputed` jobs (Approve / Adjust / Reject w/ audit reason & billing consequence dialog)
 - `/farmers`, `/farmers/:id`, `/groups`, `/villages`, `/operators` — Master data
 - `/fleet/machines`, `/fleet/machines/:id`, `/fleet/breakdowns`, `/fleet/spare-parts`, `/fleet/fuel` — Fleet & Mechanic workspace
 - `/tools` — Small tools (sprayers/pumps) checkout & return with live deposit/late-fee preview
@@ -93,3 +94,35 @@ VITE_DEV_OTP=123456
 - `operator-mobile.png` — Operator job execution stepper (Hindi)
 - `farmer-mobile.png` — Farmer home with job confirmation & UPI bills (Hindi)
 - `ui-kit.png` — `/__kit` kitchen sink
+
+## FieldProof (Evidence-Based Job Completion & Billing)
+
+### Features Implemented
+- **Pure Client Crypto & Geo (`src/lib/fieldproof.ts`):** Browser SHA-256 hashing (`crypto.subtle` + sync `sha256Sync`), hash-chain verifier (`verifyChainSync`), Merkle inclusion proof verifier (`verifyMerkleProofSync`), local equirectangular projection + Shoelace polygon area (`computePolygonAreaAcres`), self-intersection check (`isSimplePolygon`), client image resize (`max 1600px`, JPEG `0.8`), and exact `big.js` billing math.
+- **Operator App (`/operator/jobs/:id`):** GPS accuracy chip (`<20m`, `<50m`, `>50m`), retry GPS, meter photo upload, 4-step FieldProof completion stepper (`End Meter` → `Area & Boundary` with live `watchPosition` + dev `Simulate trace` → `Field Evidence` with live SHA-256 badge → `Review & Bill` with indicative ₹ breakdown & immutability warning), idempotent `client_record_id`, and within-window `"Correct this record"` amend flow.
+- **Farmer App (`/farmer/home`, `/farmer/bills`):** Swipeable evidence gallery with lightbox, work GPS vs field mini-map, hash-bound confirmation (`You are confirming record vX, code abcd`), Dispute dialog with EN/HI reason chips, stale record banner (`409 STALE_RECORD` auto-refetch + `/diff` highlights), and `"How was this calculated?"` bill breakdown accordion with `"View evidence"`.
+- **Staff App (`/jobs/:id?tab=evidence`, `/evidence/review`, Dashboard, Settings, Billing):** Immutable event timeline, 2-version diff viewer, `"Verify now"`, Evidence Pack JSON download & print-CSS view, `"Merkle Proof"` modal verified locally in-browser, Review Queue (`approve | adjust | reject` with min-10-char reason & billing consequence confirm), Dashboard `"Evidence Integrity"` widget, Invoice `"How was this calculated?"` + `"Replaced by"` banner + owner `"Adjust billing"`, Owner FieldProof threshold settings (`/settings`), and Dev Demo `"Tamper with evidence (demo)"`.
+
+### Mock Fixtures (`src/mocks/fieldproofHandlers.ts`)
+MSW implements real SHA-256 chaining, Merkle anchor roots, and `409 STALE_RECORD` enforcement across 10 seeded FieldProof jobs:
+1. `fp-job-01` — Clean verified rotavator job (invoice + anchor leaf)
+2. `fp-job-02` — Verified rotavator job with 30 min non-billable `stuck` downtime (`4.4 h - 0.5 h = 3.9 h`)
+3. `fp-job-03` — Completed Seed Drill job billed by acres (`8.5 ac × ₹900/ac`), awaiting farmer confirmation
+4. `fp-job-04` — Completed rotavator job with GPS field boundary polygon trace
+5. `fp-job-05` — Completed job with `METER_GAP` warning flag (`start_meter` vs last known meter)
+6. `fp-job-06` — Verified Seed Drill original evidence photo (linked from `fp-job-07`)
+7. `fp-job-07` — `needs_review` Seed Drill job flagged with critical `PHOTO_DUPLICATE` pointing to `fp-job-06`
+8. `fp-job-08` — Amended `v2` rotavator job showing a stale farmer confirmation banner + `v1 → v2` diff
+9. `fp-job-09` — Farmer-disputed Combine Harvester job in the review queue
+10. `fp-job-10` — Throwaway demo job whose event `#2` is altered by `POST /dev/demo/tamper` so Verify Chain reports `Tampered at event 2`
+
+### FieldProof Demo Checklist
+1. Open `/login` → **Operator Demo** (`+919826000001`, OTP `123456`) → open an assigned job → start with GPS → step through End Meter, **Simulate trace** boundary, Field Photo upload, Review & Bill → complete and verify post-submit hash & amend option.
+2. Open `/login` → **Farmer Demo** (`+919826100001`, OTP `123456`) → verify stale banner on `fp-job-08` → confirm `fp-job-03` → switch to Operator, amend `fp-job-03`, return as Farmer to see the stale banner & re-confirm → check `/farmer/bills` **"How was this calculated?"**.
+3. Open `/login` → **Owner** → inspect Dashboard **Evidence Integrity** widget → click **Review queue** (`/evidence/review`) → approve `fp-job-07` (`PHOTO_DUPLICATE`) with reason → inspect generated invoice & Evidence tab.
+4. Click **Demo Controls** → **Tamper with evidence (demo)** → observe red `Tampered at event 2` chain alert on `fp-job-10`.
+5. Open `/jobs/fp-job-01?tab=evidence` → click **Merkle Proof** → confirm `"Verified locally in browser (Merkle root matches)"`.
+
+### FieldProof Frontend Assumptions
+- Client-side photo compression uses `<canvas>` (`1600px` max edge, `0.8` JPEG quality) and falls back cleanly to the raw blob if a headless browser test passes a synthetic non-decodable buffer.
+- `playwright.config.ts` defaults to `channel: 'chrome'` outside `CI` so local runs reuse an installed Chrome binary cleanly; CI uses Playwright's downloaded Chromium.
