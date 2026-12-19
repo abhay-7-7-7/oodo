@@ -5,6 +5,7 @@ Revises: 0003_enable_rls
 Create Date: 2026-12-19 02:10:00.000000
 
 """
+
 from collections.abc import Sequence
 
 from alembic import op

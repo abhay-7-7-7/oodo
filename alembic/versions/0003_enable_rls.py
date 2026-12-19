@@ -8,6 +8,7 @@ Revises: 0002_geo_route
 Create Date: 2026-12-19 02:00:00.000000
 
 """
+
 from collections.abc import Sequence
 
 from alembic import op
