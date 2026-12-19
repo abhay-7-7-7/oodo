@@ -101,11 +101,74 @@ def get_villages_geojson(db: Session) -> GeoFeatureCollection:
                 "scheduled_bookings": int(scheduled_counts.get(v.id, 0)),
                 "dues_total": f"{Decimal(str(dues_totals.get(v.id, 0))):.2f}",
                 "bigha_to_acre": str(v.bigha_to_acre),
+                "is_depot": bool(getattr(v, "is_depot", False)),
             },
         )
         for v in villages
     ]
     return GeoFeatureCollection(features=features)
+
+
+def get_geo_meta(db: Session):
+    from app.modules.geo.schemas import GeoMetaResponse
+
+    snap = get_matrix_cache().get_snapshot(db)
+    all_nodes = list(snap.nodes.values())
+    depot_node = snap.nodes.get(snap.depot_id) if snap.depot_id else None
+    non_depot_count = sum(1 for n in all_nodes if not n.is_depot)
+    if all_nodes:
+        lats = [n.lat for n in all_nodes]
+        lngs = [n.lng for n in all_nodes]
+        bounds = {
+            "south": round(min(lats), 6),
+            "west": round(min(lngs), 6),
+            "north": round(max(lats), 6),
+            "east": round(max(lngs), 6),
+        }
+        center = {
+            "lat": round((bounds["south"] + bounds["north"]) / 2.0, 6),
+            "lng": round((bounds["west"] + bounds["east"]) / 2.0, 6),
+        }
+    else:
+        bounds = {"south": 22.4, "west": 75.4, "north": 23.1, "east": 76.0}
+        center = {"lat": 22.7179, "lng": 75.8333}
+    depot_out = (
+        {
+            "id": str(depot_node.id),
+            "name": depot_node.name,
+            "lat": depot_node.lat,
+            "lng": depot_node.lng,
+        }
+        if depot_node is not None
+        else None
+    )
+    return GeoMetaResponse(
+        depot=depot_out,
+        village_count=non_depot_count,
+        graph_version=snap.version,
+        bounds=bounds,
+        center=center,
+        default_zoom=10,
+    )
+
+
+def get_matrix_table(db: Session, machine_type: str = "tractor"):
+    from app.modules.geo.schemas import MatrixTableResponse
+
+    tm = get_travel_matrix(db, machine_type=machine_type)
+    names = [v.name for v in tm.villages]
+    rows = []
+    for idx, src in enumerate(tm.villages):
+        row = {"from": src.name, "is_depot": src.is_depot}
+        for jdx, dst in enumerate(tm.villages):
+            row[dst.name] = tm.matrix[idx][jdx]
+        rows.append(row)
+    return MatrixTableResponse(
+        version=tm.version,
+        machine_type=machine_type,
+        names=names,
+        rows=rows,
+    )
 
 
 def get_roads_geojson(db: Session) -> GeoFeatureCollection:
@@ -119,12 +182,15 @@ def get_roads_geojson(db: Session) -> GeoFeatureCollection:
         vb = villages.get(r.village_b_id)
         if va is None or vb is None:
             continue
+        cond = float(getattr(r, "condition_factor", 1.0) or 1.0)
+        note = getattr(r, "note", None)
         base_mins = compute_edge_minutes(
             float(r.distance_km),
             BASE_SPEED_KMPH,
             r.road_type,
             snap.road_type_factors,
             snap.rain_multiplier,
+            condition_factor=cond,
         )
         features.append(
             GeoFeature(
@@ -140,7 +206,10 @@ def get_roads_geojson(db: Session) -> GeoFeatureCollection:
                     "village_b_id": str(r.village_b_id),
                     "distance_km": float(r.distance_km),
                     "road_type": r.road_type,
+                    "condition_factor": cond,
+                    "note": note,
                     "base_minutes": round(base_mins, 2),
+                    "effective_minutes": round(base_mins, 2),
                     "is_active": r.is_active,
                 },
             )
@@ -200,6 +269,7 @@ def get_route(
     if len(coords) == 1:
         coords = [coords[0], coords[0]]
 
+    avoided = snap.avoided_edges_for(from_id, to_id, total_mins, machine_type=machine_type)
     return RouteResponse(
         from_id=from_id,
         to_id=to_id,
@@ -209,6 +279,7 @@ def get_route(
         distance_km=round(total_km, 3),
         minutes=round(total_mins, 2),
         legs=legs,
+        avoided_edges=avoided,
         version=snap.version,
     )
 
@@ -437,10 +508,14 @@ def get_day_plan(db: Session, target_date: date, resource_id: UUID) -> DayPlanRe
             if pm:
                 leg_speed_type = pm.type
 
+        avoided_leg: list[dict] = []
         if prev_node_id is not None and vid is not None:
             route = snap.route_between(prev_node_id, vid, leg_speed_type)
             if route is not None:
                 dkm, tmins, path_ids = route
+                avoided_leg = snap.avoided_edges_for(
+                    prev_node_id, vid, tmins, machine_type=leg_speed_type
+                )
                 coords = [[snap.nodes[nid].lng, snap.nodes[nid].lat] for nid in path_ids]
                 if len(coords) == 1:
                     coords = [coords[0], coords[0]]
@@ -472,6 +547,7 @@ def get_day_plan(db: Session, target_date: date, resource_id: UUID) -> DayPlanRe
                 available_minutes=round(avail, 2),
                 idle_minutes=round(idle, 2),
                 infeasible=infeasible,
+                avoided_edges=avoided_leg,
                 geometry=geom,
             )
         )
@@ -685,6 +761,8 @@ def create_road(db: Session, payload: RoadCreate, actor: User) -> VillageRoad:
         village_b_id=b_id,
         distance_km=payload.distance_km,
         road_type=payload.road_type,
+        condition_factor=payload.condition_factor,
+        note=payload.note,
         is_active=payload.is_active,
     )
     db.add(road)

@@ -57,7 +57,24 @@ class RouteResponse(BaseModel):
     distance_km: float
     minutes: float
     legs: list[RouteLegOut]
+    avoided_edges: list[dict[str, Any]] = []
     version: int
+
+
+class GeoMetaResponse(BaseModel):
+    depot: dict[str, Any] | None = None
+    village_count: int
+    graph_version: int
+    bounds: dict[str, float]
+    center: dict[str, float]
+    default_zoom: int
+
+
+class MatrixTableResponse(BaseModel):
+    version: int
+    machine_type: str
+    names: list[str]
+    rows: list[dict[str, Any]]
 
 
 class TravelMatrixResponse(BaseModel):
@@ -101,6 +118,7 @@ class DayPlanLeg(BaseModel):
     available_minutes: float
     idle_minutes: float
     infeasible: bool
+    avoided_edges: list[dict[str, Any]] = []
     geometry: GeoLineString | None = None
 
 
@@ -157,12 +175,16 @@ class RoadCreate(BaseModel):
     village_b_id: UUID
     distance_km: Decimal = Field(gt=0)
     road_type: RoadType = "district_road"
+    condition_factor: Decimal = Field(ge=1, default=Decimal("1.000"))
+    note: str | None = None
     is_active: bool = True
 
 
 class RoadUpdate(BaseModel):
     distance_km: Decimal | None = Field(default=None, gt=0)
     road_type: RoadType | None = None
+    condition_factor: Decimal | None = Field(default=None, ge=1)
+    note: str | None = None
     is_active: bool | None = None
 
 
@@ -172,6 +194,8 @@ class RoadOut(ORMModel):
     village_b_id: UUID
     distance_km: Decimal
     road_type: str
+    condition_factor: Decimal = Decimal("1.000")
+    note: str | None = None
     is_active: bool
     created_at: dt.datetime
     updated_at: dt.datetime

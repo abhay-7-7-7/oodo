@@ -15,8 +15,10 @@ from app.modules.geo.schemas import (
     DayPlanResponse,
     FleetLocationItem,
     GeoFeatureCollection,
+    GeoMetaResponse,
     GeoSettingsOut,
     GeoSettingsUpdate,
+    MatrixTableResponse,
     RebuildMatrixResponse,
     RoadCreate,
     RoadOut,
@@ -30,6 +32,23 @@ from app.modules.geo.schemas import (
 from app.modules.master.schemas import VillageOut
 
 router = APIRouter(prefix="/geo", tags=["GeoRoute"])
+
+
+@router.get("/meta", response_model=GeoMetaResponse)
+def geo_meta(
+    _user: User = Depends(require_roles(*STAFF_ROLES)),
+    db: Session = Depends(get_db),
+) -> GeoMetaResponse:
+    return service.get_geo_meta(db)
+
+
+@router.get("/matrix-table", response_model=MatrixTableResponse)
+def geo_matrix_table(
+    machine_type: str = Query(default="tractor"),
+    _user: User = Depends(require_roles(*STAFF_ROLES)),
+    db: Session = Depends(get_db),
+) -> MatrixTableResponse:
+    return service.get_matrix_table(db, machine_type=machine_type)
 
 
 @router.get("/villages", response_model=GeoFeatureCollection)

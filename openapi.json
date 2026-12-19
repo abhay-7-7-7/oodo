@@ -3208,6 +3208,80 @@
         }
       }
     },
+    "/api/v1/geo/meta": {
+      "get": {
+        "tags": [
+          "GeoRoute"
+        ],
+        "summary": "Geo Meta",
+        "operationId": "geo_meta_api_v1_geo_meta_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeoMetaResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/geo/matrix-table": {
+      "get": {
+        "tags": [
+          "GeoRoute"
+        ],
+        "summary": "Geo Matrix Table",
+        "operationId": "geo_matrix_table_api_v1_geo_matrix_table_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "machine_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "tractor",
+              "title": "Machine Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatrixTableResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/geo/villages": {
       "get": {
         "tags": [
@@ -9564,6 +9638,15 @@
             "type": "boolean",
             "title": "Infeasible"
           },
+          "avoided_edges": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Avoided Edges",
+            "default": []
+          },
           "geometry": {
             "anyOf": [
               {
@@ -11864,6 +11947,57 @@
         ],
         "title": "GeoLineString"
       },
+      "GeoMetaResponse": {
+        "properties": {
+          "depot": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depot"
+          },
+          "village_count": {
+            "type": "integer",
+            "title": "Village Count"
+          },
+          "graph_version": {
+            "type": "integer",
+            "title": "Graph Version"
+          },
+          "bounds": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Bounds"
+          },
+          "center": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Center"
+          },
+          "default_zoom": {
+            "type": "integer",
+            "title": "Default Zoom"
+          }
+        },
+        "type": "object",
+        "required": [
+          "village_count",
+          "graph_version",
+          "bounds",
+          "center",
+          "default_zoom"
+        ],
+        "title": "GeoMetaResponse"
+      },
       "GeoPoint": {
         "properties": {
           "type": {
@@ -13698,6 +13832,41 @@
         "type": "object",
         "title": "MachineUpdate"
       },
+      "MatrixTableResponse": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "machine_type": {
+            "type": "string",
+            "title": "Machine Type"
+          },
+          "names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Names"
+          },
+          "rows": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "machine_type",
+          "names",
+          "rows"
+        ],
+        "title": "MatrixTableResponse"
+      },
       "NotificationOut": {
         "properties": {
           "id": {
@@ -15479,6 +15648,30 @@
             "title": "Road Type",
             "default": "district_road"
           },
+          "condition_factor": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 1.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Condition Factor",
+            "default": "1.000"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
           "is_active": {
             "type": "boolean",
             "title": "Is Active",
@@ -15517,6 +15710,22 @@
           "road_type": {
             "type": "string",
             "title": "Road Type"
+          },
+          "condition_factor": {
+            "type": "string",
+            "title": "Condition Factor",
+            "default": "1.000"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
           },
           "is_active": {
             "type": "boolean",
@@ -15579,6 +15788,32 @@
               }
             ],
             "title": "Road Type"
+          },
+          "condition_factor": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 1.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condition Factor"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
           },
           "is_active": {
             "anyOf": [
@@ -15708,6 +15943,15 @@
             },
             "type": "array",
             "title": "Legs"
+          },
+          "avoided_edges": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Avoided Edges",
+            "default": []
           },
           "version": {
             "type": "integer",
@@ -17475,6 +17719,11 @@
           "bigha_to_acre": {
             "type": "string",
             "title": "Bigha To Acre"
+          },
+          "is_depot": {
+            "type": "boolean",
+            "title": "Is Depot",
+            "default": false
           },
           "created_at": {
             "type": "string",

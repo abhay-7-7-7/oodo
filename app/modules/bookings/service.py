@@ -631,10 +631,90 @@ def _resolve_explicit_or_strategy_resources(
     free_machines, free_ops, buffered_end = _find_availability(
         db, service, start_utc, end_utc, strategies, village_id=village_id
     )
+    avail_m_ids: dict[str, list[UUID]] = {k: [m.id for m in v] for k, v in free_machines.items()}
+    avail_op_ids: list[UUID] = [op.id for op, _u in free_ops]
+
+    if getattr(strategies.allocation, "name", "first") == "nearest":
+        from app.core.time_utils import business_day_bounds_utc
+
+        local_date = to_business_tz(start_utc).date()
+        day_s, day_e = business_day_bounds_utc(local_date)
+        all_cand_ids = [m.id for ms in free_machines.values() for m in ms] + [
+            op.id for op, _u in free_ops
+        ]
+        load_map = (
+            dict(
+                db.execute(
+                    select(BookingAllocation.resource_id, func.count(BookingAllocation.id))
+                    .where(
+                        BookingAllocation.resource_id.in_(all_cand_ids),
+                        BookingAllocation.status == "active",
+                        func.upper(BookingAllocation.during) > day_s,
+                        func.lower(BookingAllocation.during) < day_e,
+                    )
+                    .group_by(BookingAllocation.resource_id)
+                ).all()
+            )
+            if all_cand_ids
+            else {}
+        )
+
+        # Rank feasible machines first by (incoming_travel_minutes, day_load, code)
+        ranked_m: dict[str, list[UUID]] = {}
+        for mtype, mlist in free_machines.items():
+            feas_rows: list[tuple[UUID, float, int, str]] = []
+            infeas_rows: list[tuple[UUID, float, int, str]] = []
+            for m in mlist:
+                chk = check_resource_travel(
+                    db,
+                    resource_id=m.id,
+                    resource_type="machine",
+                    resource_label=m.code,
+                    speed_machine_type=m.type,
+                    target_village_id=village_id,
+                    start_utc=start_utc,
+                    end_utc=end_utc,
+                    strategies=strategies,
+                )
+                tup = (m.id, chk.travel_minutes_from_previous, int(load_map.get(m.id, 0)), m.code)
+                (feas_rows if chk.feasible else infeas_rows).append(tup)
+            chosen_rows = feas_rows if feas_rows else infeas_rows
+            ranked_m[mtype] = [r[0] for r in sorted(chosen_rows, key=lambda c: (c[1], c[2], c[3]))]
+        avail_m_ids = ranked_m
+
+        primary_m = choose_primary_machine_obj(
+            [
+                m
+                for ms in free_machines.values()
+                for m in ms
+                if m.id in {x for xs in ranked_m.values() for x in xs[:1]}
+            ]
+        )
+        op_speed_type = primary_m.type if primary_m else "tractor"
+        feas_ops: list[tuple[UUID, float, int, str]] = []
+        infeas_ops: list[tuple[UUID, float, int, str]] = []
+        for op, u in free_ops:
+            chk = check_resource_travel(
+                db,
+                resource_id=op.id,
+                resource_type="operator",
+                resource_label=u.name,
+                speed_machine_type=op_speed_type,
+                target_village_id=village_id,
+                start_utc=start_utc,
+                end_utc=end_utc,
+                strategies=strategies,
+                shift_start=op.shift_start,
+            )
+            tup = (op.id, chk.travel_minutes_from_previous, int(load_map.get(op.id, 0)), u.name)
+            (feas_ops if chk.feasible else infeas_ops).append(tup)
+        chosen_ops = feas_ops if feas_ops else infeas_ops
+        avail_op_ids = [r[0] for r in sorted(chosen_ops, key=lambda c: (c[1], c[2], c[3]))]
+
     sel = strategies.allocation.select(
         requirements=[(r.machine_type, r.qty) for r in service.requirements],
-        available_machines_by_type={k: [m.id for m in v] for k, v in free_machines.items()},
-        available_operators=[op.id for op, _u in free_ops],
+        available_machines_by_type=avail_m_ids,
+        available_operators=avail_op_ids,
         needs_operator=service.needs_operator,
     )
     if sel is None:
