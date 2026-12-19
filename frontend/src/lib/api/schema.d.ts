@@ -1564,6 +1564,313 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/fieldproof/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload Evidence */
+        post: operations["upload_evidence_api_v1_fieldproof_evidence_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fieldproof/jobs/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Job Fieldproof */
+        get: operations["get_job_fieldproof_api_v1_fieldproof_jobs__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fieldproof/records/{record_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Record */
+        get: operations["get_record_api_v1_fieldproof_records__record_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fieldproof/jobs/{job_id}/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Timeline */
+        get: operations["get_timeline_api_v1_fieldproof_jobs__job_id__timeline_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fieldproof/jobs/{job_id}/verify-chain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Verify Chain */
+        get: operations["verify_chain_api_v1_fieldproof_jobs__job_id__verify_chain_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fieldproof/jobs/{job_id}/diff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Diff */
+        get: operations["get_diff_api_v1_fieldproof_jobs__job_id__diff_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fieldproof/jobs/{job_id}/evidence-pack": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Evidence Pack */
+        get: operations["get_evidence_pack_api_v1_fieldproof_jobs__job_id__evidence_pack_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fieldproof/jobs/{job_id}/amend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Amend Job */
+        post: operations["amend_job_api_v1_fieldproof_jobs__job_id__amend_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fieldproof/records/{record_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Review Record */
+        post: operations["review_record_api_v1_fieldproof_records__record_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fieldproof/jobs/{job_id}/adjust-billing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adjust Billing */
+        post: operations["adjust_billing_api_v1_fieldproof_jobs__job_id__adjust_billing_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fieldproof/review-queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Review Queue */
+        get: operations["review_queue_api_v1_fieldproof_review_queue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fieldproof/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fieldproof Stats */
+        get: operations["fieldproof_stats_api_v1_fieldproof_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fieldproof/anchors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Anchor */
+        get: operations["get_anchor_api_v1_fieldproof_anchors_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fieldproof/anchors/{anchor_date}/compute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Compute Anchor */
+        post: operations["compute_anchor_api_v1_fieldproof_anchors__anchor_date__compute_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fieldproof/jobs/{job_id}/proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Job Proof */
+        get: operations["get_job_proof_api_v1_fieldproof_jobs__job_id__proof_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fieldproof/verify-anchor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Verify Anchor */
+        get: operations["verify_anchor_api_v1_fieldproof_verify_anchor_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fieldproof/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Settings */
+        get: operations["get_settings_api_v1_fieldproof_settings_get"];
+        /** Update Settings */
+        put: operations["update_settings_api_v1_fieldproof_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dev/demo/tamper": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dev Demo Tamper */
+        post: operations["dev_demo_tamper_api_v1_dev_demo_tamper_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tool-rentals": {
         parameters: {
             query?: never;
@@ -2065,6 +2372,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AdjustBillingRequest */
+        AdjustBillingRequest: {
+            /** Reason */
+            reason: string;
+        };
         /** AllocateNextItemResult */
         AllocateNextItemResult: {
             /**
@@ -2156,6 +2468,87 @@ export interface components {
             end: string;
             /** Status */
             status: string;
+        };
+        /** AmendFieldsIn */
+        AmendFieldsIn: {
+            /** Start Meter */
+            start_meter?: number | string | null;
+            /** End Meter */
+            end_meter?: number | string | null;
+            /** Area Acres */
+            area_acres?: number | string | null;
+            /** Boundary Points */
+            boundary_points?: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Gps End */
+            gps_end?: {
+                [key: string]: unknown;
+            } | null;
+            /** Evidence Ids */
+            evidence_ids?: number[] | null;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** AnchorOut */
+        AnchorOut: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Merkle Root */
+            merkle_root: string;
+            /** Leaf Count */
+            leaf_count: number;
+            /** Leaves */
+            leaves: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Computed At
+             * Format: date-time
+             */
+            computed_at: string;
+            /** Notified At */
+            notified_at?: string | null;
+        };
+        /** AnchorProofResponse */
+        AnchorProofResponse: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /** Leaf Hash */
+            leaf_hash: string;
+            /** Merkle Root */
+            merkle_root: string;
+            /** Proof */
+            proof: string[][];
+            /** Valid */
+            valid: boolean;
+        };
+        /** AnchorVerifyResponse */
+        AnchorVerifyResponse: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Stored Root */
+            stored_root: string;
+            /** Recomputed Root */
+            recomputed_root: string;
+            /** Valid */
+            valid: boolean;
+            /** Leaf Count */
+            leaf_count: number;
         };
         /** AuditLogOut */
         AuditLogOut: {
@@ -2252,6 +2645,35 @@ export interface components {
             travel_minutes_from_previous?: number | null;
             /** Earliest Feasible Start */
             earliest_feasible_start?: string | null;
+        };
+        /** Body_upload_evidence_api_v1_fieldproof_evidence_post */
+        Body_upload_evidence_api_v1_fieldproof_evidence_post: {
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /**
+             * Category
+             * @default field_after
+             * @enum {string}
+             */
+            category: "meter_start" | "meter_end" | "field_after" | "other";
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+            /** Lat */
+            lat?: number | string | null;
+            /** Lng */
+            lng?: number | string | null;
+            /** Accuracy M */
+            accuracy_m?: number | string | null;
+            /** Captured At */
+            captured_at?: string | null;
+            /** Client Sha256 */
+            client_sha256?: string | null;
         };
         /** Body_upload_photo_api_v1_jobs__job_id__photos_post */
         Body_upload_photo_api_v1_jobs__job_id__photos_post: {
@@ -2535,6 +2957,44 @@ export interface components {
             /** Notes */
             notes?: string | null;
         };
+        /** CalcLinePreview */
+        CalcLinePreview: {
+            /** Description */
+            description: string;
+            /** Formula */
+            formula: string;
+            /** Inputs */
+            inputs: {
+                [key: string]: string;
+            };
+            /** Amount */
+            amount: string;
+        };
+        /** CalcPreview */
+        CalcPreview: {
+            /** Lines */
+            lines: components["schemas"]["CalcLinePreview"][];
+            /** Total */
+            total: string;
+            /** Is Preview */
+            is_preview: boolean;
+        };
+        /** ChainVerifyOut */
+        ChainVerifyOut: {
+            /** Valid */
+            valid: boolean;
+            /** Length */
+            length: number;
+            /** Head Hash */
+            head_hash: string;
+            /** Broken At Seq */
+            broken_at_seq?: number | null;
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+        };
         /** CheckFeasibilityRequest */
         CheckFeasibilityRequest: {
             /** Booking Id */
@@ -2574,6 +3034,18 @@ export interface components {
             end: string;
             /** Results */
             results: components["schemas"]["ResourceFeasibilityResult"][];
+        };
+        /** ConfirmationSummary */
+        ConfirmationSummary: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "none" | "current" | "stale";
+            /** At */
+            at?: string | null;
+            /** Bound Hash */
+            bound_hash?: string | null;
         };
         /** DailyTasksResult */
         DailyTasksResult: {
@@ -2716,6 +3188,43 @@ export interface components {
             invoice_count: number;
             /** Total Balance */
             total_balance: string;
+        };
+        /** EvidenceUploadOut */
+        EvidenceUploadOut: {
+            /** Id */
+            id: number;
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /** Category */
+            category: string;
+            /** Sha256 */
+            sha256: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Mime */
+            mime: string;
+            /** Url */
+            url: string;
+            /** Gps Lat */
+            gps_lat?: string | null;
+            /** Gps Lng */
+            gps_lng?: string | null;
+            /** Gps Accuracy M */
+            gps_accuracy_m?: string | null;
+            /** Captured At Client */
+            captured_at_client?: string | null;
+            /**
+             * Uploaded At
+             * Format: date-time
+             */
+            uploaded_at: string;
+            /** Duplicate Of Evidence Id */
+            duplicate_of_evidence_id?: number | null;
+            /** Duplicate Of Job Id */
+            duplicate_of_job_id?: string | null;
         };
         /** ExpenseCreate */
         ExpenseCreate: {
@@ -3368,6 +3877,43 @@ export interface components {
              */
             updated_at: string;
         };
+        /** FieldProofJobDetailResponse */
+        FieldProofJobDetailResponse: {
+            /** Job */
+            job: {
+                [key: string]: unknown;
+            };
+            current_record?: components["schemas"]["JobRecordOut"] | null;
+            /** Versions */
+            versions: components["schemas"]["JobRecordVersionSummary"][];
+            verification: components["schemas"]["VerificationSummary"];
+            confirmation: components["schemas"]["ConfirmationSummary"];
+            chain: components["schemas"]["ChainVerifyOut"];
+            invoice?: components["schemas"]["InvoiceBriefOut"] | null;
+            calc?: components["schemas"]["CalcPreview"] | null;
+        };
+        /** FieldProofSettingsUpdate */
+        FieldProofSettingsUpdate: {
+            /** Values */
+            values: {
+                [key: string]: unknown;
+            };
+        };
+        /** FieldProofStatsOut */
+        FieldProofStatsOut: {
+            /** Chains Checked */
+            chains_checked: number;
+            /** Chains Valid */
+            chains_valid: number;
+            /** Flagged By Code */
+            flagged_by_code: {
+                [key: string]: number;
+            };
+            /** Review Queue Size */
+            review_queue_size: number;
+            /** Jobs Verified 7D */
+            jobs_verified_7d: number;
+        };
         /** FieldUpdate */
         FieldUpdate: {
             /** Village Id */
@@ -3767,6 +4313,18 @@ export interface components {
              */
             updated_at: string;
         };
+        /** InvoiceBriefOut */
+        InvoiceBriefOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            /** Total */
+            total: string;
+        };
         /** InvoiceLineOut */
         InvoiceLineOut: {
             /**
@@ -3829,6 +4387,14 @@ export interface components {
             promised_date: string | null;
             /** Note */
             note: string | null;
+            /** Fieldproof Record Id */
+            fieldproof_record_id?: string | null;
+            /** Calc Breakdown */
+            calc_breakdown?: {
+                [key: string]: unknown;
+            } | null;
+            /** Replaced By Invoice Id */
+            replaced_by_invoice_id?: string | null;
             /**
              * Lines
              * @default []
@@ -3858,12 +4424,38 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** JobAmendRequest */
+        JobAmendRequest: {
+            fields: components["schemas"]["AmendFieldsIn"];
+            /** Reason */
+            reason: string;
+            /** Client Record Id */
+            client_record_id?: string | null;
+            /** Client At */
+            client_at?: string | null;
+        };
         /** JobCompleteRequest */
         JobCompleteRequest: {
             /** End Meter */
             end_meter: number | string;
             /** Area Done Acres */
             area_done_acres: number | string;
+            /** Gps End */
+            gps_end?: {
+                [key: string]: unknown;
+            } | null;
+            /** Boundary Points */
+            boundary_points?: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Evidence Ids */
+            evidence_ids?: number[] | null;
+            /** Notes */
+            notes?: string | null;
+            /** Client Record Id */
+            client_record_id?: string | null;
+            /** Client At */
+            client_at?: string | null;
         };
         /** JobConfirmRequest */
         JobConfirmRequest: {
@@ -3871,6 +4463,8 @@ export interface components {
             accept: boolean;
             /** Farmer Note */
             farmer_note?: string | null;
+            /** Record Hash */
+            record_hash?: string | null;
         };
         /** JobDowntimeCreate */
         JobDowntimeCreate: {
@@ -3920,6 +4514,44 @@ export interface components {
              */
             updated_at: string;
         };
+        /** JobEventOut */
+        JobEventOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /** Seq */
+            seq: number;
+            /** Event Type */
+            event_type: string;
+            /** Actor Id */
+            actor_id: string | null;
+            /** Actor Role */
+            actor_role: string;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Client At */
+            client_at?: string | null;
+            /** Payload */
+            payload: {
+                [key: string]: unknown;
+            };
+            /** Record Id */
+            record_id?: string | null;
+            /** Prev Hash */
+            prev_hash: string;
+            /** Hash */
+            hash: string;
+        };
         /** JobOut */
         JobOut: {
             /**
@@ -3960,6 +4592,18 @@ export interface components {
             verified_area_acres: string | null;
             /** Billable Hours */
             billable_hours: string | null;
+            /** Current Record Id */
+            current_record_id?: string | null;
+            /** Record Hash */
+            record_hash?: string | null;
+            /** Flags */
+            flags?: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Calc */
+            calc?: {
+                [key: string]: unknown;
+            } | null;
             /**
              * Created At
              * Format: date-time
@@ -3970,6 +4614,104 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** JobRecordOut */
+        JobRecordOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /** Version */
+            version: number;
+            /** Kind */
+            kind: string;
+            /**
+             * Recorded By
+             * Format: uuid
+             */
+            recorded_by: string;
+            /** Recorded By Role */
+            recorded_by_role: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Client Recorded At */
+            client_recorded_at?: string | null;
+            /** Client Record Id */
+            client_record_id?: string | null;
+            /** Start Meter */
+            start_meter: string;
+            /** End Meter */
+            end_meter: string;
+            /** Area Acres */
+            area_acres: string;
+            /** Boundary Points */
+            boundary_points?: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Gps Start */
+            gps_start?: {
+                [key: string]: unknown;
+            } | null;
+            /** Gps End */
+            gps_end?: {
+                [key: string]: unknown;
+            } | null;
+            /** Evidence Ids */
+            evidence_ids: number[];
+            /** Notes */
+            notes?: string | null;
+            /** Reason */
+            reason?: string | null;
+            /** Supersedes Id */
+            supersedes_id?: string | null;
+            /** Flags */
+            flags: {
+                [key: string]: unknown;
+            }[];
+            /** Derived */
+            derived: {
+                [key: string]: unknown;
+            };
+            /** Content Hash */
+            content_hash: string;
+            /** Prev Hash */
+            prev_hash: string;
+            /** Hash */
+            hash: string;
+        };
+        /** JobRecordVersionSummary */
+        JobRecordVersionSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Version */
+            version: number;
+            /** Kind */
+            kind: string;
+            /** Recorded By Role */
+            recorded_by_role: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Hash */
+            hash: string;
+            /** Flag Count */
+            flag_count: number;
+            /** Has Critical Flag */
+            has_critical_flag: boolean;
         };
         /** JobResolveRequest */
         JobResolveRequest: {
@@ -3984,6 +4726,14 @@ export interface components {
         JobStartRequest: {
             /** Start Meter */
             start_meter: number | string;
+            /** Gps */
+            gps?: {
+                [key: string]: unknown;
+            } | null;
+            /** Client At */
+            client_at?: string | null;
+            /** Client Event Id */
+            client_event_id?: string | null;
         };
         /** JobVerificationResponse */
         JobVerificationResponse: {
@@ -4760,6 +5510,13 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** PaginatedResponse[ReviewQueueItem] */
+        PaginatedResponse_ReviewQueueItem_: {
+            /** Items */
+            items: components["schemas"]["ReviewQueueItem"][];
+            /** Total */
+            total: number;
+        };
         /** PaginatedResponse[ServiceLogOut] */
         PaginatedResponse_ServiceLogOut_: {
             /** Items */
@@ -4935,6 +5692,35 @@ export interface components {
             /** Elapsed Ms */
             elapsed_ms: number;
         };
+        /** RecordDiffResponse */
+        RecordDiffResponse: {
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /** From Version */
+            from_version: number;
+            /** To Version */
+            to_version: number;
+            /** Changes */
+            changes: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        /** RecordReviewRequest */
+        RecordReviewRequest: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approve" | "adjust" | "reject";
+            adjusted?: components["schemas"]["StaffReviewAdjusted"] | null;
+            /** Reason */
+            reason: string;
+        };
         /** ReminderDueItem */
         ReminderDueItem: {
             /**
@@ -5014,6 +5800,40 @@ export interface components {
             available_minutes_to_next?: number | null;
             /** Earliest Feasible Start */
             earliest_feasible_start?: string | null;
+        };
+        /** ReviewQueueItem */
+        ReviewQueueItem: {
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /**
+             * Booking Id
+             * Format: uuid
+             */
+            booking_id: string;
+            /** Status */
+            status: string;
+            /** Record Id */
+            record_id?: string | null;
+            /** Record Version */
+            record_version?: number | null;
+            /** Farmer Name */
+            farmer_name: string;
+            /** Service Name */
+            service_name: string;
+            /** Village Name */
+            village_name: string;
+            /** Flags */
+            flags: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
         /** RoadCreate */
         RoadCreate: {
@@ -5516,6 +6336,13 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** StaffReviewAdjusted */
+        StaffReviewAdjusted: {
+            /** Area Acres */
+            area_acres?: number | string | null;
+            /** End Meter */
+            end_meter?: number | string | null;
+        };
         /** SubsidyCreate */
         SubsidyCreate: {
             /**
@@ -5814,6 +6641,22 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** VerificationSummary */
+        VerificationSummary: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "awaiting_farmer" | "needs_review" | "disputed" | "verified";
+            /** Verified Hours */
+            verified_hours?: string | null;
+            /** Verified Acres */
+            verified_acres?: string | null;
+            /** Verified At */
+            verified_at?: string | null;
+            /** Basis */
+            basis: string;
         };
         /** VillageCoordinatesUpdate */
         VillageCoordinatesUpdate: {
@@ -9743,6 +10586,590 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_evidence_api_v1_fieldproof_evidence_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_evidence_api_v1_fieldproof_evidence_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceUploadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_job_fieldproof_api_v1_fieldproof_jobs__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldProofJobDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_record_api_v1_fieldproof_records__record_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                record_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobRecordOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_timeline_api_v1_fieldproof_jobs__job_id__timeline_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobEventOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_chain_api_v1_fieldproof_jobs__job_id__verify_chain_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChainVerifyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_diff_api_v1_fieldproof_jobs__job_id__diff_get: {
+        parameters: {
+            query: {
+                from: number;
+                to: number;
+            };
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordDiffResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_evidence_pack_api_v1_fieldproof_jobs__job_id__evidence_pack_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    amend_job_api_v1_fieldproof_jobs__job_id__amend_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JobAmendRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobRecordOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_record_api_v1_fieldproof_records__record_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                record_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobVerificationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    adjust_billing_api_v1_fieldproof_jobs__job_id__adjust_billing_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustBillingRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_queue_api_v1_fieldproof_review_queue_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedResponse_ReviewQueueItem_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fieldproof_stats_api_v1_fieldproof_stats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldProofStatsOut"];
+                };
+            };
+        };
+    };
+    get_anchor_api_v1_fieldproof_anchors_get: {
+        parameters: {
+            query: {
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnchorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    compute_anchor_api_v1_fieldproof_anchors__anchor_date__compute_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                anchor_date: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnchorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_job_proof_api_v1_fieldproof_jobs__job_id__proof_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnchorProofResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_anchor_api_v1_fieldproof_verify_anchor_get: {
+        parameters: {
+            query: {
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnchorVerifyResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_settings_api_v1_fieldproof_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    update_settings_api_v1_fieldproof_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FieldProofSettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dev_demo_tamper_api_v1_dev_demo_tamper_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };

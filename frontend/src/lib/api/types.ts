@@ -14,6 +14,7 @@ export type JobStatus =
   | 'assigned'
   | 'started'
   | 'completed'
+  | 'needs_review'
   | 'confirmed'
   | 'disputed'
   | 'verified';
@@ -442,6 +443,181 @@ export interface Job {
   photos: JobPhoto[];
   travel_minutes_from_previous?: number | null;
   estimated_amount?: string;
+  current_record_id?: string | null;
+  record_hash?: string | null;
+  flags?: FieldProofFlag[] | null;
+  calc?: {
+    lines: Array<{ description: string; formula: string; inputs: Record<string, string>; amount: string }>;
+    total: string;
+    is_preview: boolean;
+  } | null;
+}
+
+export type EvidenceCategory = 'meter_start' | 'meter_end' | 'field_after' | 'other';
+
+export interface EvidenceUploadResponse {
+  id: number;
+  job_id: string;
+  category: EvidenceCategory | string;
+  sha256: string;
+  size_bytes: number;
+  mime: string;
+  url: string;
+  gps_lat?: string | null;
+  gps_lng?: string | null;
+  gps_accuracy_m?: string | null;
+  captured_at_client?: string | null;
+  uploaded_at: string;
+  duplicate_of_evidence_id?: number | null;
+  duplicate_of_job_id?: string | null;
+}
+
+export interface FieldProofFlag {
+  code: string;
+  severity: 'info' | 'warn' | 'critical';
+  message: string;
+  message_hi?: string;
+  details?: Record<string, unknown>;
+}
+
+export interface FieldProofRecord {
+  id: string;
+  job_id: string;
+  version: number;
+  kind: 'completion' | 'amendment' | 'staff_review' | string;
+  recorded_by: string | { id: string; name?: string; role?: string };
+  recorded_by_role: string;
+  recorded_at: string;
+  client_recorded_at?: string | null;
+  client_record_id?: string | null;
+  start_meter: string;
+  end_meter: string;
+  area_acres: string;
+  boundary_points?: Array<{ lat: number; lng: number }> | null;
+  gps_start?: { lat: number; lng: number; accuracy_m?: number } | null;
+  gps_end?: { lat: number; lng: number; accuracy_m?: number } | null;
+  evidence_ids: number[];
+  notes?: string | null;
+  reason?: string | null;
+  supersedes_id?: string | null;
+  flags: FieldProofFlag[];
+  derived: Record<string, unknown>;
+  content_hash: string;
+  prev_hash: string;
+  hash: string;
+}
+
+export interface FieldProofJobDetail {
+  job: Record<string, unknown>;
+  current_record: FieldProofRecord | null;
+  versions: Array<{
+    id: string;
+    version: number;
+    kind: string;
+    recorded_by_role: string;
+    recorded_at: string;
+    hash: string;
+    flag_count: number;
+    has_critical_flag: boolean;
+  }>;
+  verification: {
+    status: 'pending' | 'awaiting_farmer' | 'needs_review' | 'disputed' | 'verified';
+    verified_hours?: string | null;
+    verified_acres?: string | null;
+    verified_at?: string | null;
+    basis: string;
+  };
+  confirmation: {
+    state: 'none' | 'current' | 'stale';
+    at?: string | null;
+    bound_hash?: string | null;
+  };
+  chain: {
+    valid: boolean;
+    length: number;
+    head_hash: string;
+    broken_at_seq?: number | null;
+    checked_at: string;
+  };
+  invoice?: { id: string; number: string; total: string } | null;
+  calc?: {
+    lines: Array<{ description: string; formula: string; inputs: Record<string, string>; amount: string }>;
+    total: string;
+    is_preview: boolean;
+  } | null;
+  evidence_files?: Array<{
+    id: number;
+    category: string;
+    sha256: string;
+    size_bytes: number;
+    mime: string;
+    url: string;
+    duplicate_of_evidence_id?: number | null;
+    duplicate_of_job_id?: string | null;
+    uploaded_at: string;
+  }>;
+}
+
+export interface FieldProofEvent {
+  id: string;
+  job_id: string;
+  seq: number;
+  event_type: string;
+  actor_id?: string | null;
+  actor_role: string;
+  at: string;
+  client_at?: string | null;
+  payload: Record<string, unknown>;
+  record_id?: string | null;
+  prev_hash: string;
+  hash: string;
+}
+
+export interface FieldProofReviewItem {
+  job_id: string;
+  booking_id: string;
+  status: string;
+  record_id?: string | null;
+  record_version?: number | null;
+  farmer_name: string;
+  service_name: string;
+  village_name: string;
+  flags: FieldProofFlag[];
+  updated_at: string;
+  amount_at_stake?: string;
+}
+
+export interface FieldProofStats {
+  chains_checked: number;
+  chains_valid: number;
+  flagged_by_code: Record<string, number>;
+  review_queue_size: number;
+  jobs_verified_7d: number;
+}
+
+export interface FieldProofAnchor {
+  date: string;
+  merkle_root: string;
+  leaf_count: number;
+  leaves: Array<{ job_id: string; seq: number; head_hash: string }>;
+  computed_at: string;
+  notified_at?: string | null;
+}
+
+export interface FieldProofProofResponse {
+  date: string;
+  job_id: string;
+  leaf_hash: string;
+  merkle_root: string;
+  proof: Array<[string, 'left' | 'right']>;
+  valid: boolean;
+}
+
+export interface FieldProofDiffResponse {
+  job_id: string;
+  from_version: number;
+  to_version: number;
+  changes: Record<string, { old: unknown; new: unknown }>;
 }
 
 export interface InvoiceLine {
@@ -490,6 +666,18 @@ export interface Invoice {
   void_reason?: string | null;
   lines: InvoiceLine[];
   payments?: Payment[];
+  fieldproof_record_id?: string | null;
+  calc_breakdown?: {
+    basis?: string;
+    formula?: string;
+    inputs?: Record<string, string>;
+    tax?: string;
+    note?: string;
+    total?: string;
+    previous_invoice?: string;
+    delta?: string;
+  } | null;
+  replaced_by_invoice_id?: string | null;
 }
 
 export interface DueGroupItem {
