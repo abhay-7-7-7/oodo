@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import {
@@ -624,6 +624,7 @@ export function OperatorPostSubmitSection({
   onAmended: () => void;
 }) {
   const { t } = useTranslation();
+  const qc = useQueryClient();
   const [amendOpen, setAmendOpen] = useState(false);
   const [newEndMeter, setNewEndMeter] = useState(String(job.end_meter ?? ''));
   const [newArea, setNewArea] = useState(String(job.area_done_acres ?? job.area_acres));
@@ -648,6 +649,8 @@ export function OperatorPostSubmitSection({
       toast.success('Record amended to new version');
       setAmendOpen(false);
       setReason('');
+      void qc.invalidateQueries({ queryKey: ['farmer-jobs'] });
+      void qc.invalidateQueries({ queryKey: ['fieldproof-job', job.id] });
       void fpQ.refetch();
       onAmended();
     },

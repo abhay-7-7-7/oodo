@@ -11,14 +11,29 @@ async function loginAsOwner(page: Page) {
   await expect(page.getByText('Operations Overview')).toBeVisible();
 }
 
+async function loginFromLoginPage(
+  page: Page,
+  demoLabel: 'Operator Demo' | 'Farmer Demo',
+  targetUrl: RegExp,
+) {
+  await expect(page).toHaveURL(/\/login/);
+  await page.getByRole('tab', { name: /Farmer \/ Operator|किसान \/ ऑपरेटर/i }).click();
+  await page.getByRole('button', { name: demoLabel }).click();
+  await page.getByRole('button', { name: /Send OTP|OTP भेजें/i }).click();
+  await page.getByLabel(/OTP/i).fill('123456');
+  await page.getByRole('button', { name: /Verify|सत्यापित करें/i }).click();
+  await expect(page).toHaveURL(targetUrl);
+}
+
 async function loginAsOtp(page: Page, demoLabel: 'Operator Demo' | 'Farmer Demo', targetUrl: RegExp) {
   await page.goto('/login');
-  await page.getByRole('tab', { name: /Farmer \/ Operator/i }).click();
-  await page.getByRole('button', { name: demoLabel }).click();
-  await page.getByRole('button', { name: /Send OTP/i }).click();
-  await page.getByLabel(/OTP/i).fill('123456');
-  await page.getByRole('button', { name: /Verify/i }).click();
-  await expect(page).toHaveURL(targetUrl);
+  await loginFromLoginPage(page, demoLabel, targetUrl);
+}
+
+async function logoutMobileSpa(page: Page, moreHref: '/farmer/more' | '/operator/profile') {
+  await page.locator(`a[href="${moreHref}"]`).click();
+  await page.getByRole('button', { name: /Sign Out|लॉगआउट/i }).click();
+  await expect(page).toHaveURL(/\/login/);
 }
 
 test.describe('FieldProof E2E flows (MSW mock mode)', () => {
@@ -37,8 +52,8 @@ test.describe('FieldProof E2E flows (MSW mock mode)', () => {
     await page.getByRole('button', { name: /^Next$/i }).click();
 
     // Step 2: Trace field boundary (dev simulated trace) -> Next
-    await page.getByRole('button', { name: /Trace field boundary|खेत की सीमा/i }).click();
-    await page.getByRole('button', { name: /Simulate trace|सीमा ट्रेस/i }).click();
+    await page.getByRole('button', { name: /Trace field boundary|खेत की मेड़ नापें/i }).click();
+    await page.getByRole('button', { name: /Simulate trace|सिम्युलेटेड मेड़ बनाएं/i }).click();
     await page.getByRole('button', { name: /Use GPS boundary/i }).click();
     await page.getByRole('button', { name: /^Next$/i }).click();
 
@@ -52,12 +67,12 @@ test.describe('FieldProof E2E flows (MSW mock mode)', () => {
     await page.getByRole('button', { name: /^Review$/i }).click();
 
     // Step 4: Verify indicative bill & immutable warning -> Submit
-    await expect(page.getByText(/You cannot edit this later|बिना कारण दर्ज/i)).toBeVisible();
+    await expect(page.getByText(/You cannot edit this later|सबमिट करने के बाद बिना कारण दर्ज/i)).toBeVisible();
     await page.getByRole('button', { name: /Complete job|काम पूरा करें/i }).click();
 
     // Post-submit card shows record version, hash & amend window
     await expect(page.getByText(/v1/i).first()).toBeVisible();
-    await expect(page.getByRole('button', { name: /Correct this record|इस रिकॉर्ड में सुधार/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Correct this record|रिकॉर्ड सुधारें/i })).toBeVisible();
   });
 
   test('2. Farmer confirms bound to hash, operator amends, farmer sees stale banner and re-confirms', async ({
@@ -67,53 +82,60 @@ test.describe('FieldProof E2E flows (MSW mock mode)', () => {
 
     // fp-job-08 ("Amended Stale Confirm") is seeded amended (v2 with stale confirmation)
     await expect(
-      page.getByText(/The operator updated this record|ऑपरेटर ने यह रिकॉर्ड संशोधित किया है/i).first(),
+      page.getByText(/The operator updated this record|ऑपरेटर ने यह रिकॉर्ड अपडेट किया है/i).first(),
     ).toBeVisible();
 
     // Re-confirm fp-job-08 bound to current v2 hash
     const staleCard = page
-      .locator('div', { hasText: /Amended Stale Confirm/i })
-      .filter({ has: page.getByRole('button', { name: /Confirm Work|काम पुष्ट/i }) })
+      .locator('div.rounded-\\[24px\\]')
+      .filter({ hasText: 'Amended Stale Confirm' })
       .first();
-    await expect(staleCard.getByText(/v2/i)).toBeVisible();
-    await staleCard.getByRole('button', { name: /Confirm Work|काम पुष्ट/i }).click();
-    await expect(page.getByText(/काम पुष्ट हुआ/i)).toBeVisible();
+    await expect(staleCard.getByText(/v2/i).first()).toBeVisible();
+    await staleCard.getByRole('button', { name: /Confirm Work|काम सही है/i }).click();
+    await expect(page.getByText(/काम पुष्ट हुआ/i).first()).toBeVisible();
 
     // Also test Confirm -> Operator Amend -> Farmer sees stale banner on fp-job-03
     const seedDrillCard = page
-      .locator('div', { hasText: /Seed Drill Acres/i })
-      .filter({ has: page.getByRole('button', { name: /Confirm Work|काम पुष्ट/i }) })
+      .locator('div.rounded-\\[24px\\]')
+      .filter({ hasText: 'Seed Drill Acres' })
       .first();
     await expect(seedDrillCard.getByText(/You are confirming record v1|आप रिकॉर्ड v1/i)).toBeVisible();
-    await seedDrillCard.getByRole('button', { name: /Confirm Work|काम पुष्ट/i }).click();
-    await expect(page.getByText(/काम पुष्ट हुआ/i)).toBeVisible();
+    await seedDrillCard.getByRole('button', { name: /Confirm Work|काम सही है/i }).click();
+    await expect(page.getByText(/काम पुष्ट हुआ/i).first()).toBeVisible();
 
-    // Now operator amends fp-job-03
-    await loginAsOtp(page, 'Operator Demo', /\/operator\/today/);
-    await page.goto('/operator/jobs/fp-job-03');
-    await page.getByRole('button', { name: /Correct this record|इस रिकॉर्ड में सुधार/i }).click();
-    await page.getByPlaceholder(/Explain why this record|सुधार का कारण/i).fill(
+    // Now operator amends fp-job-03 via SPA navigation (preserves in-memory MSW state)
+    await logoutMobileSpa(page, '/farmer/more');
+    await loginFromLoginPage(page, 'Operator Demo', /\/operator\/today/);
+    const opSeedDrillCard = page
+      .locator('div.rounded-\\[22px\\]')
+      .filter({ hasText: '8.5 ac' })
+      .first();
+    await opSeedDrillCard.getByRole('button', { name: /View|देखें/i }).click();
+    await expect(page).toHaveURL(/\/operator\/jobs\/fp-job-03/);
+    await page.getByRole('button', { name: /Correct this record|रिकॉर्ड सुधारें/i }).click();
+    await page.getByPlaceholder(/Explain why you are correcting this record/i).fill(
       'Recounted corner bund area with farmer',
     );
-    await page.getByRole('button', { name: /Submit Amendment|संशोधन सेव/i }).click();
-    await expect(page.getByText(/v2/i).first()).toBeVisible();
+    await page.getByRole('button', { name: /^Submit v2$/i }).click();
+    await expect(page.getByText(/Record amended to new version/i)).toBeVisible();
 
-    // Farmer returns and sees stale banner on fp-job-03, then re-confirms
-    await loginAsOtp(page, 'Farmer Demo', /\/farmer\/home/);
+    // Farmer returns via SPA navigation and sees stale banner on fp-job-03, then re-confirms
+    await logoutMobileSpa(page, '/operator/profile');
+    await loginFromLoginPage(page, 'Farmer Demo', /\/farmer\/home/);
     const updatedCard = page
-      .locator('div', { hasText: /Seed Drill Acres/i })
-      .filter({ has: page.getByRole('button', { name: /Confirm Work|काम पुष्ट/i }) })
+      .locator('div.rounded-\\[24px\\]')
+      .filter({ hasText: 'Seed Drill Acres' })
       .first();
     await expect(
-      updatedCard.getByText(/The operator updated this record|ऑपरेटर ने यह रिकॉर्ड संशोधित किया है/i),
+      updatedCard.getByText(/The operator updated this record|ऑपरेटर ने यह रिकॉर्ड अपडेट किया है/i),
     ).toBeVisible();
-    await updatedCard.getByRole('button', { name: /Confirm Work|काम पुष्ट/i }).click();
-    await expect(page.getByText(/काम पुष्ट हुआ/i)).toBeVisible();
+    await updatedCard.getByRole('button', { name: /Confirm Work|काम सही है/i }).click();
+    await expect(page.getByText(/काम पुष्ट हुआ/i).last()).toBeVisible();
 
     // Farmer checks bill calculation accordion
-    await page.goto('/farmer/bills');
+    await page.locator('a[href="/farmer/bills"]').click();
     await page.getByRole('button', { name: /How was this calculated|बिल की गणना कैसे हुई/i }).first().click();
-    await expect(page.getByText(/No GST|कोई जीएसटी नहीं/i).first()).toBeVisible();
+    await expect(page.getByText(/No GST|कोई GST नहीं/i).first()).toBeVisible();
   });
 
   test('3. Staff resolves critical-flag job in review queue and invoice shows breakdown', async ({ page }) => {
@@ -141,7 +163,7 @@ test.describe('FieldProof E2E flows (MSW mock mode)', () => {
 
   test('4. Demo tamper tool triggers red broken hash chain state', async ({ page }) => {
     await loginAsOwner(page);
-    await page.getByRole('button', { name: /Demo Controls/i }).click();
+    await page.getByRole('button', { name: /Dev Controls|Demo Controls/i }).click();
     await page.getByRole('button', { name: /Tamper with evidence \(demo\)/i }).click();
 
     await expect(page).toHaveURL(/\/jobs\/fp-job-10\?tab=evidence/);
