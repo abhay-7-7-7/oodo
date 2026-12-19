@@ -34,6 +34,13 @@ import { PublicQueuePage } from '@/features/fairqueue/PublicQueuePage';
 import { FairQueueConfigPage } from '@/features/fairqueue/FairQueueConfigPage';
 import { FeatureDirectoryPage } from '@/features/system/FeatureDirectoryPage';
 import { AgriPulseCommandPage } from '@/features/agripulse/AgriPulseCommandPage';
+import { AgriPulsePlanPage } from '@/features/agripulse/AgriPulsePlanPage';
+import { AgriPulseMaintenancePage } from '@/features/agripulse/AgriPulseMaintenancePage';
+import {
+  AgriPulseRainfallPage,
+  AgriPulseRulesPage,
+  AgriPulseSettingsPage,
+} from '@/features/agripulse/AgriPulseDataPages';
 import {
   AuditLogPage,
   GeoSettingsPage,
@@ -75,6 +82,12 @@ export function AppRoutes() {
             <Route path="/" element={<DashboardPage />} />
             <Route path="/features" element={<FeatureDirectoryPage />} />
             <Route path="/agripulse" element={<AgriPulseCommandPage />} />
+            <Route path="/agripulse/plans" element={<AgriPulsePlanPage />} />
+            <Route path="/agripulse/plans/:id" element={<AgriPulsePlanPage />} />
+            <Route path="/agripulse/maintenance" element={<AgriPulseMaintenancePage />} />
+            <Route path="/agripulse/rainfall" element={<AgriPulseRainfallPage />} />
+            <Route path="/agripulse/rules" element={<AgriPulseRulesPage />} />
+            <Route path="/agripulse/settings" element={<AgriPulseSettingsPage />} />
             <Route path="/map" element={<MapPage />} />
             <Route path="/inbox" element={<InboxPage />} />
             <Route path="/bookings" element={<BookingsPage />} />
