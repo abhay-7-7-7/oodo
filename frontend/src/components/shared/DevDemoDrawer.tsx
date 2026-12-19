@@ -1,8 +1,19 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { CalendarCheck, CloudRain, ListPlus, ShieldAlert, Shuffle, Sparkles, Wrench } from 'lucide-react';
+import {
+  CalendarCheck,
+  CloudRain,
+  FastForward,
+  ListPlus,
+  Play,
+  RotateCcw,
+  ShieldAlert,
+  Shuffle,
+  Sparkles,
+  Wrench,
+} from 'lucide-react';
 import {
   Button,
   DialogDescription,
@@ -12,7 +23,7 @@ import {
   SheetContent,
 } from '@/components/ui';
 import { mutate, request, type Paginated } from '@/lib/api/client';
-import type { GeoSettings, HealthResponse, Machine } from '@/lib/api/types';
+import type { AgriPulseTrigger, GeoSettings, HealthResponse, Machine } from '@/lib/api/types';
 import { useUiStore } from '@/lib/stores/uiStore';
 
 /**
@@ -52,6 +63,8 @@ export function DevDemoDrawer() {
     void qc.invalidateQueries({ queryKey: ['dashboard-summary'] });
     void qc.invalidateQueries({ queryKey: ['machines'] });
     void qc.invalidateQueries({ queryKey: ['geo-settings'] });
+    void qc.invalidateQueries({ queryKey: ['agripulse'] });
+    void qc.invalidateQueries({ queryKey: ['geo'] });
   };
 
   const shuffleMut = useMutation({
@@ -147,6 +160,79 @@ export function DevDemoDrawer() {
     },
     onError: (err) => toast.error(err instanceof Error ? err.message : 'Tamper simulation failed'),
   });
+
+  const runMonsoonMut = useMutation({
+    mutationFn: async () => {
+      await mutate('/agripulse/simulation/start', 'POST', { scenario_id: 1 });
+      return mutate<{ new_triggers?: AgriPulseTrigger[]; simulation?: { sim_today?: string } }>(
+        '/agripulse/simulation/advance',
+        'POST',
+        { days: 3 },
+      );
+    },
+    onSuccess: (res) => {
+      toast.success(
+        `Monsoon scenario running (${res.simulation?.sim_today ?? 'Day 4'}) · ${res.new_triggers?.length ?? 0} trigger(s)`,
+      );
+      invalidateAll();
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : 'Monsoon start failed'),
+  });
+
+  const advanceDayMut = useMutation({
+    mutationFn: () =>
+      mutate<{ new_triggers?: AgriPulseTrigger[]; simulation?: { sim_today?: string } }>(
+        '/agripulse/simulation/advance',
+        'POST',
+        { days: 1 },
+      ),
+    onSuccess: (res) => {
+      toast.success(
+        `Advanced to ${res.simulation?.sim_today ?? 'next day'} (${res.new_triggers?.length ?? 0} new triggers)`,
+      );
+      invalidateAll();
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : 'Start a simulation first'),
+  });
+
+  const generateDemandMut = useMutation({
+    mutationFn: async () => {
+      const trs = await request<AgriPulseTrigger[]>('/agripulse/triggers');
+      const target = trs.find((x) => x.status === 'open') ?? trs[0];
+      if (!target) throw new Error('No open AgriPulse trigger yet — run Monsoon first');
+      return mutate<{ created_bookings: number }>('/agripulse/simulation/generate-demand', 'POST', {
+        trigger_id: target.id,
+        pct_of_expected: 0.5,
+      });
+    },
+    onSuccess: (res) => {
+      toast.success(`Generated ${res.created_bookings} expected bookings from trigger`);
+      invalidateAll();
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : 'Generate demand failed'),
+  });
+
+  const resetSimMut = useMutation({
+    mutationFn: () => mutate('/agripulse/simulation/reset', 'POST', {}),
+    onSuccess: () => {
+      toast.success('AgriPulse simulation reset');
+      invalidateAll();
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : 'Reset simulation failed'),
+  });
+
+  useEffect(() => {
+    if (!clientEnabled || !healthQ.data?.demo_tools) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!e.shiftKey || e.key.toLowerCase() !== 'a') return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag && ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+      e.preventDefault();
+      advanceDayMut.mutate();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [advanceDayMut, clientEnabled, healthQ.data?.demo_tools]);
 
   if (!clientEnabled || !healthQ.data?.demo_tools) return null;
 
@@ -260,6 +346,55 @@ export function DevDemoDrawer() {
               onClick={() => allocateMut.mutate(false)}
             >
               Confirm
+            </Button>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-primary/30 bg-primary/5 p-3.5 space-y-2">
+          <div className="flex items-center justify-between text-xs font-semibold">
+            <span>AgriPulse Simulation</span>
+            <span className="text-[10px] text-muted-foreground">Shortcut: Shift+A</span>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              size="sm"
+              variant="primary"
+              className="justify-start gap-1.5 text-xs"
+              disabled={runMonsoonMut.isPending}
+              onClick={() => runMonsoonMut.mutate()}
+            >
+              <Play className="h-3.5 w-3.5" />
+              Run Monsoon
+            </Button>
+            <Button
+              size="sm"
+              variant="flat"
+              className="justify-start gap-1.5 text-xs"
+              disabled={advanceDayMut.isPending}
+              onClick={() => advanceDayMut.mutate()}
+            >
+              <FastForward className="h-3.5 w-3.5" />
+              Advance day
+            </Button>
+            <Button
+              size="sm"
+              variant="flat"
+              className="justify-start gap-1.5 text-xs"
+              disabled={generateDemandMut.isPending}
+              onClick={() => generateDemandMut.mutate()}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Gen. demand
+            </Button>
+            <Button
+              size="sm"
+              variant="flat"
+              className="justify-start gap-1.5 text-xs"
+              disabled={resetSimMut.isPending}
+              onClick={() => resetSimMut.mutate()}
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset sim
             </Button>
           </div>
         </div>

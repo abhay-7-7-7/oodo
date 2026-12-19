@@ -26,12 +26,16 @@ import { PageHeader } from '@/components/shared/LayoutHelpers';
 
 export interface BookingWizardProps {
   preselectedFarmerId?: string;
+  preselectedServiceId?: string;
+  preselectedDate?: string;
   redirectAfter?: string;
   onComplete?: (booking: Booking) => void;
 }
 
 export function BookingWizard({
   preselectedFarmerId,
+  preselectedServiceId,
+  preselectedDate,
   redirectAfter = '/bookings',
   onComplete,
 }: BookingWizardProps) {
@@ -48,8 +52,8 @@ export function BookingWizard({
   const [addingField, setAddingField] = useState(false);
   const [newField, setNewField] = useState({ name: 'Main Plot', value: '4', unit: 'bigha' as 'acre' | 'bigha', crop: 'soybean' });
 
-  const [serviceId, setServiceId] = useState('');
-  const [requestedDate, setRequestedDate] = useState(todayIST());
+  const [serviceId, setServiceId] = useState(preselectedServiceId ?? '');
+  const [requestedDate, setRequestedDate] = useState(preselectedDate || todayIST());
   const [windowPref, setWindowPref] = useState('morning');
   const [notes, setNotes] = useState('');
 

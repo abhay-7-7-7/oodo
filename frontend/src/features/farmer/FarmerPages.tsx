@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -7,6 +7,7 @@ import {
   Bell,
   CalendarPlus,
   CheckCircle2,
+  CloudRain,
   ExternalLink,
   IndianRupee,
   Languages,
@@ -14,6 +15,7 @@ import {
   Moon,
   Plus,
   Sun,
+  X,
 } from 'lucide-react';
 import {
   Badge,
@@ -34,6 +36,7 @@ import {
 } from '@/components/ui';
 import { mutate, request, type Paginated } from '@/lib/api/client';
 import type {
+  AgriPulseFarmerAlert,
   Booking,
   FairQueueEntry,
   Farmer,
@@ -43,6 +46,7 @@ import type {
   NotificationItem,
   ToolRental,
 } from '@/lib/api/types';
+import { DataSourceChip } from '@/features/agripulse/DataSourceBanner';
 import { formatAcres, formatINR, isPositiveMoney } from '@/lib/money';
 import { calculateLateDays, formatDateIST } from '@/lib/dates';
 import { buildUpiLink } from '@/lib/format';
@@ -78,6 +82,11 @@ export function FarmerHomePage() {
     queryKey: ['fairqueue-my-position'],
     queryFn: () => request<FairQueueEntry[]>('/fairqueue/my-position'),
   });
+  const myAlertsQ = useQuery({
+    queryKey: ['agripulse', 'my-alerts'],
+    queryFn: () => request<AgriPulseFarmerAlert[]>('/agripulse/my-alerts'),
+  });
+  const [dismissedAlertIds, setDismissedAlertIds] = useState<number[]>([]);
 
   if (bookingsQ.isLoading) return <TableSkeleton rows={4} />;
 
@@ -86,6 +95,9 @@ export function FarmerHomePage() {
   );
   const completedJobs = jobsQ.data?.items ?? [];
   const dues = farmerQ.data?.outstanding_balance ?? '0.00';
+  const visibleAlerts = (myAlertsQ.data ?? []).filter(
+    (a) => !dismissedAlertIds.includes(a.trigger_id),
+  );
 
   return (
     <div className="space-y-4">
@@ -93,6 +105,54 @@ export function FarmerHomePage() {
         <h1 className="text-2xl font-extrabold">{t('farmer.greeting', { name: user?.name })}</h1>
         <p className="text-xs text-muted-foreground">{farmerQ.data?.village_name ?? 'Indore'}</p>
       </div>
+
+      {/* AgriPulse Weather / Sowing Window Alert Banner */}
+      {visibleAlerts.map((alert) => (
+        <Card
+          key={alert.trigger_id}
+          variant="flat"
+          className="rounded-[24px] border border-warning/60 bg-warning/10 p-4 space-y-2.5"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <CloudRain className="h-5 w-5 text-warning-dark dark:text-warning-light shrink-0" />
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-xs font-extrabold text-foreground">
+                  {alert.village_name} · {alert.service_name}
+                </span>
+                <DataSourceChip source={alert.data_source} showAttribution={false} />
+              </div>
+            </div>
+            <button
+              type="button"
+              aria-label="Dismiss weather alert"
+              onClick={() => setDismissedAlertIds((prev) => [...prev, alert.trigger_id])}
+              className="text-muted-foreground hover:text-foreground"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <p className="text-sm font-semibold text-foreground leading-relaxed">
+            {alert.message_hi}
+          </p>
+          <div className="flex items-center justify-between gap-2 pt-1">
+            <span className="text-[11px] text-muted-foreground tabular-nums">
+              Rain: {alert.cumulative_mm} / {alert.threshold_mm} mm
+            </span>
+            <Button
+              size="sm"
+              variant="primary"
+              onClick={() =>
+                navigate(
+                  `/farmer/book?service_id=${encodeURIComponent(alert.service_id)}&requested_date=${encodeURIComponent(alert.window_start)}`,
+                )
+              }
+            >
+              {t('agripulse.bookNow', 'Book now')}
+            </Button>
+          </div>
+        </Card>
+      ))}
 
       {/* Pending Job Confirmation Cards */}
       {completedJobs.map((job) => (
@@ -168,7 +228,15 @@ export function FarmerHomePage() {
 
 export function FarmerBookPage() {
   const user = useAuthStore((s) => s.user);
-  return <BookingWizard preselectedFarmerId={user?.farmer_id ?? undefined} redirectAfter="/farmer/bookings" />;
+  const [searchParams] = useSearchParams();
+  return (
+    <BookingWizard
+      preselectedFarmerId={user?.farmer_id ?? undefined}
+      preselectedServiceId={searchParams.get('service_id') ?? undefined}
+      preselectedDate={searchParams.get('requested_date') ?? undefined}
+      redirectAfter="/farmer/bookings"
+    />
+  );
 }
 
 export function FarmerBookingsPage() {

@@ -64,7 +64,7 @@ import {
 import { useAuthStore } from '@/lib/stores/authStore';
 import { useUiStore } from '@/lib/stores/uiStore';
 import { request, type Paginated } from '@/lib/api/client';
-import type { NotificationItem } from '@/lib/api/types';
+import type { AgriPulseOverviewResponse, NotificationItem } from '@/lib/api/types';
 import { initials } from '@/lib/format';
 import { CommandPalette } from '@/components/shared/CommandPalette';
 import { DevDemoDrawer } from '@/components/shared/DevDemoDrawer';
@@ -77,6 +77,7 @@ interface NavItemDef {
   icon: React.ReactNode;
   mechanicAllowed?: boolean;
   end?: boolean;
+  badgeKey?: 'agripulse_triggers';
 }
 
 interface NavGroupDef {
@@ -92,7 +93,23 @@ const NAV_GROUPS: NavGroupDef[] = [
       { to: '/', labelKey: 'nav.dashboard', icon: <LayoutDashboard className="h-4 w-4" />, end: true },
       { to: '/features', label: 'All Features', icon: <Compass className="h-4 w-4" /> },
       { to: '/map', label: 'GeoRoute Map', icon: <MapIcon className="h-4 w-4" /> },
-      { to: '/agripulse', labelKey: 'agripulse.title', label: 'AgriPulse', icon: <CloudRain className="h-4 w-4" /> },
+    ],
+  },
+  {
+    label: 'AgriPulse',
+    items: [
+      {
+        to: '/agripulse',
+        label: 'Command center',
+        icon: <CloudRain className="h-4 w-4" />,
+        end: true,
+        badgeKey: 'agripulse_triggers',
+      },
+      { to: '/agripulse/plans', label: 'Plans', icon: <Sparkles className="h-4 w-4" /> },
+      { to: '/agripulse/maintenance', label: 'Maintenance', icon: <Wrench className="h-4 w-4" /> },
+      { to: '/agripulse/rainfall', label: 'Rainfall', icon: <CloudRain className="h-4 w-4" /> },
+      { to: '/agripulse/rules', label: 'Rules', icon: <ClipboardList className="h-4 w-4" /> },
+      { to: '/agripulse/settings', label: 'Settings', icon: <SlidersHorizontal className="h-4 w-4" /> },
     ],
   },
   {
@@ -161,6 +178,14 @@ function SidebarNavContent({ onNavigate }: { onNavigate?: () => void }) {
   const user = useAuthStore((s) => s.user);
   const isMechanic = user?.role === 'mechanic';
 
+  const agriOverviewQ = useQuery({
+    queryKey: ['agripulse', 'overview'],
+    queryFn: () => request<AgriPulseOverviewResponse>('/agripulse/overview'),
+    enabled: !isMechanic,
+    refetchInterval: 60_000,
+  });
+  const openTriggersCount = agriOverviewQ.data?.open_triggers ?? 0;
+
   const groups = isMechanic
     ? NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => i.mechanicAllowed) })).filter(
         (g) => g.items.length > 0,
@@ -193,7 +218,12 @@ function SidebarNavContent({ onNavigate }: { onNavigate?: () => void }) {
                   }
                 >
                   <span className="shrink-0">{item.icon}</span>
-                  <span className="truncate">{item.label ?? (item.labelKey ? t(item.labelKey) : '')}</span>
+                  <span className="truncate flex-1">{item.label ?? (item.labelKey ? t(item.labelKey) : '')}</span>
+                  {item.badgeKey === 'agripulse_triggers' && openTriggersCount > 0 && (
+                    <span className="rounded-full bg-warning px-1.5 py-0.5 text-[10px] font-bold text-warning-foreground tabular-nums">
+                      {openTriggersCount}
+                    </span>
+                  )}
                 </NavLink>
               ))}
             </nav>

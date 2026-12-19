@@ -7,6 +7,7 @@ import {
   CalendarClock,
   ChevronDown,
   ChevronUp,
+  CloudRain,
   ExternalLink,
   HelpCircle,
   PlayCircle,
@@ -53,7 +54,16 @@ function ExplainPanel({ bookingId }: { bookingId: string }) {
     <div className="rounded-xl border border-border/70 bg-muted/40 p-3 space-y-2.5 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-semibold text-foreground">{entry.explanation}</p>
-        <Badge variant="primary">Score {entry.score.toFixed(3)}</Badge>
+        <div className="flex items-center gap-1.5">
+          {(entry.urgency_source || entry.factors?.U?.source) && (
+            <Badge variant={(entry.urgency_source ?? entry.factors?.U?.source) === 'rainfall_trigger' ? 'warning' : 'secondary'}>
+              {(entry.urgency_source ?? entry.factors?.U?.source) === 'rainfall_trigger'
+                ? 'Rainfall trigger'
+                : 'Crop calendar'}
+            </Badge>
+          )}
+          <Badge variant="primary">Score {entry.score.toFixed(3)}</Badge>
+        </div>
       </div>
       {entry.explanation_hi && (
         <p className="text-muted-foreground">{entry.explanation_hi}</p>
@@ -234,6 +244,12 @@ export function BookingQueuePage() {
                           <Badge variant="warning">Starvation guard</Badge>
                         )}
                         {b.flags?.override && <Badge variant="secondary">Pinned: {b.flags.override}</Badge>}
+                        {b.urgency_source && (
+                          <Badge variant={b.urgency_source === 'rainfall_trigger' ? 'warning' : 'secondary'}>
+                            <CloudRain className="h-3 w-3 mr-1" />
+                            {b.urgency_source === 'rainfall_trigger' ? 'Rainfall trigger' : 'Crop calendar'}
+                          </Badge>
+                        )}
                       </div>
                       <p className="text-xs text-muted-foreground">
                         {b.village_name} · {b.field_name} ({formatAcres(b.area_acres)}) · Requested{' '}

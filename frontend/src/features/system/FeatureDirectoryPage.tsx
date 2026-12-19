@@ -8,6 +8,7 @@ import {
   CalendarClock,
   CalendarDays,
   ClipboardList,
+  CloudRain,
   Cog,
   ExternalLink,
   FileText,
@@ -44,6 +45,54 @@ interface FeatureEntry {
 }
 
 const SECTIONS: Array<{ title: string; subtitle: string; items: FeatureEntry[] }> = [
+  {
+    title: 'AgriPulse (Weather & Capacity Intelligence)',
+    subtitle: 'Rainfall simulation/Open-Meteo monitoring, trigger feed, capacity plans, and maintenance outlook',
+    items: [
+      {
+        title: 'AgriPulse Command Center',
+        desc: '7-village circular rain gauges, monsoon scenario controls, GeoMap rain layer & trigger feed',
+        to: '/agripulse',
+        icon: <CloudRain className="h-5 w-5 text-primary" />,
+        tag: 'AgriPulse',
+      },
+      {
+        title: 'Demand vs Capacity Plans',
+        desc: 'Stacked demand vs capacity chart, What-If assumptions simulator, recommendations & outreach',
+        to: '/agripulse/plans',
+        icon: <Sparkles className="h-5 w-5 text-primary" />,
+        tag: 'AgriPulse',
+      },
+      {
+        title: 'Maintenance Outlook',
+        desc: 'Rule-based service due tracking, 90d breakdowns, MTBF & insufficient-data honesty checks',
+        to: '/agripulse/maintenance',
+        icon: <Wrench className="h-5 w-5 text-warning" />,
+        tag: 'AgriPulse',
+      },
+      {
+        title: 'Rainfall & Forecasts',
+        desc: 'Per-village observed + forecast charts, manual gauge logging & Open-Meteo sync',
+        to: '/agripulse/rainfall',
+        icon: <CloudRain className="h-5 w-5 text-info" />,
+        tag: 'AgriPulse',
+      },
+      {
+        title: 'Trigger Rules',
+        desc: 'Rainfall cumulative/rolling thresholds & seasonal calendar rules',
+        to: '/agripulse/rules',
+        icon: <ClipboardList className="h-5 w-5 text-primary" />,
+        tag: 'AgriPulse',
+      },
+      {
+        title: 'AgriPulse Settings',
+        desc: 'Provider selection, assumption defaults & Open-Meteo connectivity test',
+        to: '/agripulse/settings',
+        icon: <SlidersHorizontal className="h-5 w-5 text-primary" />,
+        tag: 'AgriPulse',
+      },
+    ],
+  },
   {
     title: 'GeoRoute (Travel-Aware Map & Scheduling)',
     subtitle: '7 static Indore villages + 1 depot, Dijkstra shortest paths, road factors & offline fallback',

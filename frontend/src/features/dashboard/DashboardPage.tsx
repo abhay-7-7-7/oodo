@@ -19,6 +19,7 @@ import {
   AlertTriangle,
   ArrowUpDown,
   CalendarPlus,
+  CloudRain,
   Copy,
   Download,
   ExternalLink,
@@ -60,6 +61,7 @@ import {
 } from '@/components/ui';
 import { request, mutate, type Paginated } from '@/lib/api/client';
 import type {
+  AgriPulseOverviewResponse,
   Booking,
   DashboardSummary,
   FleetLocationKind,
@@ -68,6 +70,8 @@ import type {
   SharedReport,
   VillageDuesRow,
 } from '@/lib/api/types';
+import { computeGaugePercent } from '@/lib/agripulse';
+import { DataSourceChip } from '@/features/agripulse/DataSourceBanner';
 import { formatINR, formatINRCompact } from '@/lib/money';
 import { formatDateTimeIST, formatTimeIST, todayIST } from '@/lib/dates';
 import { downloadBlob } from '@/lib/format';
@@ -93,6 +97,11 @@ export function DashboardPage() {
   const [focusVillageId, setFocusVillageId] = useState<string | null>(null);
   const [locationKindFilter, setLocationKindFilter] = useState<FleetLocationKind | null>(null);
   const [sortBy, setSortBy] = useState<'revenue' | 'hours' | 'utilisation_pct'>('revenue');
+
+  const agriOverviewQ = useQuery({
+    queryKey: ['agripulse', 'overview'],
+    queryFn: () => request<AgriPulseOverviewResponse>('/agripulse/overview'),
+  });
   const [shareOpen, setShareOpen] = useState(false);
   const [sharedLink, setSharedLink] = useState<SharedReport | null>(null);
 
@@ -453,6 +462,55 @@ export function DashboardPage() {
         </Card>
         </div>
       </div>
+
+      {/* AgriPulse Rain Watch Card */}
+      {agriOverviewQ.data && (
+        <Card variant="flat" className="rounded-[24px] border border-border/60 p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <CloudRain className="h-5 w-5 text-primary" />
+              <h2 className="text-lg font-bold text-foreground">Rain watch (AgriPulse)</h2>
+              <DataSourceChip source={agriOverviewQ.data.data_source} showAttribution={false} />
+            </div>
+            <div className="flex items-center gap-2">
+              {agriOverviewQ.data.open_triggers > 0 && (
+                <span className="rounded-full bg-warning/20 px-2.5 py-0.5 text-xs font-bold text-warning-dark dark:text-warning-light">
+                  {agriOverviewQ.data.open_triggers} open trigger(s)
+                </span>
+              )}
+              <Button variant="flat" size="sm" onClick={() => navigate('/agripulse')}>
+                Open AgriPulse →
+              </Button>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {[...agriOverviewQ.data.villages]
+              .sort((a, b) => Number(b.pct) - Number(a.pct))
+              .slice(0, 3)
+              .map((v) => {
+                const pct = computeGaugePercent(v.cumulative_mm, v.threshold_mm);
+                return (
+                  <button
+                    key={v.village_id}
+                    type="button"
+                    onClick={() => navigate('/agripulse')}
+                    className="rounded-2xl border border-border/70 bg-background/70 p-3 text-left hover:bg-muted transition-colors space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-sm">{v.name}</span>
+                      <StatusBadge status={v.status} />
+                    </div>
+                    <Progress value={pct} className="h-2" />
+                    <div className="flex items-center justify-between text-[11px] text-muted-foreground tabular-nums">
+                      <span>{v.cumulative_mm} / {v.threshold_mm} mm</span>
+                      <span className="font-bold text-foreground">{pct}%</span>
+                    </div>
+                  </button>
+                );
+              })}
+          </div>
+        </Card>
+      )}
 
       {/* Evidence Integrity Widget (FieldProof) */}
       <EvidenceIntegrityWidget />
