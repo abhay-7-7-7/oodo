@@ -8,13 +8,11 @@ import './lib/i18n';
 import { AppProviders } from './app/providers';
 import { AppRoutes } from './routes/AppRoutes';
 
+import { shouldUseMocks, startMswWorkerIfNeeded } from './mocks/runtimeFallback';
+
 async function enableMocks() {
-  if (import.meta.env.VITE_USE_MOCKS !== 'true') return;
-  const { worker } = await import('./mocks/browser');
-  await worker.start({
-    onUnhandledRequest: 'bypass',
-    serviceWorker: { url: '/mockServiceWorker.js' },
-  });
+  if (!shouldUseMocks()) return;
+  await startMswWorkerIfNeeded();
 }
 
 void enableMocks().then(() => {

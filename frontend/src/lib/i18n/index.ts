@@ -3,20 +3,22 @@ import { initReactI18next } from 'react-i18next';
 import { en } from './en';
 import { hi } from './hi';
 
+import { getScopedStorageKey } from '@/lib/storageNamespace';
+
 export type AppLanguage = 'en' | 'hi';
 
-const STORAGE_KEY = 'dharti_lang';
+const BASE_STORAGE_KEY = 'dharti_lang';
 
 export function getInitialLanguage(): AppLanguage {
   if (typeof window === 'undefined') return 'en';
-  const stored = window.localStorage.getItem(STORAGE_KEY);
+  const stored = window.localStorage.getItem(getScopedStorageKey(BASE_STORAGE_KEY));
   if (stored === 'en' || stored === 'hi') return stored;
   return 'en';
 }
 
 export function persistLanguage(lang: AppLanguage): void {
   if (typeof window !== 'undefined') {
-    window.localStorage.setItem(STORAGE_KEY, lang);
+    window.localStorage.setItem(getScopedStorageKey(BASE_STORAGE_KEY), lang);
     document.documentElement.lang = lang;
   }
 }

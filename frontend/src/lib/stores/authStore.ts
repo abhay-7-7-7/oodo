@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import i18n, { persistLanguage, type AppLanguage } from '@/lib/i18n';
+import { getScopedStorageKey } from '@/lib/storageNamespace';
 
 export type UserRole = 'owner' | 'manager' | 'operator' | 'mechanic' | 'farmer';
 
@@ -25,11 +26,19 @@ interface StoredSession {
   user: AuthUser | null;
 }
 
+function tokenKey(): string {
+  return getScopedStorageKey(TOKEN_STORAGE_KEY);
+}
+
+function userKey(): string {
+  return getScopedStorageKey(USER_STORAGE_KEY);
+}
+
 function loadSession(): StoredSession {
   if (typeof window === 'undefined') return { token: null, user: null };
   try {
-    const token = window.sessionStorage.getItem(TOKEN_STORAGE_KEY);
-    const rawUser = window.sessionStorage.getItem(USER_STORAGE_KEY);
+    const token = window.sessionStorage.getItem(tokenKey());
+    const rawUser = window.sessionStorage.getItem(userKey());
     const user = rawUser ? (JSON.parse(rawUser) as AuthUser) : null;
     if (!token || !user) return { token: null, user: null };
     return { token, user };
@@ -42,11 +51,11 @@ function saveSession(token: string | null, user: AuthUser | null): void {
   if (typeof window === 'undefined') return;
   try {
     if (token && user) {
-      window.sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
-      window.sessionStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+      window.sessionStorage.setItem(tokenKey(), token);
+      window.sessionStorage.setItem(userKey(), JSON.stringify(user));
     } else {
-      window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
-      window.sessionStorage.removeItem(USER_STORAGE_KEY);
+      window.sessionStorage.removeItem(tokenKey());
+      window.sessionStorage.removeItem(userKey());
     }
   } catch {
     // ignore storage quota errors
@@ -72,7 +81,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   setSession: (token, user) => {
     saveSession(token, user);
     // Operators and farmers default to Hindi if no explicit user choice is saved yet.
-    const savedLang = window.localStorage.getItem('dharti_lang');
+    const savedLang = window.localStorage.getItem(getScopedStorageKey('dharti_lang'));
     if (!savedLang && (user.role === 'operator' || user.role === 'farmer')) {
       persistLanguage('hi');
       void i18n.changeLanguage('hi');

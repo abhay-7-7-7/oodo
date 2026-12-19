@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import i18n, { getInitialLanguage, persistLanguage, type AppLanguage } from '@/lib/i18n';
+import { isOfflineDemoFlagEnabled } from '@/mocks/runtimeFallback';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -29,6 +30,9 @@ interface UiState {
   commandOpen: boolean;
   devDrawerOpen: boolean;
   selectedMapVillageId: string | null;
+  impactBookingId: string | null;
+  offlineDemoActive: boolean;
+  serverUnreachable: boolean;
   toggleTheme: () => void;
   setTheme: (theme: ThemeMode) => void;
   toggleLanguage: () => void;
@@ -37,6 +41,9 @@ interface UiState {
   setCommandOpen: (open: boolean) => void;
   setDevDrawerOpen: (open: boolean) => void;
   setSelectedMapVillageId: (id: string | null) => void;
+  setImpactBookingId: (id: string | null) => void;
+  setOfflineDemoActive: (active: boolean) => void;
+  setServerUnreachable: (unreachable: boolean) => void;
 }
 
 const initialTheme = getInitialTheme();
@@ -49,6 +56,9 @@ export const useUiStore = create<UiState>((set, get) => ({
   commandOpen: false,
   devDrawerOpen: false,
   selectedMapVillageId: null,
+  impactBookingId: null,
+  offlineDemoActive: isOfflineDemoFlagEnabled(),
+  serverUnreachable: false,
 
   toggleTheme: () => {
     const next: ThemeMode = get().theme === 'light' ? 'dark' : 'light';
@@ -80,4 +90,7 @@ export const useUiStore = create<UiState>((set, get) => ({
   setCommandOpen: (open) => set({ commandOpen: open }),
   setDevDrawerOpen: (open) => set({ devDrawerOpen: open }),
   setSelectedMapVillageId: (id) => set({ selectedMapVillageId: id }),
+  setImpactBookingId: (id) => set({ impactBookingId: id }),
+  setOfflineDemoActive: (active) => set({ offlineDemoActive: active }),
+  setServerUnreachable: (unreachable) => set({ serverUnreachable: unreachable }),
 }));

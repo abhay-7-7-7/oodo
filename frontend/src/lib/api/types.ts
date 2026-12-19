@@ -1,4 +1,5 @@
 import type { AuthUser, UserRole } from '@/lib/stores/authStore';
+import type { components } from './schema';
 
 export type { AuthUser, UserRole };
 
@@ -1485,4 +1486,54 @@ export interface AgriPulseSetting {
   value: unknown;
   is_assumption: boolean;
   updated_at: string;
+}
+
+// --- Demo Polish: Activity Feed, Booking Impact, Demo Helpers, Extended Health ---
+export type ActivityModule =
+  | 'bookings'
+  | 'fairqueue'
+  | 'georoute'
+  | 'fieldproof'
+  | 'agripulse'
+  | 'billing'
+  | 'fleet'
+  | 'tools';
+
+export type ActivitySeverity = 'info' | 'success' | 'warning' | 'critical';
+
+export type ActivityEventItem = components['schemas']['ActivityEventOut'];
+export type ActivityFeedResponse = components['schemas']['ActivityFeedResponse'];
+export type FarmerActivityEventItem = components['schemas']['FarmerActivityEventOut'];
+export type FarmerActivityFeedResponse = components['schemas']['FarmerActivityFeedResponse'];
+
+export type ImpactBookingSummary = components['schemas']['ImpactBookingSummary'];
+export type ImpactDisplacedBooking = components['schemas']['ImpactDisplacedBooking'];
+export type ImpactFairQueueSummary = components['schemas']['ImpactFairQueueSummary'];
+export type ImpactNearestMachine = components['schemas']['ImpactNearestMachine'];
+export type ImpactGeoRouteSummary = components['schemas']['ImpactGeoRouteSummary'];
+export type ImpactAgriPulseMetrics = components['schemas']['ImpactAgriPulseMetrics'];
+export type ImpactAgriPulseSummary = components['schemas']['ImpactAgriPulseSummary'];
+export type ImpactFieldProofSummary = components['schemas']['ImpactFieldProofSummary'];
+export type ImpactBillingLine = components['schemas']['ImpactBillingLine'];
+export type ImpactBillingSummary = components['schemas']['ImpactBillingSummary'];
+export type BookingImpactResponse = components['schemas']['BookingImpactResponse'];
+
+export type FastForwardJobRequest = components['schemas']['FastForwardJobRequest'];
+export type FastForwardJobResponse = components['schemas']['FastForwardJobResponse'];
+export type ResetShowcaseRequest = components['schemas']['ResetShowcaseRequest'];
+
+export interface HealthResponse {
+  status: string;
+  database: string;
+  db_latency_ms?: number | null;
+  alembic_head?: string | null;
+  showcase_version?: string | null;
+  seeded_at?: string | null;
+  demo_tools?: boolean;
+}
+
+export interface ResetShowcaseResponse {
+  status?: string;
+  showcase_version?: string;
+  facts?: Record<string, unknown>;
 }

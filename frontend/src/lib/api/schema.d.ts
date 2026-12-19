@@ -998,6 +998,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dev/demo/fast-forward-job": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dev Demo Fast Forward Job */
+        post: operations["dev_demo_fast_forward_job_api_v1_dev_demo_fast_forward_job_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dev/demo/reset-showcase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dev Demo Reset Showcase */
+        post: operations["dev_demo_reset_showcase_api_v1_dev_demo_reset_showcase_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/inbound-requests": {
         parameters: {
             query?: never;
@@ -1152,6 +1186,23 @@ export interface paths {
         head?: never;
         /** Update Booking */
         patch: operations["update_booking_api_v1_bookings__booking_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/bookings/{booking_id}/impact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Booking Impact */
+        get: operations["get_booking_impact_api_v1_bookings__booking_id__impact_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/bookings/{booking_id}/cancel": {
@@ -2848,6 +2899,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Activity Feed */
+        get: operations["get_activity_feed_api_v1_activity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/activity/farmer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Farmer Activity Feed */
+        get: operations["get_farmer_activity_feed_api_v1_activity_farmer_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -2869,6 +2954,47 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ActivityEventOut */
+        ActivityEventOut: {
+            /** Id */
+            id: number;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Module */
+            module: string;
+            /** Actor Id */
+            actor_id?: string | null;
+            /** Actor Name */
+            actor_name?: string | null;
+            /** Title En */
+            title_en: string;
+            /** Title Hi */
+            title_hi: string;
+            /** Detail En */
+            detail_en: string;
+            /** Detail Hi */
+            detail_hi: string;
+            /** Entity Type */
+            entity_type?: string | null;
+            /** Entity Id */
+            entity_id?: string | null;
+            /** Farmer Id */
+            farmer_id?: string | null;
+            /** Severity */
+            severity: string;
+        };
+        /** ActivityFeedResponse */
+        ActivityFeedResponse: {
+            /** Items */
+            items: components["schemas"]["ActivityEventOut"][];
+            /** Total */
+            total: number;
+            /** Next Since Id */
+            next_since_id?: number | null;
+        };
         /** AdjustBillingRequest */
         AdjustBillingRequest: {
             /** Reason */
@@ -3310,6 +3436,23 @@ export interface components {
             preferred_window_end?: string | null;
             /** Notes */
             notes?: string | null;
+        };
+        /** BookingImpactResponse */
+        BookingImpactResponse: {
+            booking: components["schemas"]["ImpactBookingSummary"];
+            fairqueue: components["schemas"]["ImpactFairQueueSummary"];
+            georoute: components["schemas"]["ImpactGeoRouteSummary"];
+            agripulse: components["schemas"]["ImpactAgriPulseSummary"];
+            fieldproof: components["schemas"]["ImpactFieldProofSummary"];
+            billing: components["schemas"]["ImpactBillingSummary"];
+            /** Notifications */
+            notifications: {
+                [key: string]: unknown;
+            }[];
+            /** Timeline */
+            timeline: {
+                [key: string]: unknown;
+            }[];
         };
         /** BookingOut */
         BookingOut: {
@@ -4245,6 +4388,41 @@ export interface components {
             /** Items */
             items: components["schemas"]["SimulateEntryOut"][];
         };
+        /** FarmerActivityEventOut */
+        FarmerActivityEventOut: {
+            /** Id */
+            id: number;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Module */
+            module: string;
+            /** Title En */
+            title_en: string;
+            /** Title Hi */
+            title_hi: string;
+            /** Detail En */
+            detail_en: string;
+            /** Detail Hi */
+            detail_hi: string;
+            /** Entity Type */
+            entity_type?: string | null;
+            /** Entity Id */
+            entity_id?: string | null;
+            /** Severity */
+            severity: string;
+        };
+        /** FarmerActivityFeedResponse */
+        FarmerActivityFeedResponse: {
+            /** Items */
+            items: components["schemas"]["FarmerActivityEventOut"][];
+            /** Total */
+            total: number;
+            /** Next Since Id */
+            next_since_id?: number | null;
+        };
         /** FarmerAlertItem */
         FarmerAlertItem: {
             /** Trigger Id */
@@ -4564,6 +4742,47 @@ export interface components {
             address_note?: string | null;
             /** Language */
             language?: ("hi" | "en") | null;
+        };
+        /** FastForwardJobRequest */
+        FastForwardJobRequest: {
+            /**
+             * Booking Id
+             * Format: uuid
+             */
+            booking_id: string;
+            /**
+             * Outcome
+             * @default clean
+             * @enum {string}
+             */
+            outcome: "clean" | "critical_flag" | "disputed";
+        };
+        /** FastForwardJobResponse */
+        FastForwardJobResponse: {
+            /**
+             * Booking Id
+             * Format: uuid
+             */
+            booking_id: string;
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /** Outcome */
+            outcome: string;
+            /** Job Status */
+            job_status: string;
+            /** Invoice Id */
+            invoice_id?: string | null;
+            /** Invoice Number */
+            invoice_number?: string | null;
+            /** Steps Performed */
+            steps_performed: string[];
+            /** Flags */
+            flags: {
+                [key: string]: unknown;
+            }[];
         };
         /** FieldCreate */
         FieldCreate: {
@@ -4972,6 +5191,205 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** ImpactAgriPulseMetrics */
+        ImpactAgriPulseMetrics: {
+            /** Known Acres */
+            known_acres: number;
+            /** Expected Additional Acres */
+            expected_additional_acres: number;
+            /** Shortage Days */
+            shortage_days: number;
+        };
+        /** ImpactAgriPulseSummary */
+        ImpactAgriPulseSummary: {
+            /** Data Source */
+            data_source: string;
+            /** Village Status */
+            village_status: string;
+            /** Cumulative Mm */
+            cumulative_mm: number;
+            /** Threshold Mm */
+            threshold_mm: number;
+            /** Expected Cross Date */
+            expected_cross_date?: string | null;
+            before: components["schemas"]["ImpactAgriPulseMetrics"];
+            after: components["schemas"]["ImpactAgriPulseMetrics"];
+        };
+        /** ImpactBillingLine */
+        ImpactBillingLine: {
+            /** Description */
+            description: string;
+            /** Formula */
+            formula: string;
+            /** Qty */
+            qty: string;
+            /** Unit */
+            unit: string;
+            /** Rate */
+            rate: string;
+            /** Amount */
+            amount: string;
+        };
+        /** ImpactBillingSummary */
+        ImpactBillingSummary: {
+            /** Lines */
+            lines: components["schemas"]["ImpactBillingLine"][];
+            /** Total */
+            total: string;
+            /**
+             * Tax
+             * @default 0.00
+             */
+            tax: string;
+            /** Group Rate Applied */
+            group_rate_applied: boolean;
+            /** Group Name */
+            group_name?: string | null;
+            /** Effective Rate */
+            effective_rate: string;
+            /**
+             * Is Estimate
+             * @default true
+             */
+            is_estimate: boolean;
+        };
+        /** ImpactBookingSummary */
+        ImpactBookingSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Status */
+            status: string;
+            /**
+             * Service Id
+             * Format: uuid
+             */
+            service_id: string;
+            /** Service Code */
+            service_code: string;
+            /** Service Name */
+            service_name: string;
+            /**
+             * Farmer Id
+             * Format: uuid
+             */
+            farmer_id: string;
+            /** Farmer Name */
+            farmer_name: string;
+            /**
+             * Village Id
+             * Format: uuid
+             */
+            village_id: string;
+            /** Village Name */
+            village_name: string;
+            /** Area Acres */
+            area_acres: string;
+            /** Entered Value */
+            entered_value: string;
+            /** Entered Unit */
+            entered_unit: string;
+            /**
+             * Requested Date
+             * Format: date
+             */
+            requested_date: string;
+            /** Est Duration Minutes */
+            est_duration_minutes: number;
+            /** Est Amount */
+            est_amount: string;
+            /**
+             * Is Estimate
+             * @default true
+             */
+            is_estimate: boolean;
+        };
+        /** ImpactDisplacedBooking */
+        ImpactDisplacedBooking: {
+            /**
+             * Booking Id
+             * Format: uuid
+             */
+            booking_id: string;
+            /** Farmer Name */
+            farmer_name: string;
+            /** Village Name */
+            village_name: string;
+            /** Old Rank */
+            old_rank: number;
+            /** New Rank */
+            new_rank: number;
+        };
+        /** ImpactFairQueueSummary */
+        ImpactFairQueueSummary: {
+            /** In Queue */
+            in_queue: boolean;
+            /** Rank */
+            rank?: number | null;
+            /** Queue Size */
+            queue_size: number;
+            /** Score */
+            score?: number | null;
+            /** Factors */
+            factors?: {
+                [key: string]: unknown;
+            };
+            /** Urgency Source */
+            urgency_source?: string | null;
+            /** Flags */
+            flags?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Displaced Count
+             * @default 0
+             */
+            displaced_count: number;
+            /** Displaced Top 5 */
+            displaced_top_5?: components["schemas"]["ImpactDisplacedBooking"][];
+        };
+        /** ImpactFieldProofSummary */
+        ImpactFieldProofSummary: {
+            /** Billing Basis */
+            billing_basis: string;
+            /** Required Photo Categories */
+            required_photo_categories: string[];
+            /** Required Evidence */
+            required_evidence: string[];
+        };
+        /** ImpactGeoRouteSummary */
+        ImpactGeoRouteSummary: {
+            /** Nearest Machines */
+            nearest_machines?: components["schemas"]["ImpactNearestMachine"][];
+            /** Depot Travel Minutes */
+            depot_travel_minutes: number;
+            /** Route */
+            route?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** ImpactNearestMachine */
+        ImpactNearestMachine: {
+            /**
+             * Machine Id
+             * Format: uuid
+             */
+            machine_id: string;
+            /** Code */
+            code: string;
+            /** Type */
+            type: string;
+            /** Current Village Name */
+            current_village_name?: string | null;
+            /** Travel Minutes */
+            travel_minutes: number;
+            /** Feasible */
+            feasible: boolean;
+            /** Earliest Feasible Start */
+            earliest_feasible_start?: string | null;
         };
         /** InboundConvertResponse */
         InboundConvertResponse: {
@@ -6911,6 +7329,11 @@ export interface components {
              * Format: date-time
              */
             expires_at: string;
+        };
+        /** ResetShowcaseRequest */
+        ResetShowcaseRequest: {
+            /** Confirm */
+            confirm: string;
         };
         /** ResourceFeasibilityResult */
         ResourceFeasibilityResult: {
@@ -10125,7 +10548,9 @@ export interface operations {
     geo_meta_api_v1_geo_meta_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "if-none-match"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -10140,6 +10565,15 @@ export interface operations {
                     "application/json": components["schemas"]["GeoMetaResponse"];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     geo_matrix_table_api_v1_geo_matrix_table_get: {
@@ -10147,7 +10581,9 @@ export interface operations {
             query?: {
                 machine_type?: string;
             };
-            header?: never;
+            header?: {
+                "if-none-match"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -10313,7 +10749,9 @@ export interface operations {
     geo_roads_api_v1_geo_roads_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "if-none-match"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -10326,6 +10764,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GeoFeatureCollection"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -10368,7 +10815,9 @@ export interface operations {
             query?: {
                 machine_type?: string;
             };
-            header?: never;
+            header?: {
+                "if-none-match"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -10782,6 +11231,74 @@ export interface operations {
             };
         };
     };
+    dev_demo_fast_forward_job_api_v1_dev_demo_fast_forward_job_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FastForwardJobRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FastForwardJobResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dev_demo_reset_showcase_api_v1_dev_demo_reset_showcase_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetShowcaseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_inbound_requests_api_v1_inbound_requests_get: {
         parameters: {
             query?: {
@@ -11172,6 +11689,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_booking_impact_api_v1_bookings__booking_id__impact_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingImpactResponse"];
                 };
             };
             /** @description Validation Error */
@@ -14579,6 +15127,71 @@ export interface operations {
             };
         };
     };
+    get_activity_feed_api_v1_activity_get: {
+        parameters: {
+            query?: {
+                since_id?: number | null;
+                module?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityFeedResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_farmer_activity_feed_api_v1_activity_farmer_get: {
+        parameters: {
+            query?: {
+                since_id?: number | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FarmerActivityFeedResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_api_v1_health_get: {
         parameters: {
             query?: never;
@@ -14595,7 +15208,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        [key: string]: string | boolean;
+                        [key: string]: unknown;
                     };
                 };
             };
