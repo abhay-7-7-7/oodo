@@ -14,8 +14,6 @@ import {
   Moon,
   Plus,
   Sun,
-  ThumbsDown,
-  ThumbsUp,
 } from 'lucide-react';
 import {
   Badge,
@@ -45,7 +43,7 @@ import type {
   NotificationItem,
   ToolRental,
 } from '@/lib/api/types';
-import { formatAcres, formatHours, formatINR, isPositiveMoney } from '@/lib/money';
+import { formatAcres, formatINR, isPositiveMoney } from '@/lib/money';
 import { calculateLateDays, formatDateIST } from '@/lib/dates';
 import { buildUpiLink } from '@/lib/format';
 import { useAuthStore } from '@/lib/stores/authStore';
@@ -53,16 +51,13 @@ import { useUiStore } from '@/lib/stores/uiStore';
 import { AreaInput } from '@/components/shared/AreaInput';
 import { BookingWizard } from '@/features/bookings/components/BookingWizard';
 import { TableSkeleton } from '@/components/shared/LayoutHelpers';
+import { FarmerBillCalcAccordion, FarmerConfirmCard } from '@/features/fieldproof/FarmerConfirmCard';
 
 export function FarmerHomePage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const qc = useQueryClient();
   const user = useAuthStore((s) => s.user);
   const farmerId = user?.farmer_id ?? '';
-
-  const [disputeJob, setDisputeJob] = useState<Job | null>(null);
-  const [disputeNote, setDisputeNote] = useState('');
 
   const farmerQ = useQuery({
     queryKey: ['farmer-me', farmerId],
@@ -84,27 +79,6 @@ export function FarmerHomePage() {
     queryFn: () => request<FairQueueEntry[]>('/fairqueue/my-position'),
   });
 
-  const confirmMut = useMutation({
-    mutationFn: (vars: { jobId: string; accept: boolean; note?: string }) =>
-      mutate<{ invoice_number?: string }>(`/jobs/${vars.jobId}/confirm`, 'POST', {
-        accept: vars.accept,
-        farmer_note: vars.note ?? '',
-      }),
-    onSuccess: (res, vars) => {
-      if (vars.accept) {
-        toast.success(`काम पुष्ट हुआ! बिल ${res.invoice_number ?? ''} तैयार है।`);
-      } else {
-        toast.warning('आपत्ति दर्ज की गई। स्टाफ़ शीघ्र संपर्क करेगा।');
-      }
-      void qc.invalidateQueries({ queryKey: ['farmer-jobs', farmerId] });
-      void qc.invalidateQueries({ queryKey: ['farmer-me', farmerId] });
-      void qc.invalidateQueries({ queryKey: ['farmer-invoices', farmerId] });
-      void qc.invalidateQueries({ queryKey: ['farmer-bookings', farmerId] });
-      setDisputeJob(null);
-      setDisputeNote('');
-    },
-  });
-
   if (bookingsQ.isLoading) return <TableSkeleton rows={4} />;
 
   const nextBk = (bookingsQ.data?.items ?? []).find((b) =>
@@ -122,38 +96,7 @@ export function FarmerHomePage() {
 
       {/* Pending Job Confirmation Cards */}
       {completedJobs.map((job) => (
-        <Card key={job.id} variant="flat" className="rounded-[24px] p-5 border-2 border-primary/50 space-y-3">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <p className="text-xs font-bold uppercase text-primary">{t('farmer.confirmJobTitle')}</p>
-              <p className="text-lg font-extrabold">{job.service_name}</p>
-              <p className="text-xs text-muted-foreground">
-                {job.field_name} · {formatAcres(job.area_done_acres ?? job.area_acres)} · {job.billable_hours ? formatHours(job.billable_hours) : '—'}
-              </p>
-            </div>
-            <StatusBadge status="completed" />
-          </div>
-          {job.photos.length > 0 && (
-            <img src={job.photos[0]!.url} alt="Completed work" className="w-full h-36 object-cover rounded-2xl border border-border" />
-          )}
-          <div className="grid grid-cols-2 gap-2.5">
-            <Button
-              variant="success"
-              className="h-12 gap-1.5"
-              disabled={confirmMut.isPending}
-              onClick={() => confirmMut.mutate({ jobId: job.id, accept: true })}
-            >
-              <ThumbsUp className="h-4 w-4" /> {t('farmer.confirmBtn')}
-            </Button>
-            <Button
-              variant="destructive"
-              className="h-12 gap-1.5"
-              onClick={() => setDisputeJob(job)}
-            >
-              <ThumbsDown className="h-4 w-4" /> {t('farmer.disputeBtn')}
-            </Button>
-          </div>
-        </Card>
+        <FarmerConfirmCard key={job.id} job={job} />
       ))}
 
       <div className="grid grid-cols-1 gap-3">
@@ -219,29 +162,6 @@ export function FarmerHomePage() {
       >
         <CalendarPlus className="h-5 w-5" /> {t('farmer.bookMachine')}
       </Button>
-
-      <Dialog open={Boolean(disputeJob)} onOpenChange={(o) => !o && setDisputeJob(null)}>
-        <DialogContent>
-          <DialogHeader><DialogTitle>{t('farmer.disputeBtn')}</DialogTitle></DialogHeader>
-          <FormField label={t('common.reason')} required>
-            <Textarea
-              value={disputeNote}
-              onChange={(e) => setDisputeNote(e.target.value)}
-              placeholder={t('farmer.disputeNotePlaceholder')}
-            />
-          </FormField>
-          <DialogFooter>
-            <Button variant="flat" onClick={() => setDisputeJob(null)}>{t('common.cancel')}</Button>
-            <Button
-              variant="destructive"
-              disabled={!disputeNote.trim()}
-              onClick={() => confirmMut.mutate({ jobId: disputeJob!.id, accept: false, note: disputeNote })}
-            >
-              {t('common.submit')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
@@ -353,6 +273,7 @@ export function FarmerBillsPage() {
                 </div>
                 <StatusBadge status={inv.status} />
               </div>
+              <FarmerBillCalcAccordion invoice={inv} />
               {isPositiveMoney(inv.balance) && inv.status !== 'void' && (
                 <a
                   href={buildUpiLink({
