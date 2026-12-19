@@ -2377,17 +2377,23 @@ def _machine_outlook_item(
     *,
     w_start: date,
     w_end: date,
+    preloaded_breakdowns: list[Breakdown] | None = None,
+    preloaded_recent_jobs: list[Job] | None = None,
 ) -> MaintenanceMachineOutlookOut:
     now = now_utc()
     cutoff_90d = now - timedelta(days=90)
     cutoff_14d = now - timedelta(days=14)
 
-    all_bds = list(
-        db.scalars(
-            select(Breakdown)
-            .where(Breakdown.machine_id == m.id)
-            .order_by(Breakdown.reported_at.asc())
-        ).all()
+    all_bds = (
+        preloaded_breakdowns
+        if preloaded_breakdowns is not None
+        else list(
+            db.scalars(
+                select(Breakdown)
+                .where(Breakdown.machine_id == m.id)
+                .order_by(Breakdown.reported_at.asc())
+            ).all()
+        )
     )
     bds_90d = sum(1 for b in all_bds if ensure_utc(b.reported_at) >= cutoff_90d)
     bd_hours = [
@@ -2396,15 +2402,19 @@ def _machine_outlook_item(
     mtbf_val = mtbf(bd_hours)
 
     # Projected daily hours from recent 14-day completed/verified jobs or nominal demand share
-    recent_jobs = list(
-        db.scalars(
-            select(Job).where(
-                Job.primary_machine_id == m.id,
-                Job.ended_at >= cutoff_14d,
-                Job.end_meter.is_not(None),
-                Job.start_meter.is_not(None),
-            )
-        ).all()
+    recent_jobs = (
+        preloaded_recent_jobs
+        if preloaded_recent_jobs is not None
+        else list(
+            db.scalars(
+                select(Job).where(
+                    Job.primary_machine_id == m.id,
+                    Job.ended_at >= cutoff_14d,
+                    Job.end_meter.is_not(None),
+                    Job.start_meter.is_not(None),
+                )
+            ).all()
+        )
     )
     recent_hrs = sum(max(0.0, float(j.end_meter - j.start_meter)) for j in recent_jobs)
     proj_daily = (
@@ -2460,11 +2470,37 @@ def get_maintenance_outlook(
     w_start = window_start or today_business()
     w_end = window_end or (w_start + timedelta(days=7))
     machines = list(db.scalars(select(Machine).order_by(Machine.code.asc())).all())
+    cutoff_14d = now_utc() - timedelta(days=14)
+    bd_by_m: dict[UUID, list[Breakdown]] = {}
+    for bd in db.scalars(select(Breakdown).order_by(Breakdown.reported_at.asc())).all():
+        bd_by_m.setdefault(bd.machine_id, []).append(bd)
+    jobs_by_m: dict[UUID, list[Job]] = {}
+    for jb in db.scalars(
+        select(Job).where(
+            Job.primary_machine_id.is_not(None),
+            Job.ended_at >= cutoff_14d,
+            Job.end_meter.is_not(None),
+            Job.start_meter.is_not(None),
+        )
+    ).all():
+        if jb.primary_machine_id is not None:
+            jobs_by_m.setdefault(jb.primary_machine_id, []).append(jb)
+
     return MaintenanceOutlookResponse(
         window_start=w_start,
         window_end=w_end,
         confidence="rule_based",
-        machines=[_machine_outlook_item(db, m, w_start=w_start, w_end=w_end) for m in machines],
+        machines=[
+            _machine_outlook_item(
+                db,
+                m,
+                w_start=w_start,
+                w_end=w_end,
+                preloaded_breakdowns=bd_by_m.get(m.id, []),
+                preloaded_recent_jobs=jobs_by_m.get(m.id, []),
+            )
+            for m in machines
+        ],
     )
 
 

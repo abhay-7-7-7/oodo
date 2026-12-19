@@ -3273,6 +3273,29 @@
         ],
         "summary": "Geo Meta",
         "operationId": "geo_meta_api_v1_geo_meta_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "if-none-match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-None-Match"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -3283,13 +3306,18 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
+        }
       }
     },
     "/api/v1/geo/matrix-table": {
@@ -3313,6 +3341,22 @@
               "type": "string",
               "default": "tractor",
               "title": "Machine Type"
+            }
+          },
+          {
+            "name": "if-none-match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-None-Match"
             }
           }
         ],
@@ -3544,6 +3588,29 @@
         ],
         "summary": "Geo Roads",
         "operationId": "geo_roads_api_v1_geo_roads_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "if-none-match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-None-Match"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -3554,13 +3621,18 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
+        }
       }
     },
     "/api/v1/geo/route": {
@@ -3652,6 +3724,22 @@
               "type": "string",
               "default": "tractor",
               "title": "Machine Type"
+            }
+          },
+          {
+            "name": "if-none-match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-None-Match"
             }
           }
         ],
@@ -4281,6 +4369,100 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BookingBurstResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/dev/demo/fast-forward-job": {
+      "post": {
+        "tags": [
+          "Demo Tools"
+        ],
+        "summary": "Dev Demo Fast Forward Job",
+        "operationId": "dev_demo_fast_forward_job_api_v1_dev_demo_fast_forward_job_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FastForwardJobRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FastForwardJobResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/dev/demo/reset-showcase": {
+      "post": {
+        "tags": [
+          "Demo Tools"
+        ],
+        "summary": "Dev Demo Reset Showcase",
+        "operationId": "dev_demo_reset_showcase_api_v1_dev_demo_reset_showcase_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetShowcaseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Dev Demo Reset Showcase Api V1 Dev Demo Reset Showcase Post"
                 }
               }
             }
@@ -5130,6 +5312,54 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BookingOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bookings/{booking_id}/impact": {
+      "get": {
+        "tags": [
+          "Bookings & Scheduling"
+        ],
+        "summary": "Get Booking Impact",
+        "operationId": "get_booking_impact_api_v1_bookings__booking_id__impact_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "booking_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Booking Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingImpactResponse"
                 }
               }
             }
@@ -10868,6 +11098,156 @@
         ]
       }
     },
+    "/api/v1/activity": {
+      "get": {
+        "tags": [
+          "Activity Feed"
+        ],
+        "summary": "Get Activity Feed",
+        "operationId": "get_activity_feed_api_v1_activity_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "since_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since Id"
+            }
+          },
+          {
+            "name": "module",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Module"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityFeedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/activity/farmer": {
+      "get": {
+        "tags": [
+          "Activity Feed"
+        ],
+        "summary": "Get Farmer Activity Feed",
+        "operationId": "get_farmer_activity_feed_api_v1_activity_farmer_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "since_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FarmerActivityFeedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": [
@@ -10881,16 +11261,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "anyOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "boolean"
-                      }
-                    ]
-                  },
+                  "additionalProperties": true,
                   "type": "object",
                   "title": "Response Health Api V1 Health Get"
                 }
@@ -10903,6 +11274,144 @@
   },
   "components": {
     "schemas": {
+      "ActivityEventOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "module": {
+            "type": "string",
+            "title": "Module"
+          },
+          "actor_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Id"
+          },
+          "actor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Name"
+          },
+          "title_en": {
+            "type": "string",
+            "title": "Title En"
+          },
+          "title_hi": {
+            "type": "string",
+            "title": "Title Hi"
+          },
+          "detail_en": {
+            "type": "string",
+            "title": "Detail En"
+          },
+          "detail_hi": {
+            "type": "string",
+            "title": "Detail Hi"
+          },
+          "entity_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Type"
+          },
+          "entity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Id"
+          },
+          "farmer_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Farmer Id"
+          },
+          "severity": {
+            "type": "string",
+            "title": "Severity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "at",
+          "module",
+          "title_en",
+          "title_hi",
+          "detail_en",
+          "detail_hi",
+          "severity"
+        ],
+        "title": "ActivityEventOut"
+      },
+      "ActivityFeedResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ActivityEventOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "next_since_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Since Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "ActivityFeedResponse"
+      },
       "AdjustBillingRequest": {
         "properties": {
           "reason": {
@@ -12064,6 +12573,56 @@
           "requested_date"
         ],
         "title": "BookingCreate"
+      },
+      "BookingImpactResponse": {
+        "properties": {
+          "booking": {
+            "$ref": "#/components/schemas/ImpactBookingSummary"
+          },
+          "fairqueue": {
+            "$ref": "#/components/schemas/ImpactFairQueueSummary"
+          },
+          "georoute": {
+            "$ref": "#/components/schemas/ImpactGeoRouteSummary"
+          },
+          "agripulse": {
+            "$ref": "#/components/schemas/ImpactAgriPulseSummary"
+          },
+          "fieldproof": {
+            "$ref": "#/components/schemas/ImpactFieldProofSummary"
+          },
+          "billing": {
+            "$ref": "#/components/schemas/ImpactBillingSummary"
+          },
+          "notifications": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Notifications"
+          },
+          "timeline": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Timeline"
+          }
+        },
+        "type": "object",
+        "required": [
+          "booking",
+          "fairqueue",
+          "georoute",
+          "agripulse",
+          "fieldproof",
+          "billing",
+          "notifications",
+          "timeline"
+        ],
+        "title": "BookingImpactResponse"
       },
       "BookingOut": {
         "properties": {
@@ -14550,6 +15109,109 @@
         ],
         "title": "FairQueueSimulateResponse"
       },
+      "FarmerActivityEventOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "module": {
+            "type": "string",
+            "title": "Module"
+          },
+          "title_en": {
+            "type": "string",
+            "title": "Title En"
+          },
+          "title_hi": {
+            "type": "string",
+            "title": "Title Hi"
+          },
+          "detail_en": {
+            "type": "string",
+            "title": "Detail En"
+          },
+          "detail_hi": {
+            "type": "string",
+            "title": "Detail Hi"
+          },
+          "entity_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Type"
+          },
+          "entity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Id"
+          },
+          "severity": {
+            "type": "string",
+            "title": "Severity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "at",
+          "module",
+          "title_en",
+          "title_hi",
+          "detail_en",
+          "detail_hi",
+          "severity"
+        ],
+        "title": "FarmerActivityEventOut"
+      },
+      "FarmerActivityFeedResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FarmerActivityEventOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "next_since_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Since Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "FarmerActivityFeedResponse"
+      },
       "FarmerAlertItem": {
         "properties": {
           "trigger_id": {
@@ -15321,6 +15983,100 @@
         },
         "type": "object",
         "title": "FarmerUpdate"
+      },
+      "FastForwardJobRequest": {
+        "properties": {
+          "booking_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Booking Id"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "clean",
+              "critical_flag",
+              "disputed"
+            ],
+            "title": "Outcome",
+            "default": "clean"
+          }
+        },
+        "type": "object",
+        "required": [
+          "booking_id"
+        ],
+        "title": "FastForwardJobRequest"
+      },
+      "FastForwardJobResponse": {
+        "properties": {
+          "booking_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Booking Id"
+          },
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          },
+          "job_status": {
+            "type": "string",
+            "title": "Job Status"
+          },
+          "invoice_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoice Id"
+          },
+          "invoice_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoice Number"
+          },
+          "steps_performed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Steps Performed"
+          },
+          "flags": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Flags"
+          }
+        },
+        "type": "object",
+        "required": [
+          "booking_id",
+          "job_id",
+          "outcome",
+          "job_status",
+          "steps_performed",
+          "flags"
+        ],
+        "title": "FastForwardJobResponse"
       },
       "FieldCreate": {
         "properties": {
@@ -16456,6 +17212,485 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "ImpactAgriPulseMetrics": {
+        "properties": {
+          "known_acres": {
+            "type": "number",
+            "title": "Known Acres"
+          },
+          "expected_additional_acres": {
+            "type": "number",
+            "title": "Expected Additional Acres"
+          },
+          "shortage_days": {
+            "type": "integer",
+            "title": "Shortage Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "known_acres",
+          "expected_additional_acres",
+          "shortage_days"
+        ],
+        "title": "ImpactAgriPulseMetrics"
+      },
+      "ImpactAgriPulseSummary": {
+        "properties": {
+          "data_source": {
+            "type": "string",
+            "title": "Data Source"
+          },
+          "village_status": {
+            "type": "string",
+            "title": "Village Status"
+          },
+          "cumulative_mm": {
+            "type": "number",
+            "title": "Cumulative Mm"
+          },
+          "threshold_mm": {
+            "type": "number",
+            "title": "Threshold Mm"
+          },
+          "expected_cross_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Cross Date"
+          },
+          "before": {
+            "$ref": "#/components/schemas/ImpactAgriPulseMetrics"
+          },
+          "after": {
+            "$ref": "#/components/schemas/ImpactAgriPulseMetrics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data_source",
+          "village_status",
+          "cumulative_mm",
+          "threshold_mm",
+          "before",
+          "after"
+        ],
+        "title": "ImpactAgriPulseSummary"
+      },
+      "ImpactBillingLine": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "formula": {
+            "type": "string",
+            "title": "Formula"
+          },
+          "qty": {
+            "type": "string",
+            "title": "Qty"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "rate": {
+            "type": "string",
+            "title": "Rate"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "description",
+          "formula",
+          "qty",
+          "unit",
+          "rate",
+          "amount"
+        ],
+        "title": "ImpactBillingLine"
+      },
+      "ImpactBillingSummary": {
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ImpactBillingLine"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "total": {
+            "type": "string",
+            "title": "Total"
+          },
+          "tax": {
+            "type": "string",
+            "title": "Tax",
+            "default": "0.00"
+          },
+          "group_rate_applied": {
+            "type": "boolean",
+            "title": "Group Rate Applied"
+          },
+          "group_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Name"
+          },
+          "effective_rate": {
+            "type": "string",
+            "title": "Effective Rate"
+          },
+          "is_estimate": {
+            "type": "boolean",
+            "title": "Is Estimate",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "lines",
+          "total",
+          "group_rate_applied",
+          "effective_rate"
+        ],
+        "title": "ImpactBillingSummary"
+      },
+      "ImpactBookingSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "service_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Service Id"
+          },
+          "service_code": {
+            "type": "string",
+            "title": "Service Code"
+          },
+          "service_name": {
+            "type": "string",
+            "title": "Service Name"
+          },
+          "farmer_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Farmer Id"
+          },
+          "farmer_name": {
+            "type": "string",
+            "title": "Farmer Name"
+          },
+          "village_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Village Id"
+          },
+          "village_name": {
+            "type": "string",
+            "title": "Village Name"
+          },
+          "area_acres": {
+            "type": "string",
+            "title": "Area Acres"
+          },
+          "entered_value": {
+            "type": "string",
+            "title": "Entered Value"
+          },
+          "entered_unit": {
+            "type": "string",
+            "title": "Entered Unit"
+          },
+          "requested_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Requested Date"
+          },
+          "est_duration_minutes": {
+            "type": "integer",
+            "title": "Est Duration Minutes"
+          },
+          "est_amount": {
+            "type": "string",
+            "title": "Est Amount"
+          },
+          "is_estimate": {
+            "type": "boolean",
+            "title": "Is Estimate",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "service_id",
+          "service_code",
+          "service_name",
+          "farmer_id",
+          "farmer_name",
+          "village_id",
+          "village_name",
+          "area_acres",
+          "entered_value",
+          "entered_unit",
+          "requested_date",
+          "est_duration_minutes",
+          "est_amount"
+        ],
+        "title": "ImpactBookingSummary"
+      },
+      "ImpactDisplacedBooking": {
+        "properties": {
+          "booking_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Booking Id"
+          },
+          "farmer_name": {
+            "type": "string",
+            "title": "Farmer Name"
+          },
+          "village_name": {
+            "type": "string",
+            "title": "Village Name"
+          },
+          "old_rank": {
+            "type": "integer",
+            "title": "Old Rank"
+          },
+          "new_rank": {
+            "type": "integer",
+            "title": "New Rank"
+          }
+        },
+        "type": "object",
+        "required": [
+          "booking_id",
+          "farmer_name",
+          "village_name",
+          "old_rank",
+          "new_rank"
+        ],
+        "title": "ImpactDisplacedBooking"
+      },
+      "ImpactFairQueueSummary": {
+        "properties": {
+          "in_queue": {
+            "type": "boolean",
+            "title": "In Queue"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "queue_size": {
+            "type": "integer",
+            "title": "Queue Size"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "factors": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Factors"
+          },
+          "urgency_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Urgency Source"
+          },
+          "flags": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Flags"
+          },
+          "displaced_count": {
+            "type": "integer",
+            "title": "Displaced Count",
+            "default": 0
+          },
+          "displaced_top_5": {
+            "items": {
+              "$ref": "#/components/schemas/ImpactDisplacedBooking"
+            },
+            "type": "array",
+            "title": "Displaced Top 5"
+          }
+        },
+        "type": "object",
+        "required": [
+          "in_queue",
+          "queue_size"
+        ],
+        "title": "ImpactFairQueueSummary"
+      },
+      "ImpactFieldProofSummary": {
+        "properties": {
+          "billing_basis": {
+            "type": "string",
+            "title": "Billing Basis"
+          },
+          "required_photo_categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Required Photo Categories"
+          },
+          "required_evidence": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Required Evidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "billing_basis",
+          "required_photo_categories",
+          "required_evidence"
+        ],
+        "title": "ImpactFieldProofSummary"
+      },
+      "ImpactGeoRouteSummary": {
+        "properties": {
+          "nearest_machines": {
+            "items": {
+              "$ref": "#/components/schemas/ImpactNearestMachine"
+            },
+            "type": "array",
+            "title": "Nearest Machines"
+          },
+          "depot_travel_minutes": {
+            "type": "number",
+            "title": "Depot Travel Minutes"
+          },
+          "route": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route"
+          }
+        },
+        "type": "object",
+        "required": [
+          "depot_travel_minutes"
+        ],
+        "title": "ImpactGeoRouteSummary"
+      },
+      "ImpactNearestMachine": {
+        "properties": {
+          "machine_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Machine Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "current_village_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Village Name"
+          },
+          "travel_minutes": {
+            "type": "number",
+            "title": "Travel Minutes"
+          },
+          "feasible": {
+            "type": "boolean",
+            "title": "Feasible"
+          },
+          "earliest_feasible_start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earliest Feasible Start"
+          }
+        },
+        "type": "object",
+        "required": [
+          "machine_id",
+          "code",
+          "type",
+          "travel_minutes",
+          "feasible"
+        ],
+        "title": "ImpactNearestMachine"
       },
       "InboundConvertResponse": {
         "properties": {
@@ -21764,6 +22999,19 @@
           "expires_at"
         ],
         "title": "ReportShareOut"
+      },
+      "ResetShowcaseRequest": {
+        "properties": {
+          "confirm": {
+            "type": "string",
+            "title": "Confirm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "confirm"
+        ],
+        "title": "ResetShowcaseRequest"
       },
       "ResourceFeasibilityResult": {
         "properties": {
