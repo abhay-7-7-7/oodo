@@ -451,10 +451,10 @@ export const en = {
     paymentHistory: 'Payment History',
   },
   seams: {
-    simulateRainfall: 'Simulate rainfall (coming soon)',
-    breakMachine: 'Break a machine (coming soon)',
+    simulateRainfall: 'Simulate rainfall',
+    breakMachine: 'Break a machine',
     devDrawerTitle: 'Developer Demo Controls',
-    devDrawerNote: 'Reserved slots for upcoming simulation features.',
+    devDrawerNote: 'Interactive scenario and fault injection controls for demos.',
   },
   publicReport: {
     title: 'Dharti Operations Report',

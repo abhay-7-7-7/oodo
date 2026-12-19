@@ -18,6 +18,7 @@
     "test:e2e": "playwright test",
     "e2e:real": "playwright test -c playwright.real.config.ts",
     "check:contract": "node scripts/check-contract.mjs",
+    "i18n:check": "node scripts/check-i18n.mjs",
     "gen:api": "openapi-typescript contracts/openapi.json -o src/lib/api/schema.d.ts"
   },
   "dependencies": {

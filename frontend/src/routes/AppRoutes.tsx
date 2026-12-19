@@ -8,17 +8,38 @@ import { LoginPage } from '@/features/auth/LoginPage';
 import { UiKitPage } from '@/features/kit/UiKitPage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { ActivityPage } from '@/features/activity/ActivityPage';
+import { RouteFeedback } from '@/components/shared/RouteFeedback';
+import { InboxPage } from '@/features/inbox/InboxPage';
+import { BookingsPage } from '@/features/bookings/pages/BookingsPage';
+import { BookingWizard } from '@/features/bookings/components/BookingWizard';
+import { BookingQueuePage } from '@/features/bookings/pages/BookingQueuePage';
 
 const DemoSplitPage = lazy(() =>
   import('@/features/demo/DemoSplitPage').then((m) => ({ default: m.DemoSplitPage })),
 );
-import { MapPage } from '@/features/map/pages/MapPage';
-import { InboxPage } from '@/features/inbox/InboxPage';
-import { BookingsPage } from '@/features/bookings/pages/BookingsPage';
-import { BookingWizard } from '@/features/bookings/components/BookingWizard';
-import { BookingDetailPage } from '@/features/bookings/pages/BookingDetailPage';
-import { BookingQueuePage } from '@/features/bookings/pages/BookingQueuePage';
-import { SchedulerPage } from '@/features/bookings/pages/SchedulerPage';
+const MapPage = lazy(() =>
+  import('@/features/map/pages/MapPage').then((m) => ({ default: m.MapPage })),
+);
+const BookingDetailPage = lazy(() =>
+  import('@/features/bookings/pages/BookingDetailPage').then((m) => ({ default: m.BookingDetailPage })),
+);
+const SchedulerPage = lazy(() =>
+  import('@/features/bookings/pages/SchedulerPage').then((m) => ({ default: m.SchedulerPage })),
+);
+const ReportsPage = lazy(() =>
+  import('@/features/reports/ReportsPage').then((m) => ({ default: m.ReportsPage })),
+);
+const AgriPulseCommandPage = lazy(() =>
+  import('@/features/agripulse/AgriPulseCommandPage').then((m) => ({ default: m.AgriPulseCommandPage })),
+);
+const AgriPulsePlanPage = lazy(() =>
+  import('@/features/agripulse/AgriPulsePlanPage').then((m) => ({ default: m.AgriPulsePlanPage })),
+);
+const AgriPulseMaintenancePage = lazy(() =>
+  import('@/features/agripulse/AgriPulseMaintenancePage').then((m) => ({
+    default: m.AgriPulseMaintenancePage,
+  })),
+);
 import { JobsPage } from '@/features/jobs/pages/JobsPage';
 import { JobDetailPage } from '@/features/jobs/pages/JobDetailPage';
 import { EvidenceReviewPage } from '@/features/fieldproof/EvidenceReviewPage';
@@ -35,14 +56,10 @@ import { FuelPage } from '@/features/fleet/pages/FuelPage';
 import { ToolsPage } from '@/features/tools/ToolsPage';
 import { DuesPage, InvoiceDetailPage, InvoicesPage } from '@/features/billing/pages/BillingPages';
 import { FinancePage } from '@/features/finance/FinancePage';
-import { ReportsPage } from '@/features/reports/ReportsPage';
 import { PublicReportPage } from '@/features/reports/PublicReportPage';
 import { PublicQueuePage } from '@/features/fairqueue/PublicQueuePage';
 import { FairQueueConfigPage } from '@/features/fairqueue/FairQueueConfigPage';
 import { FeatureDirectoryPage } from '@/features/system/FeatureDirectoryPage';
-import { AgriPulseCommandPage } from '@/features/agripulse/AgriPulseCommandPage';
-import { AgriPulsePlanPage } from '@/features/agripulse/AgriPulsePlanPage';
-import { AgriPulseMaintenancePage } from '@/features/agripulse/AgriPulseMaintenancePage';
 import {
   AgriPulseRainfallPage,
   AgriPulseRulesPage,
@@ -71,9 +88,15 @@ import {
   FarmerToolsPage,
 } from '@/features/farmer/FarmerPages';
 
+function LazyRoute({ children }: { children: React.ReactNode }) {
+  return <Suspense fallback={<Skeleton className="h-96 w-full rounded-3xl" />}>{children}</Suspense>;
+}
+
 export function AppRoutes() {
   return (
-    <Routes>
+    <>
+      <RouteFeedback />
+      <Routes>
       {/* Public Routes */}
       <Route path="/login" element={<LoginPage />} />
       <Route path="/r/:token" element={<PublicReportPage />} />
@@ -97,21 +120,21 @@ export function AppRoutes() {
               }
             />
             <Route path="/features" element={<FeatureDirectoryPage />} />
-            <Route path="/agripulse" element={<AgriPulseCommandPage />} />
-            <Route path="/agripulse/plans" element={<AgriPulsePlanPage />} />
-            <Route path="/agripulse/plans/:id" element={<AgriPulsePlanPage />} />
-            <Route path="/agripulse/maintenance" element={<AgriPulseMaintenancePage />} />
+            <Route path="/agripulse" element={<LazyRoute><AgriPulseCommandPage /></LazyRoute>} />
+            <Route path="/agripulse/plans" element={<LazyRoute><AgriPulsePlanPage /></LazyRoute>} />
+            <Route path="/agripulse/plans/:id" element={<LazyRoute><AgriPulsePlanPage /></LazyRoute>} />
+            <Route path="/agripulse/maintenance" element={<LazyRoute><AgriPulseMaintenancePage /></LazyRoute>} />
             <Route path="/agripulse/rainfall" element={<AgriPulseRainfallPage />} />
             <Route path="/agripulse/rules" element={<AgriPulseRulesPage />} />
             <Route path="/agripulse/settings" element={<AgriPulseSettingsPage />} />
-            <Route path="/map" element={<MapPage />} />
+            <Route path="/map" element={<LazyRoute><MapPage /></LazyRoute>} />
             <Route path="/inbox" element={<InboxPage />} />
             <Route path="/bookings" element={<BookingsPage />} />
             <Route path="/bookings/new" element={<BookingWizard />} />
             <Route path="/bookings/queue" element={<BookingQueuePage />} />
             <Route path="/fairqueue/config" element={<FairQueueConfigPage />} />
-            <Route path="/bookings/:id" element={<BookingDetailPage />} />
-            <Route path="/schedule" element={<SchedulerPage />} />
+            <Route path="/bookings/:id" element={<LazyRoute><BookingDetailPage /></LazyRoute>} />
+            <Route path="/schedule" element={<LazyRoute><SchedulerPage /></LazyRoute>} />
             <Route path="/jobs" element={<JobsPage />} />
             <Route path="/jobs/:id" element={<JobDetailPage />} />
             <Route path="/evidence/review" element={<EvidenceReviewPage />} />
@@ -125,7 +148,7 @@ export function AppRoutes() {
             <Route path="/billing/invoices/:id" element={<InvoiceDetailPage />} />
             <Route path="/dues" element={<DuesPage />} />
             <Route path="/finance" element={<FinancePage />} />
-            <Route path="/reports" element={<ReportsPage />} />
+            <Route path="/reports" element={<LazyRoute><ReportsPage /></LazyRoute>} />
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/audit-log" element={<AuditLogPage />} />
             <Route path="/geo-settings" element={<GeoSettingsPage />} />
@@ -170,5 +193,6 @@ export function AppRoutes() {
 
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
+    </>
   );
 }

@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { Languages, Moon, Phone, ShieldCheck, Sun, Tractor } from 'lucide-react';
+import { ServerStatusBanner } from '@/components/shared/ServerStatusBanner';
 import {
   Button,
   Card,
@@ -137,7 +138,9 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col justify-between p-4 sm:p-8">
+    <div className="min-h-screen bg-background flex flex-col">
+      <ServerStatusBanner />
+      <div className="flex-1 flex flex-col justify-between p-4 sm:p-8">
       <header className="flex items-center justify-between max-w-5xl w-full mx-auto">
         <div className="flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-neu-raised-sm">
@@ -170,13 +173,34 @@ export function LoginPage() {
         </div>
       </header>
 
-      <main className="flex-1 flex items-center justify-center py-8">
-        <div className="w-full max-w-md space-y-5">
-          <div className="text-center space-y-1.5">
+      <main className="flex-1 flex items-center justify-center py-6">
+        <div className="w-full max-w-md space-y-4">
+          <div className="text-center space-y-2">
+            <div className="mx-auto w-full max-w-[260px] rounded-2xl border border-border/60 bg-card/60 p-2 shadow-neu-raised-sm">
+              <svg
+                viewBox="0 0 260 76"
+                className="w-full h-auto"
+                role="img"
+                aria-label="Calm Indore farmland illustration"
+              >
+                <defs>
+                  <linearGradient id="dhartiSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="hsl(var(--primary) / 0.14)" />
+                    <stop offset="100%" stopColor="hsl(var(--background))" />
+                  </linearGradient>
+                </defs>
+                <rect width="260" height="76" rx="12" fill="url(#dhartiSky)" />
+                <circle cx="218" cy="20" r="10" fill="hsl(var(--warning) / 0.55)" />
+                <path d="M0 54 Q65 36 135 50 T260 44 L260 76 L0 76 Z" fill="hsl(var(--primary) / 0.25)" />
+                <path d="M0 60 Q90 48 180 60 T260 56 L260 76 L0 76 Z" fill="hsl(var(--primary) / 0.45)" />
+                <path d="M35 66 Q130 56 235 68" stroke="hsl(var(--primary))" strokeWidth="1.5" strokeDasharray="4 4" fill="none" />
+              </svg>
+            </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
               {t('app.name')} · {t('app.subtitle')}
             </h1>
-            <p className="text-sm text-muted-foreground">{t('app.tagline')}</p>
+            <p className="text-sm font-semibold text-primary">{t('brand.tagline')}</p>
+            <p className="text-xs text-muted-foreground">{t('app.tagline')}</p>
           </div>
 
           <Card variant="flat" className="rounded-[24px] border border-border/70 p-1">
@@ -349,6 +373,7 @@ export function LoginPage() {
       <footer className="text-center text-xs text-muted-foreground">
         Dharti Agri Rentals · Indore, Madhya Pradesh
       </footer>
+      </div>
     </div>
   );
 }

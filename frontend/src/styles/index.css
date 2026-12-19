@@ -257,7 +257,15 @@
   }
 }
 
-/* Print stylesheet for Invoices & Public Report */
+/* Sticky table headers across staff tables */
+thead th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: hsl(var(--card));
+}
+
+/* Print stylesheet for Invoices, Evidence Packs, Plans & Public Report */
 @media print {
   aside,
   header,

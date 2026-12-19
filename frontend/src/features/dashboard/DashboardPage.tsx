@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Suspense, lazy, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -75,7 +75,9 @@ import { DataSourceChip } from '@/features/agripulse/DataSourceBanner';
 import { formatINR, formatINRCompact } from '@/lib/money';
 import { formatDateTimeIST, formatTimeIST, todayIST } from '@/lib/dates';
 import { downloadBlob } from '@/lib/format';
-import { GeoMap } from '@/features/map/components/GeoMap';
+const GeoMap = lazy(() =>
+  import('@/features/map/components/GeoMap').then((m) => ({ default: m.GeoMap })),
+);
 import { PageHeader } from '@/components/shared/LayoutHelpers';
 import { EvidenceIntegrityWidget } from '@/features/fieldproof/FieldProofWidgets';
 import { LiveActivityFeed } from '@/features/activity/LiveActivityFeed';
@@ -328,12 +330,14 @@ export function DashboardPage() {
               {t('dashboard.expandMap')}
             </Button>
           </div>
-          <GeoMap
-            height={440}
-            focusVillageId={focusVillageId}
-            locationKindFilter={locationKindFilter}
-            compact
-          />
+          <Suspense fallback={<Skeleton className="h-[440px] w-full rounded-3xl" />}>
+            <GeoMap
+              height={440}
+              focusVillageId={focusVillageId}
+              locationKindFilter={locationKindFilter}
+              compact
+            />
+          </Suspense>
           {duesChartData.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5 px-1 pt-1">
               {duesChartData.map((row) => (

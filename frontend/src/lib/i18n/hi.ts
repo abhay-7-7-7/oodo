@@ -449,10 +449,10 @@ export const hi = {
     paymentHistory: 'भुगतान इतिहास',
   },
   seams: {
-    simulateRainfall: 'बारिश सिम्युलेट करें (जल्द)',
-    breakMachine: 'मशीन ख़राब करें (जल्द)',
+    simulateRainfall: 'बारिश सिम्युलेट करें',
+    breakMachine: 'मशीन ख़राब करें',
     devDrawerTitle: 'डेवलपर डेमो कंट्रोल',
-    devDrawerNote: 'आगामी सिम्युलेशन फ़ीचर्स के लिए आरक्षित स्थान।',
+    devDrawerNote: 'डेमो के लिए रीयल-टाइम परिदृश्य और फॉल्ट नियंत्रण।',
   },
   publicReport: {
     title: 'धरती संचालन रिपोर्ट',
