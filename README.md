@@ -1,201 +1,284 @@
-# Dharti Agri Rentals — Base Backend
+# Dharti Agri Rentals (धरती एग्री रेंटल्स)
 
-Production-ready base backend for **Dharti Agri Rentals**, a farm-machinery rental management platform serving ~1,200 small farmers across 40 villages near Indore (MP).
+**Travel-aware dispatch, explainable booking queues, tamper-evident job proof, and weather-triggered fleet planning for rural farm-machinery rentals.**
 
-Built with Python 3.12, FastAPI, SQLAlchemy 2.0 (sync, psycopg3), Alembic, Pydantic v2, PostgreSQL 16 (`btree_gist`), pytest, ruff, and Docker Compose.
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)](pyproject.toml)
+[![React 18 + TypeScript](https://img.shields.io/badge/React-18.3_%2B_TS_5.7-61DAFB?logo=react&logoColor=black)](frontend/package.json)
+[![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16_%2B_btree__gist-4169E1?logo=postgresql&logoColor=white)](alembic/versions/0001_initial.py)
+[![OpenAPI](https://img.shields.io/badge/OpenAPI-171_Paths_%2F_210_Ops-6BA539?logo=openapiinitiative&logoColor=white)](openapi.json)
+[![i18n EN/HI](https://img.shields.io/badge/i18n-EN_%2F_%E0%A4%B9%E0%A4%BF%E0%A4%82_523_keys-FF9933)](frontend/package.json)
+[![Algorithm Coverage](https://img.shields.io/badge/Algorithms_Coverage-96%25-2EA44F)](app/algorithms/)
 
-## Architecture
+---
 
-Modular monolith under `app/modules/<name>/{models,schemas,service,router}.py` (plus isolated pure algorithms in `app/algorithms/`):
+## Table of Contents
 
-- `auth` — JWT staff login, OTP login (farmers/operators via `DEV_FIXED_OTP`), `/auth/me`
-- `master` — villages, farmer groups & override rates, farmers (phone dedupe, fields/history/ledger), fields (acre/bigha conversion), services & requirements
-- `fleet` — machines (`current_village_id` tracking), operators (leaves & payroll), tool items, fuel logs, breakdowns (auto-releases allocations), service logs, spare parts
-- `geo` — static 7-village + depot road graph (`data/geo_static.json`), `ETag`/`304` cached matrices, travel-aware scheduling, `GET /geo/*`, owner-only `DEMO_TOOLS` helpers
-- `fairqueue` — transparent multi-factor priority queue, `IndexedMaxHeap`, starvation guard, reasoned overrides, `exclude_booking_ids` counterfactual ranking
-- `fieldproof` — append-only trigger-protected evidence/records, SHA-256 hash chains, boundary polygons, anomaly flags, daily Merkle anchors
-- `agripulse` — simulated/manual/Open-Meteo rainfall triggers, demand vs capacity planning, rule-based maintenance MTBF outlook
-- `activity` — bilingual EN/HI live activity feed (`GET /activity`, `GET /activity/farmer`, 2,000-row cap) via `ActivityEventPublisher`
-- `intake` — inbound requests inbox (missed calls, WhatsApp voice/text, walk-in) with convert & dismiss
-- `bookings` — booking lifecycle, bulk bookings, FIFO/FairQueue queue, availability check, `GET /bookings/{id}/impact`, transactional scheduling with Postgres `EXCLUDE USING gist` double-booking guarantee
-- `jobs` — start, downtime, photo upload, complete, confirm (accept/dispute), resolve dispute, auto-invoice, auto straw-reaper follow-up after combine verification
-- `tools` — small tool checkout (Rs 1,000 deposit) and return (late days × Rs 300 invoice, damage deduction, refund)
-- `billing` — sequential GST-free invoices (`DH-YYYY-NNNNNN`), payments (partial, oldest-first farmer allocation, reverse with audit), dues, reminders
-- `money` — expenses, loans & EMI payments, subsidies
-- `reports` — dashboard summary, machine metrics, dues by village, shareable public read-only report tokens, CSV exports
-- `notifications` — Hindi templates (mock sender), append-only `audit_log`, `POST /admin/run-daily-tasks`
+- [What Is Dharti?](#what-is-dharti)
+- [Role Portals & User Experience](#role-portals--user-experience)
+- [The Four Intelligence Engines](#the-four-intelligence-engines)
+- [Core Platform Features](#core-platform-features)
+- [System Architecture & Modular Monolith](#system-architecture--modular-monolith)
+- [Quick Start](#quick-start)
+- [Demo Mode, Showcase Data & Credentials](#demo-mode-showcase-data--credentials)
+- [Database & Supabase Hardening](#database--supabase-hardening)
+- [Commands & Verification](#commands--verification)
+- [Documentation Map](#documentation-map)
+- [Geo Assumptions](#geo-assumptions)
+- [Platform Assumptions](#platform-assumptions)
 
-### Documentation Map
+---
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — system & sequence Mermaid diagrams, DSA complexity table, extensibility seams, demo assumptions
-- [docs/COVERAGE_MATRIX.md](docs/COVERAGE_MATRIX.md) — end-to-end table of features, endpoints, tables, algorithms, and tests
-- [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) — live judge walkthrough & stable showcase credentials
-- [docs/QA_CHEATSHEET.md](docs/QA_CHEATSHEET.md) — architecture, concurrency, security, and honesty Q&A
-- [docs/GEOROUTE.md](docs/GEOROUTE.md) | [docs/FAIRQUEUE.md](docs/FAIRQUEUE.md) | [docs/FIELDPROOF.md](docs/FIELDPROOF.md) | [docs/AGRIPULSE.md](docs/AGRIPULSE.md)
+## What Is Dharti?
 
-### Extensibility Seams (`app/core/strategies.py`)
+Smallholder farming around Indore (Kharif **soybean** in monsoon, Rabi **wheat** in winter) runs on tight weather windows. When operations depend on phone notebooks and paper receipts, four failures repeat every season:
 
-Services depend only on these interfaces (default dumb implementations only):
-- `QueueStrategy` — `FIFOQueueStrategy` (ordered by `created_at`)
-- `AllocationStrategy` — `FirstAvailableAllocationStrategy`
-- `TravelTimeProvider` — `FixedBufferTravelTimeProvider` (30 min from `TRAVEL_BUFFER_MINUTES`)
-- `DurationEstimator` — `ThroughputDurationEstimator` (`area / throughput_acres_per_hour`, rounded up)
-- `EventPublisher` — `LoggingEventPublisher` (no-op logger)
-- `StorageBackend` — `LocalDiskStorageBackend` (local disk served at `/media`)
-- `NotificationSender` — `MockNotificationSender` (writes notification row and marks `sent`)
+1. **Lost & biased requests:** Missed calls go unlogged and vocal repeat callers jump ahead of small first-time farmers.
+2. **Double-bookings & travel surprises:** Dispatchers book a tractor in two places at once or ignore muddy rural road delays between villages.
+3. **Meter, acreage & photo disputes:** Farmers contest inflated hour meters, operators contest unbillable black-soil stuck time, and photos get reused.
+4. **Reactive monsoon rushes:** After 100 mm rain triggers sowing across villages, tractors sit parked in the wrong clusters while demand spikes.
+
+**Dharti Agri Rentals** solves this end-to-end across a **FastAPI + PostgreSQL (`btree_gist`) backend** (`16` domain modules, `58` tables, `10` Alembic migrations, `171` OpenAPI paths) and a **React + Vite + TypeScript neumorphic frontend** (`62` routes, `523` bilingual English/Hindi keys, MSW offline demo support).
+
+---
+
+## Role Portals & User Experience
+
+| Role | Shell / UI | Primary Capabilities |
+|---|---|---|
+| **Owner** | `StaffShell` (Desktop) | Full operational control, FairQueue weight tuning & accountable overrides, FieldProof tolerance settings & billing adjustments, GeoRoute road/speed admin, finance/loans/subsidies, and live demo tools (`/demo`). |
+| **Manager** | `StaffShell` (Desktop) | Day-to-day dispatch across inbox, bookings, scheduler, FairQueue allocation, FieldProof review queue, AgriPulse demand plans, fleet, small tools, billing, dues, and reports. |
+| **Mechanic** | `StaffShell` (Fleet-scoped) | Lands directly on `/fleet/machines` to triage breakdowns, log repairs/services, track diesel refills, and manage spare parts reorder levels. |
+| **Operator** | `OperatorShell` (Mobile, HI default) | 44 px touch targets for **Today's Jobs**, FieldProof start/downtime/GPS boundary-trace/SHA-256 photo stepper, 30-min windowed amendments, fuel logs, and earnings check. |
+| **Farmer** | `FarmerShell` (Mobile, HI default) | AgriPulse rain alerts, Bigha/Acre field booking wizard, live FairQueue `#rank of N` tracker (no raw scores), FieldProof evidence gallery & confirmation, GST-free UPI bills with formula breakdown, and small-tool status. |
+| **Public / Judge** | Standalone Routes | Privacy-safe public queue board (`/queue`), expiring shared financial reports (`/r/:token`), and side-by-side **Phone + Staff Ripple Split Screen** (`/demo`). |
+
+---
+
+## The Four Intelligence Engines
+
+All algorithmic logic lives in **`app/algorithms/`** with **zero FastAPI, SQLAlchemy, or database imports** (`96%` statement coverage across `1,372` statements), isolated behind clean service interfaces in [`app/core/strategies.py`](app/core/strategies.py).
+
+| Engine | Problem Solved | Key Math / Logic | From-Scratch DSA (`app/algorithms/`) | Verified Highlight |
+|---|---|---|---|---|
+| **GeoRoute** | Prevents double-booking & village-to-village late arrivals | Undirected road graph (`haversine * 1.3`); edge weight `minutes = (km / speed) * 60 * road_factor * condition_factor * rain_multiplier`; `pg_advisory_xact_lock` + DB `EXCLUDE USING gist` | `WeightedGraph` (`graph.py`), `dijkstra` / `all_pairs` (`dijkstra.py`), `bisect` feasibility (`feasibility.py`) | Saves **102.0 min** on `Betma → Mhow` by bypassing the `kachha` track; cuts simulated late arrivals from **175 → 0** (`100%` on-time). |
+| **FairQueue** | Transparent, starvation-free priority dispatch | `P = 0.30*U + 0.25*W + 0.20*F + 0.15*G + 0.10*D`; starvation guard (`wait > 96 h`); owner `pin_top`/`demote` overrides (min 10-char reason, max `3/day`) | `IndexedMaxHeap` (`O(n)` Floyd heapify, `O(log n)` ops, `O(k log n)` `top_k`), `rank_queue`, `jain_index` | Ranks 5,000 bookings `< 1 s`; cuts deadline misses (`62.17% → 57.33%`) and prioritizes first-time farmers (`F = 1/(1+served)`). |
+| **FieldProof** | Tamper-evident completion proof & zero-dispute billing | Append-only Postgres triggers (`BEFORE UPDATE OR DELETE`); client + server SHA-256 verification; 12 deterministic anomaly flags; Decimal `ROUND_HALF_UP` GST-free invoices | Per-job SHA-256 `hashchain.py`, binary `merkle.py` (`O(n)`/`O(log n)`), equirectangular Shoelace `polygon.py` (`O(n²)` simple check) | Catches reused photos (`PHOTO_DUPLICATE`), blocks stale farmer confirmations (`409 STALE_RECORD`), and anchors daily Merkle roots. |
+| **AgriPulse** | Weather-triggered demand & rule-based maintenance planning | Prefix-sum rainfall crossing (`100 mm` sowing / harvest windows); explicit `is_assumption` demand & bottleneck capacity; `>= 3`-event MTBF & risk grading | Prefix sums + `bisect` `first_crossing_index` (`O(log n)`), sliding-window `rolling_sum` (`O(n)`), greedy nearest-idle pre-positioning | Monsoon Onset (`seed=1`) crosses `100 mm` strictly on Day 5 for **Depalpur, Gautampura, Betma**; clear `data_source` honesty chips (`simulated \| manual \| open_meteo`). |
+
+### Live Activity Feed & Per-Booking Impact View
+- **Live Activity (`app/modules/activity/`):** Bilingual EN/HI `activity_events` stream (2,000-row rolling cap) emitted across modules—even recording rejected `409 TRAVEL_INFEASIBLE` attempts in a separate transaction (`separate_tx=True`) so dispatchers see near-misses immediately.
+- **Impact View (`GET /api/v1/bookings/{id}/impact`):** Evaluates counterfactual FairQueue rank displacement (`displaced_top_5`), GeoRoute nearest-feasible machines, AgriPulse before/after demand & shortage impact, and FieldProof billing preview in one drawer.
+
+---
+
+## Core Platform Features
+
+- **No-Lost-Request Intake (`/inbox`):** Logs missed calls, WhatsApp voice/text notes, and walk-ins with 1-click conversion into bookings.
+- **Bookings & Bulk Group Orders (`/bookings`):** Supports single bookings, Sarpanch group bulk batches (`group_rates` override standard pricing), automatic `bigha_to_acre` conversion (storing original entered value & unit), and automatic `straw_reaper` follow-up booking when a `combine_harvester` job is verified (stubble-burning prevention).
+- **Double-Book-Proof Scheduling (`/schedule`):** Allocates primary tractor + implement + operator atomically as PostgreSQL `tstzrange` rows protected by `EXCLUDE USING gist (resource_id WITH =, during WITH &&) WHERE (status = 'active')`.
+- **Small Tool Rentals (`/tools`):** Manages 30 battery sprayers and 10 water pumps with a `₹1,000.00` refundable deposit, `24h`-block `₹300.00/day` late fee invoices, and damage deductions.
+- **Zero-GST Billing, FIFO Dues & Finance (`/billing`, `/dues`, `/finance`):** Sequential `DH-YYYY-NNNNNN` invoices enforcing `tax = "0.00"` (`"Machine hire for farming: no GST"`), Decimal string serialization, oldest-first FIFO farmer payment allocation, `0-30 / 31-90 / 90+` ageing buckets, expenses, loan EMIs, and 40% machinery subsidy tracking.
+- **Fleet, Operators & Audit (`/fleet/*`, `/operators`, `/audit-log`):** Live machine `current_village_id` tracking (auto-moved on job start/completion), breakdowns that safely release future unstarted allocations and notify farmers in Hindi, spare-part reorder alerts, operator shift/leave/payroll payouts, expiring public report shares (`/r/:token`), 8 CSV dataset exports, and append-only `audit_log`.
+
+---
+
+## System Architecture & Modular Monolith
+
+```mermaid
+flowchart TB
+    UI["React 18 + Vite + TS Frontend (:3000)<br/>StaffShell · OperatorShell · FarmerShell · /demo"]
+    API["FastAPI Application (:8000 /api/v1)<br/>Thin Routers · Pydantic v2 · JWT Auth · X-Request-ID"]
+
+    subgraph Modules["16 Domain Modules (app/modules/)"]
+        M1["auth · master · intake · activity · notifications"]
+        M2["bookings · geo · fairqueue · fleet · jobs"]
+        M3["fieldproof · agripulse · tools · billing · money · reports"]
+    end
+
+    Seams["7 Extensibility Seams (app/core/strategies.py)<br/>Queue · Allocation · Travel · Duration · Urgency · Events · Storage/Notify"]
+    Algo["Pure Algorithms (app/algorithms/ — 96% covered)<br/>Graph/Dijkstra/Bisect · IndexedMaxHeap · HashChain/Merkle/Polygon · AgriPulse"]
+    DB[("PostgreSQL 16 (58 tables · btree_gist)<br/>EXCLUDE USING gist · pg_advisory_xact_lock · RLS · Append-Only Triggers")]
+
+    UI -->|"OpenAPI-typed REST + MSW fallback"| API
+    API --> Modules
+    Modules --> Seams
+    Modules --> Algo
+    Modules --> DB
+```
+
+### Extensibility Seams ([`app/core/strategies.py`](app/core/strategies.py))
+
+| Seam | Active Default | Alternate / Pluggable Implementation |
+|---|---|---|
+| `QueueStrategy` | `FairQueueStrategy` (`QUEUE_STRATEGY=fairqueue`) | `FIFOQueueStrategy` (`fifo`) |
+| `AllocationStrategy` | `GeoAllocationStrategy` (`ALLOCATION_STRATEGY=nearest`) | `FirstAvailableAllocationStrategy` (`first`) |
+| `TravelTimeProvider` | `GraphTravelTimeProvider` (`TRAVEL_PROVIDER=graph`) | `FixedBufferTravelTimeProvider` (`fixed`, `30` min) |
+| `UrgencyProvider` | `CropWindowUrgency` | `RainfallUrgency` (AgriPulse crossing boost) |
+| `DurationEstimator` | `ThroughputDurationEstimator` | Custom telemetry estimator |
+| `EventPublisher` | `ActivityEventPublisher` (writes `activity_events`) | `LoggingEventPublisher` |
+| `StorageBackend` & `NotificationSender` | `LocalDiskStorageBackend` (`/media`) & `MockNotificationSender` | Cloud object store / WhatsApp Business API |
+
+---
 
 ## Quick Start
 
-### With Docker Compose (recommended)
+### Option 1: Local Full-Stack (No Docker Required — Supabase or Local Postgres)
+
+1. **Configure environment:**
+   ```bash
+   cp .env.example .env
+   # Set DATABASE_URL and TEST_DATABASE_URL (e.g., Supabase session pooler port 5432 or local Postgres)
+   # Set DEMO_TOOLS=true if running the /demo split screen and dev drawers
+   ```
+
+2. **Install backend & frontend dependencies:**
+   ```bash
+   python -m pip install -e ".[dev]"
+   npm --prefix frontend install
+   ```
+
+3. **Migrate database & seed the showcase dataset:**
+   ```bash
+   alembic upgrade head
+   make showcase        # deterministic seed=7 IST-relative showcase DB (<60s)
+   ```
+
+4. **Launch backend (`:8000`) + frontend (`:3000`) with one command:**
+   ```bash
+   make dev             # runs python -m scripts.dev
+   ```
+   - **Frontend UI:** `http://localhost:3000`
+   - **Judge Split Screen:** `http://localhost:3000/demo` *(requires `DEMO_TOOLS=true` and `VITE_DEMO_TOOLS=true`)*
+   - **Backend Swagger UI:** `http://localhost:8000/docs`
+   - **Health Check:** `http://localhost:8000/api/v1/health`
+
+### Option 2: Frontend-Only Offline Mode (No Database Needed)
+
+Run the full UI powered by deterministic MSW mocks & snapshot data (`frontend/src/mocks/`):
+
+```bash
+npm --prefix frontend run dev:mock
+```
+
+*(If running in live mode and the backend is unreachable, `ServerStatusBanner` also offers a 1-click **"Use offline demo data"** fallback.)*
+
+### Option 3: Docker Compose
 
 ```bash
 cp .env.example .env
-make up          # or: docker compose up --build -d
-make seed-demo   # or: docker compose exec api python -m scripts.seed --demo
-# Full 1,200-farmer dataset:
-docker compose exec api python -m scripts.seed --season
+make up              # docker compose up --build -d (runs migrations via scripts/entrypoint.sh)
+make showcase        # or: make seed-demo
 ```
 
-Migrations run automatically on container start via `scripts/entrypoint.sh`.
+---
 
-- API base: `http://localhost:8000/api/v1`
-- Swagger UI: `http://localhost:8000/docs`
-- Health check: `http://localhost:8000/api/v1/health`
-- Media files: `http://localhost:8000/media/...`
+## Demo Mode, Showcase Data & Credentials
 
-### Seeded Credentials
+[`scripts/seed_showcase.py`](scripts/seed_showcase.py) (`make showcase`, deterministic `seed=7`, IST-relative timestamps) populates the 7 Indore villages + Dharti Yard depot, 25 machines, 10 operators, ~70 farmers, 55+ bookings spanning FairQueue/GeoRoute/FieldProof scenarios (including the `TR-01` Rau `10:00` → Mhow `10:15` travel conflict), and an active AgriPulse Monsoon Onset simulation poised at Day 4.
 
-| Role | Login | Credential |
-|------|-------|------------|
-| Owner | `owner@dharti.test` | `Passw0rd!` |
-| Manager | `manager@dharti.test` | `Passw0rd!` |
-| Mechanic | `mechanic@dharti.test` | `Passw0rd!` |
-| Operator (OTP) | `+919826000001` | `DEV_FIXED_OTP` (`123456`) |
-| Farmer (OTP) | `+919826100001` | `DEV_FIXED_OTP` (`123456`) |
+### Seeded Demo Accounts (`.env.example` Dev Defaults)
 
-## Running Tests & Linting
+| Role | Name | Identifier | Login Method |
+|---|---|---|---|
+| **Owner** | Vikram Joshi | `owner@dharti.test` | Email + dev password (`Passw0rd!` in `seed.py` / `seed_showcase.py`) |
+| **Manager** | Anita Sharma | `manager@dharti.test` | Email + dev password |
+| **Mechanic** | Rakesh Yadav | `mechanic@dharti.test` | Email + dev password |
+| **Operator** | Mohan Singh *(in-progress job)* | `+919826000001` | Phone + `DEV_FIXED_OTP` (`123456`) |
+| **Farmer** | Ramesh Patel *(0 jobs, `F = 1.0`)* | `+919826100001` | Phone + `DEV_FIXED_OTP` (`123456`) |
+| **Farmer (Sarpanch)** | Kailash Verma *(Sanwer Kisan Samuh)* | `+919826100002` | Phone + `DEV_FIXED_OTP` (`123456`) |
+| **Farmer** | Sunita Bai *(awaiting confirmation)* | `+919826100003` | Phone + `DEV_FIXED_OTP` (`123456`) |
 
-```bash
-# Inside Docker:
-docker compose exec api pytest
-docker compose exec api ruff check app scripts tests
-docker compose exec api ruff format --check app scripts tests
+Run `make demo-facts` (`python -m scripts.demo_facts`) to print exact live ranks, travel minutes, and crossing days from the database, and see [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) for the 7-minute presenter walkthrough (backup recording at [`docs/demo-backup.webm`](docs/demo-backup.webm)).
 
-# Or locally (with Postgres 16 running on localhost:5432):
-python -m pip install -e ".[dev]"
-alembic upgrade head
-make test
-make lint
-```
+---
 
-## Export OpenAPI & Smoke Test
+## Database & Supabase Hardening
 
-```bash
-make openapi     # writes openapi.json
-make showcase    # deterministic seed=7 IST-relative showcase DB (<60s)
-make demo-facts  # prints live showcase facts (ranks, nearest machines, crossing day)
-make preflight   # GREEN/RED readiness table across DB, Alembic, modules & secrets
-make perf-check  # p50/p95 latency check across 15 core endpoints
-make smoke       # runs scripts/smoke.sh against http://localhost:8000/api/v1
-make geo-seed         # python -m scripts.seed_geo (loads data/geo_static.json)
-make reset-demo       # python -m scripts.reset_demo_data --yes --mode demo
-make georoute-demo    # python -m scripts.georoute_demo (scenarios a-d)
-make georoute-bench   # python -m scripts.georoute_benchmark (blind vs first vs nearest)
-make geo-demo         # runs scripts/geo_demo.sh
-make fairqueue-demo   # runs scripts/fairqueue_demo.py (20 bookings, dry run + real)
-make fairqueue-bench  # runs scripts/fairqueue_benchmark.py (FIFO vs FairQueue)
-```
-
-## GeoRoute v2 (Static 7 Villages + Depot)
-
-Single source of truth: [data/geo_static.json](data/geo_static.json) (**7 approximate Indore villages + Dharti Yard depot, 11 undirected roads**). Full documentation, Mermaid diagram, complexity table, worked example, and benchmark summary live in [docs/GEOROUTE.md](docs/GEOROUTE.md).
-
-Switch allocation strategy via `.env`: `ALLOCATION_STRATEGY=nearest` (default) or `ALLOCATION_STRATEGY=first`.
-
-> Note: Village coordinates are **approximate** and `bigha_to_acre` values are **illustrative**. Existing database `bigha_to_acre` values are preserved when re-seeding.
-
-## Database (Supabase)
-
-- **Connection pooler:** The backend connects directly as the `postgres` role over Supabase's **session pooler (port `5432`)** with `sslmode=require`, `pool_pre_ping=True`, `pool_size=5`, `max_overflow=5`, and `connect_args={"prepare_threshold": None}` (see [database.py](app/core/database.py)). Session mode preserves advisory locks (`pg_advisory_xact_lock`) and Alembic DDL compatibility.
-- **RLS hardening:** Migration `0003_enable_rls` enables Row Level Security with **no policies** on every table in `public` (and `0005_fairqueue` enables RLS on the 4 new FairQueue tables too). This blocks Supabase's auto-generated `anon`/`authenticated` REST API while the backend `postgres` role bypasses RLS.
-- **FK & query indexes:** Migration `0004_fk_indexes` adds the 8 missing foreign-key indexes and 4 composite query indexes (`bookings(status, requested_date)`, `jobs(operator_id, status)`, `invoices(farmer_id, status)`, `audit_log(entity, entity_id)`).
-- **Test isolation (`dharti_test` schema):** `TEST_DATABASE_URL` points at the `dharti_test` schema. [conftest.py](tests/conftest.py) runs `alembic upgrade head` inside `dharti_test`, sets `search_path TO dharti_test, public, extensions` via a `connect` event listener when the pooler URL omits `options`, and **refuses to run destructive tests** against Supabase's shared `public` schema.
-- **Rebuild from scratch:**
+- **Session Pooler (`port 5432`):** Configured in [`app/core/database.py`](app/core/database.py) with `sslmode=require`, `pool_pre_ping=True`, `pool_size=5`, `max_overflow=5`, and `connect_args={"prepare_threshold": None}`. Session mode preserves `pg_advisory_xact_lock` and Alembic DDL execution.
+- **Row-Level Security Hardening:** Migrations `0003_enable_rls` and later feature revisions enable RLS with **zero policies** on `public` tables, blocking Supabase's auto-generated `anon`/`authenticated` REST API while the backend `postgres` role bypasses RLS.
+- **Foreign Key & Query Indexes:** `0004_fk_indexes` and `0010_demo_polish_activity_and_indexes` index all FKs and hot composite queries (`bookings(status, requested_date)`, `jobs(operator_id, status)`, `invoices(farmer_id, status)`, `audit_log(entity, entity_id)`).
+- **Database Immutability & Overlap Guarantees:** `0001_initial` installs `excl_booking_allocations_no_overlap` (`EXCLUDE USING gist`), and `0008_fieldproof` installs `BEFORE UPDATE OR DELETE` PostgreSQL triggers on `evidence_files`, `job_records`, `job_events`, and `fieldproof_anchors`.
+- **Isolated Test Schema (`dharti_test`):** [`tests/conftest.py`](tests/conftest.py) runs migrations inside `dharti_test` (`search_path TO dharti_test, public, extensions`) and blocks destructive tests from running against `public`.
+- **Rebuild from Scratch:**
   ```bash
   alembic downgrade base
   alembic upgrade head
-  python -m scripts.seed --demo   # or --season
+  make showcase   # or: python -m scripts.seed --demo / --season
   ```
 
-## FairQueue (Transparent Booking Prioritisation)
+---
 
-See [docs/FAIRQUEUE.md](docs/FAIRQUEUE.md) for the full formula, indexed max-heap rationale, complexity table, worked 5-booking example, and starvation/override policy, and [docs/fairqueue_benchmark.md](docs/fairqueue_benchmark.md) for real FIFO vs FairQueue simulation numbers.
+## Commands & Verification
 
-Switch strategy via `.env`: `QUEUE_STRATEGY=fairqueue` (default) or `QUEUE_STRATEGY=fifo`.
+### Backend & Readiness (`Makefile`)
 
-## GeoRoute (Geography & Travel-Aware Scheduling)
+| Command | Purpose |
+|---|---|
+| `make lint` | Run `ruff check` and `ruff format --check` across `app/`, `scripts/`, `tests/` |
+| `make test` | Run `pytest` suite (`pytest --noconftest tests/*algorithm*.py --cov=app/algorithms` for pure DSA coverage) |
+| `make preflight` | Print GREEN/RED readiness checks across DB, Alembic head, env secrets, and static data |
+| `make perf-check` | Benchmark `p50`/`p95` latencies across 15 core endpoints (`scripts/perf_check.py`) |
+| `make openapi` | Regenerate `openapi.json` from FastAPI routes |
+| `make geo-seed` / `make georoute-bench` | Seed static 7-village graph (`data/geo_static.json`) / benchmark travel-blind vs GeoRoute |
+| `make fairqueue-demo` / `make fairqueue-bench` | Run FairQueue allocation demo / benchmark FIFO vs FairQueue |
+| `make fieldproof-demo` / `make agripulse-demo` | Run end-to-end FieldProof & AgriPulse Monsoon Onset CLI demos |
 
-GeoRoute makes scheduling travel-aware using a pure-Python weighted graph and Dijkstra (`heapq`) with zero external graph libraries, no PostGIS, and no tile serving. All `/api/v1/geo` endpoints return standard GeoJSON (`[lng, lat]` order) for frontend OpenStreetMap rendering.
+### Frontend (`frontend/package.json`)
 
-### Seeding the Geo Graph
+| Command (`npm --prefix frontend run ...`) | Purpose |
+|---|---|
+| `dev` / `dev:mock` | Start Vite dev server against live API / MSW mocks |
+| `check:contract` | Verify `frontend/contracts/openapi.json` matches backend `openapi.json` (`gen:api` regenerates TS types) |
+| `i18n:check` | Verify 100% key parity between `en.ts` and `hi.ts` (`523` keys) |
+| `lint` / `typecheck` | Run ESLint (`--max-warnings 0`) and `tsc --noEmit` |
+| `test` | Run Vitest unit & component suite |
+| `test:e2e` / `e2e:real` | Run Playwright E2E + `@axe-core/playwright` against MSW mocks / real backend |
+| `demo:record` | Record the automated golden-path backup video (`docs/demo-backup.webm`) |
 
-```bash
-# Default deterministic haversine * 1.3 winding factor (idempotent, k=4 kNN + bridging edges):
-python -m scripts.seed_geo
+---
 
-# Optional: fetch road distances from public OSRM and cache to data/osrm_cache.json
-# (automatically falls back to haversine on any failure):
-python -m scripts.seed_geo --source osrm
-```
+## Documentation Map
 
-`scripts/seed.py` also calls `seed_geo()` automatically after seeding villages.
+- [`docs/APP_INVENTORY.md`](docs/APP_INVENTORY.md) — complete 10-section factual product inventory (screens, controls, DSA, counts, gaps)
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — system & sequence Mermaid diagrams, DSA complexity tables, extensibility seams
+- [`docs/COVERAGE_MATRIX.md`](docs/COVERAGE_MATRIX.md) — feature-to-endpoint-to-table-to-test traceability matrix
+- [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md) & [`openapi.json`](openapi.json) — authoritative REST contract
+- [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) & [`docs/DEMO_DAY_CHECKLIST.md`](docs/DEMO_DAY_CHECKLIST.md) — 7-minute live demo flow & recovery playbook
+- [`docs/QA_CHEATSHEET.md`](docs/QA_CHEATSHEET.md) — judge Q&A covering locking, DSA choices, threat model, and AgriPulse honesty
+- [`docs/INTEGRATION_REPORT.md`](docs/INTEGRATION_REPORT.md) & [`frontend/README.md`](frontend/README.md) — full-stack contract sync & UI notes
+- Deep dives: [`docs/GEOROUTE.md`](docs/GEOROUTE.md) | [`docs/FAIRQUEUE.md`](docs/FAIRQUEUE.md) | [`docs/FIELDPROOF.md`](docs/FIELDPROOF.md) | [`docs/AGRIPULSE.md`](docs/AGRIPULSE.md)
+- Benchmarks: [`docs/georoute_benchmark.md`](docs/georoute_benchmark.md) | [`docs/fairqueue_benchmark.md`](docs/fairqueue_benchmark.md)
 
-### Switching Travel Providers
+---
 
-Set `TRAVEL_PROVIDER` in `.env` or environment:
-- `TRAVEL_PROVIDER=graph` (default): reads the in-memory all-pairs shortest-path matrix, checks exact previous/next job travel gaps under `pg_advisory_xact_lock`, and uses `0` trailing allocation padding so back-to-back same-village jobs work cleanly.
-- `TRAVEL_PROVIDER=fixed`: uses the fixed `TRAVEL_BUFFER_MINUTES` (default `30`) provider from the base platform.
+## Geo Assumptions
 
-## Geo assumptions
+1. **No PostGIS / no tile server:** Coordinates remain plain `NUMERIC(9,6)` columns (`lat`, `lng`). GeoJSON endpoints emit `[lng, lat]` pairs per RFC 7946; the frontend renders OpenStreetMap tiles with a plain no-tile fallback if offline.
+2. **Static 7-village + depot topology:** [`data/geo_static.json`](data/geo_static.json) defines `Dharti Yard, Indore` (`is_depot=true`, excluded from farmer village lists) and 7 Indore-district villages (`Sanwer`, `Hatod`, `Gautampura`, `Depalpur`, `Betma`, `Rau`, `Mhow`) connected by 11 undirected roads. Coordinates are **approximate** and `bigha_to_acre` factors (`0.30`–`0.50`) are **illustrative** (existing DB factors are preserved on re-seed). An optional `--generate` kNN mode (`40` villages) and `--source osrm` cache remain available for scaling studies (`scripts/seed_geo.py`).
+3. **Depots in `travel_times`:** `travel_times(from_village_id, to_village_id)` stores plain `UUID` PKs so depot node IDs sit alongside village nodes in the same precomputed matrix.
+4. **Edge weight & speed scaling:** `(haversine_km * 1.3 / speed_kmph) * 60 * road_type_factor * condition_factor * rain_multiplier`. `base_minutes` is precomputed at tractor speed (`18.0 km/h`), so runtime lookups scale linearly in `O(1)` for combines (`12 km/h`) and service vehicles (`35 km/h`) without running Dijkstra per request.
+5. **Canonical undirected roads:** `village_roads` stores each pair once (`village_a_id < village_b_id`) via DB `CHECK` and `UNIQUE` constraints.
+6. **Advisory locking:** Scheduling/rescheduling acquires `pg_advisory_xact_lock(hashtextextended('resource:' || resource_id, 0))` in sorted UUID order before travel checks. Direct overlaps return `409 RESOURCE_CONFLICT`; travel-gap violations return `409 TRAVEL_INFEASIBLE` with `earliest_feasible_start` and up to 3 feasible alternatives.
+7. **Operators travel with primary machine:** An operator's travel speed uses the job's primary machine speed profile.
+8. **Origin of the first job of the day:** If a resource has no prior active allocation on that business day (`Asia/Kolkata`), its origin defaults to `machine.current_village_id` (or operator `home_village_id` / depot) at shift start (`06:00` for machines, `operator.shift_start` for operators).
+9. **Matrix invalidation & fallback:** Road, speed, coordinate, or setting mutations invalidate the in-memory matrix and rebuild `travel_times` with an incremented `version` in the same transaction. Unseeded pairs fall back to `TRAVEL_BUFFER_MINUTES` (`30` min; `0` min within the same village).
+10. **No live external routing calls:** Runtime scheduling uses only the in-memory matrix (`TRAVEL_PROVIDER=graph` or `fixed`).
 
-1. **No PostGIS / no tile server:** Coordinates remain plain `NUMERIC(9,6)` columns (`lat`, `lng`). GeoJSON endpoints emit `[lng, lat]` pairs per RFC 7946.
-2. **Depots in `travel_times`:** `travel_times(from_village_id, to_village_id)` stores plain `UUID` PKs without a village-only foreign key so depot node IDs live alongside village node IDs in the same precomputed matrix. When a depot has `village_id = NULL`, it connects to its 4 nearest villages via `haversine * 1.3` (`district_road`); when linked to a village, it connects directly to that village (`0 km` if co-located).
-3. **Edge weight formula (minutes):** `(distance_km / speed_kmph) * 60 * road_type_factor * rain_multiplier`. `travel_times.base_minutes` is precomputed at reference tractor speed (`18.0 km/h`) with current `road_type_factors` and `rain_multiplier`. Because edge weights scale linearly with `1 / speed_kmph`, all shortest paths are speed-invariant and runtime lookups for any `machine_type` scale `base_minutes` by `18.0 / speed_kmph` in `O(1)` memory lookup without running Dijkstra per request.
-4. **Canonical undirected roads:** `village_roads` stores each undirected pair once with `village_a_id < village_b_id` enforced by a DB `CHECK` and `UNIQUE` constraint.
-5. **Advisory locking:** Scheduling/rescheduling acquires `pg_advisory_xact_lock(hashtextextended('resource:' || resource_id, 0))` in sorted UUID order before travel checks to serialize concurrent requests for the same machine/operator without deadlocks. Direct overlaps return `409 RESOURCE_CONFLICT`; travel-gap violations return `409 TRAVEL_INFEASIBLE` with `earliest_feasible_start` and up to 3 re-checked feasible alternatives.
-6. **Operators travel with primary machine:** An operator's travel speed profile is derived from the job's primary machine (`tractor`, `combine_harvester`, etc.).
-7. **Origin of the first job of the day:** If a resource has no active prior allocation on that business day (`Asia/Kolkata`), its origin is the depot at shift start (`06:00` for machines, `operator.shift_start` for operators).
-8. **Fallback when graph is unseeded:** If no depot or road matrix exists for a village pair (e.g., minimal base test fixtures), `GraphTravelTimeProvider` falls back to `TRAVEL_BUFFER_MINUTES` (`30` min) while keeping same-village travel at `0` min.
-9. **Matrix invalidation & rebuild:** Any admin mutation to village coordinates, roads, speed profiles, or geo settings invalidates the in-memory cache, rebuilds `travel_times` with a bumped monotonic `version`, and reloads the cache inside the same transaction.
-10. **No live external API calls:** OSRM is only consulted when manually running `scripts/seed_geo.py --source osrm` and results are cached in `data/osrm_cache.json`. Runtime requests never call external APIs.
+---
 
-## Assumptions
+## Platform Assumptions
 
-1. **Primary keys:** UUID v4 primary keys are used across all entities so `booking_allocations.resource_id` is globally unique across machines and operators, letting `EXCLUDE USING gist (resource_id WITH =, during WITH &&) WHERE (status = 'active')` work directly without cross-type ID collisions.
-2. **Village coordinates & bigha factors:** All 40 Indore-area villages in `scripts/seed.py` use **approximate** lat/lng coordinates and **approximate** `bigha_to_acre` factors (typically `0.58`–`0.65`, default Indore standard `0.6250`). Admins can update them via `PATCH /api/v1/villages/{id}`.
-3. **Money & GST:** All monetary values use `NUMERIC(12,2)` and serialize as 2-decimal strings (e.g. `"1000.00"`). Agricultural machine hire carries zero GST; every invoice sets `tax = "0.00"` and carries the note `"Machine hire for farming: no GST"`.
-4. **Invoice numbering:** Sequential atomic numbering via PostgreSQL sequence `invoice_number_seq`, formatted `DH-{YYYY}-{6-digit-seq}`.
-5. **Business hours & travel buffer:** The work window `[start, end]` of a scheduled booking must fall within `06:00–20:00 Asia/Kolkata` on the same local date. The travel buffer (default 30 min) is appended to the end of the allocation range (`[start, end + buffer)`) to prevent tight back-to-back overlaps.
-6. **Phone normalization:** Phone numbers are normalized to E.164 Indian format (`+91XXXXXXXXXX`) when 10 digits or `0XXXXXXXXXX` are supplied. Creating a farmer with an existing phone returns the existing farmer record (`201`).
-7. **Breakdown handling:** Reporting a breakdown marks the machine `broken`, releases **all** active future allocations for any affected non-started bookings (so paired implements and operators aren't orphaned), returns those bookings to `requested`, and notifies both affected farmers and mechanic(s) in Hindi.
-8. **Tool rental late fee:** Late days are counted as full 24-hour days past `due_at` (`(returned_at - due_at).days`), billed at `SMALL_TOOL_DAILY_RATE` (`300.00`/day) as a separate GST-free invoice. Damage deduction is capped at the `deposit_amount` (`1000.00`), and `deposit_refunded = deposit_amount - damage_deduction`. Returning an item with condition `damaged`/`broken`/`repair` moves it to `repair` status.
-9. **Dashboard running cost:** Computed as sum of `fuel_logs.amount`, `service_logs.cost`, and any `expenses` explicitly linked to that `machine_id`. To avoid double-counting, logging fuel does not automatically duplicate an `expenses` row.
-10. **Operator payroll:** Uses `job.billable_hours` when recorded, otherwise `end_meter - start_meter`, for jobs with status in `completed`/`confirmed`/`disputed`/`verified`. Calling `POST /api/v1/operators/{id}/payroll/pay` records an `operator_pay` expense.
-11. **Daily tasks:** No background worker/Celery/Redis is used. Daily reminders and alerts are triggered explicitly via `POST /api/v1/admin/run-daily-tasks`.
-12. **Stubble-burning rule:** Verifying a `combine_harvester` job automatically creates a `requested` `straw_reaper` booking linked via `parent_booking_id` for the next day on the same field and sends a Hindi notification.
-13. **Service throughput defaults:** `tractor_rotavator`: `1.00` acre/hr, `seed_drill`: `2.00` acre/hr, `combine_harvester`: `2.50` acre/hr, `straw_reaper`: `2.00` acre/hr, `small_tools`: `1.00`.
-14. **Minimum duration:** `ThroughputDurationEstimator` enforces a minimum estimate of 15 minutes (60 minutes fallback if area or throughput is zero).
-15. **Role matrix:** `owner` and `manager` have full admin access; `operator` can view own profile/payroll/jobs, start/downtime/photo/complete assigned jobs, log fuel, and report breakdowns; `mechanic` can report/resolve breakdowns, manage service logs and spare parts; `farmer` can read only own profile/fields/history/ledger/bookings/jobs/invoices/notifications and confirm/dispute their own completed jobs.
-
-## FieldProof (Evidence-Based Completion & Billing)
-- Append-only `evidence_files`, `job_records`, `job_events`, and `fieldproof_anchors` protected by PostgreSQL `BEFORE UPDATE OR DELETE` immutability triggers (migration `0008_fieldproof`).
-- Per-job SHA-256 hash chains, GPS Shoelace boundary area & anomaly flag engine (`app/algorithms/`), Decimal billing breakdown, and daily Merkle root anchors.
-- See [docs/FIELDPROOF.md](docs/FIELDPROOF.md) for the full design, thresholds, worked billing math, and honest threat model.
-- Run story demo: `make fieldproof-demo` (`python -m scripts.fieldproof_demo`).
-
-## AgriPulse (Weather-Triggered Demand Intelligence)
-- Rule-based demand & capacity engine powered by pure algorithms under `app/algorithms/agripulse/` (`rainfall.py`, `demand.py`, `capacity.py`, `planner.py`, `maintenance.py`, `simulation.py`) and persisted via migration `0009_agripulse`.
-- Transparent `data_source` provenance (`simulated | manual | open_meteo | open_meteo_archive`), `is_assumption=true` behavioral parameter flags, `confidence="rule_based"` maintenance outlook, `RainfallUrgency` seam integration into FairQueue (`urgency_source`), and optional `auto_travel_adjust` in GeoRoute.
-- See [docs/AGRIPULSE.md](docs/AGRIPULSE.md) for exact formulas, worked examples, calibration rules, and Open-Meteo attribution.
-- Run Monsoon Onset simulation demo: `make agripulse-demo` (`python -m scripts.agripulse_demo`).
-- Optional one-time historical archive prefetch: `python -m scripts.agripulse_prefetch_replay`.
+1. **UUID v4 primary keys:** Used across all entities so `booking_allocations.resource_id` is globally unique across machines and operators for the `EXCLUDE USING gist` constraint.
+2. **Money & zero GST:** All monetary columns use `NUMERIC(12,2)` and serialize as 2-decimal strings in JSON (`big.js` on the frontend). Agricultural machine hire carries zero GST; every invoice sets `tax = "0.00"` with the note `"Machine hire for farming: no GST"`.
+3. **Invoice numbering:** Atomic PostgreSQL sequence `invoice_number_seq`, formatted `DH-{YYYY}-{6-digit-seq}`.
+4. **Business hours & travel buffer:** Scheduled `[start, end]` must lie within `06:00–20:00 Asia/Kolkata` on the same local date (`FixedBufferTravelTimeProvider` adds `TRAVEL_BUFFER_MINUTES=30`; `GraphTravelTimeProvider` uses `0` trailing buffer because exact village-to-village travel is checked explicitly).
+5. **Phone normalization:** Indian numbers normalize to E.164 (`+91XXXXXXXXXX`). Creating a farmer with an existing phone deduplicates and returns the existing farmer (`is_existing=true`).
+6. **Breakdown cascade:** Reporting a breakdown marks the machine `broken` (leaving `current_village_id` unchanged), releases all active future allocations for unstarted bookings on that machine (including paired implements and operators), reverts bookings to `requested`, and sends Hindi notifications to farmers and mechanics.
+7. **Tool rental late fee & deposit:** Late days count full 24-hour blocks past `due_at` billed at `SMALL_TOOL_DAILY_RATE` (`300.00`/day) on a separate GST-free invoice. Damage deduction is capped at `SMALL_TOOL_DEPOSIT` (`1000.00`). Returning a `damaged`/`broken`/`repair` tool sets its status to `repair`.
+8. **Dashboard running cost:** Sum of `fuel_logs.amount`, `service_logs.cost`, and `expenses` linked to `machine_id` (fuel logs do not duplicate rows in `expenses`).
+9. **Operator payroll:** Uses `job.billable_hours` (fallback `end_meter - start_meter`) for `completed`/`confirmed`/`disputed`/`verified` jobs; paying records an `operator_pay` expense.
+10. **Daily tasks:** Triggered explicitly via `POST /api/v1/admin/run-daily-tasks` (no Celery/Redis daemon required).
+11. **Stubble-burning rule:** Verifying a `combine_harvester` job automatically creates a next-day `requested` `straw_reaper` booking (`parent_booking_id`) for the same field and notifies the farmer in Hindi.
+12. **Service throughput & minimum duration:** `tractor_rotavator` `1.00` ac/h, `seed_drill` `2.00` ac/h, `combine_harvester` `2.50` ac/h, `straw_reaper` `2.00` ac/h, `small_tools` `1.00`. `ThroughputDurationEstimator` enforces a 15-minute minimum (60-minute fallback when area/throughput is zero).
+13. **Role enforcement:** `owner` and `manager` hold operational admin access; `mechanic` is scoped to fleet/workshop routes; `operator` manages assigned jobs, fuel, and own payroll; `farmer` accesses own profile, fields, bookings, jobs, invoices, and alerts (`PATCH/DELETE` admin field endpoints enforce staff roles on the backend).
